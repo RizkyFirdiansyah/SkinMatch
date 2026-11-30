@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
 import '../theme/auth_style.dart';
 import '../widgets/auth_background.dart';
@@ -109,8 +110,8 @@ class _AuthScreenState extends State<AuthScreen> {
     return Column(
       children: [
         Text(
-          _isLogin ? 'Selamat Datang' : 'Buat Akun Baru',
-          style: const TextStyle(
+          context.tr(_isLogin ? 'Selamat Datang' : 'Buat Akun Baru'),
+          style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w800,
             color: AuthColors.textDark,
@@ -119,10 +120,12 @@ class _AuthScreenState extends State<AuthScreen> {
         const SizedBox(height: 6),
         Text(
           _isLogin
-              ? 'Masuk untuk melanjutkan analisis skincare Anda.'
-              : 'Lengkapi data berikut untuk mulai menggunakan SkinMatch.',
+              ? context.tr('Masuk untuk melanjutkan analisis skincare Anda.')
+              : context.tr(
+                  'Lengkapi data berikut untuk mulai menggunakan SkinMatch.',
+                ),
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             height: 1.4,
             color: AuthColors.textGrey,
@@ -152,22 +155,24 @@ class _AuthScreenState extends State<AuthScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  _isLogin ? 'Belum punya akun? ' : 'Sudah punya akun? ',
-                  style: const TextStyle(
+                  context.tr(
+                    _isLogin ? 'Belum punya akun? ' : 'Sudah punya akun? ',
+                  ),
+                  style: TextStyle(
                     fontSize: 12,
                     color: AuthColors.textGrey,
                   ),
                 ),
                 Text(
-                  _isLogin ? 'Daftar Disini' : 'Masuk',
-                  style: const TextStyle(
+                  context.tr(_isLogin ? 'Daftar Disini' : 'Masuk'),
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: AuthColors.primary,
                   ),
                 ),
                 const SizedBox(width: 6),
-                const Icon(
+                Icon(
                   Icons.arrow_forward_rounded,
                   size: 16,
                   color: AuthColors.primary,
@@ -181,27 +186,29 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Widget _buildTerms() {
-    return const Text.rich(
+    return Text.rich(
       TextSpan(
         style: TextStyle(fontSize: 10, height: 1.5, color: AuthColors.textGrey),
         children: [
-          TextSpan(text: 'Dengan masuk atau mendaftar, Anda menyetujui '),
           TextSpan(
-            text: 'Ketentuan Layanan',
+            text: context.tr('Dengan masuk atau mendaftar, Anda menyetujui '),
+          ),
+          TextSpan(
+            text: context.tr('Ketentuan Layanan'),
             style: TextStyle(
               fontWeight: FontWeight.w700,
               color: AuthColors.textDark,
             ),
           ),
-          TextSpan(text: ' & '),
+          TextSpan(text: context.tr(' & ')),
           TextSpan(
-            text: 'Kebijakan Privasi Data Medis Kulit',
+            text: context.tr('Kebijakan Privasi Data Medis Kulit'),
             style: TextStyle(
               fontWeight: FontWeight.w700,
               color: AuthColors.textDark,
             ),
           ),
-          TextSpan(text: ' kami.'),
+          TextSpan(text: context.tr(' kami.')),
         ],
       ),
       textAlign: TextAlign.center,

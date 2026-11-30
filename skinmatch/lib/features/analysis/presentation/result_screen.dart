@@ -5,6 +5,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/models/skinmatch_models.dart';
@@ -44,14 +45,14 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     final result = ref.watch(scanDetailProvider(widget.scanId));
     return result.when(
       data: (value) => _buildResult(context, value),
-      loading: () => const Scaffold(
+      loading: () => Scaffold(
         backgroundColor: AppColors.backgroundSoft,
         body: Center(child: CircularProgressIndicator()),
       ),
       error: (error, _) => Scaffold(
         backgroundColor: AppColors.backgroundSoft,
         appBar: AppBar(
-          title: const Text('Hasil Analisis'),
+          title: Text(context.tr('Hasil Analisis')),
           leading: IconButton(
             icon: const Icon(LucideIcons.arrow_left),
             onPressed: () => context.pop(),
@@ -74,7 +75,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                 ElevatedButton(
                   onPressed: () =>
                       ref.invalidate(scanDetailProvider(widget.scanId)),
-                  child: const Text('Coba Lagi'),
+                  child: Text(context.tr('Coba Lagi')),
                 ),
               ],
             ),
@@ -119,7 +120,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
 
                       // ── Ingredients Section ──────────────────────────────
                       Text(
-                        'Komposisi INCI',
+                        context.tr('Komposisi INCI'),
                         style: AppTypography.headingSmall.copyWith(
                           color: AppColors.textPrimary,
                         ),
@@ -191,7 +192,9 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                         size: 16,
                       ),
                       label: Text(
-                        result.fromCatalog ? 'Cari Produk Lain' : 'Pindai Lain',
+                        context.tr(
+                          result.fromCatalog ? 'Cari Produk Lain' : 'Pindai Lain',
+                        ),
                       ),
                     ),
                   ),
@@ -203,11 +206,16 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                         _saved ? LucideIcons.heart : LucideIcons.heart_off,
                         size: 16,
                       ),
-                      label: Text(_saved ? 'Tersimpan' : 'Simpan'),
+                      label: Text(
+                        context.tr(_saved ? 'Tersimpan' : 'Simpan'),
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _saved
-                            ? AppColors.primaryDark
+                            ? AppColors.statusSafeBg
                             : AppColors.primarySage,
+                        foregroundColor: _saved
+                            ? AppColors.primaryAccent
+                            : AppColors.textOnDark,
                       ),
                     ),
                   ),
@@ -291,7 +299,7 @@ class _ProductHeroAppBar extends StatelessWidget {
                             Text(
                               result.brand,
                               style: AppTypography.badgeText.copyWith(
-                                color: AppColors.primarySage,
+                                color: AppColors.primaryAccent,
                               ),
                             ),
                             const Spacer(),
@@ -331,10 +339,10 @@ class _ProductHeroAppBar extends StatelessWidget {
                               ),
                               child: Text(
                                 result.fromCatalog
-                                    ? 'Komposisi Katalog'
-                                    : 'INCI Terverifikasi',
+                                    ? context.tr('Komposisi Katalog')
+                                    : context.tr('INCI Terverifikasi'),
                                 style: AppTypography.badgeText.copyWith(
-                                  color: AppColors.primarySage,
+                                  color: AppColors.primaryAccent,
                                 ),
                               ),
                             ),
@@ -349,7 +357,7 @@ class _ProductHeroAppBar extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
-                                result.verdict.label.toUpperCase(),
+                                context.tr(result.verdict.label).toUpperCase(),
                                 style: AppTypography.badgeText.copyWith(
                                   color: statusColor,
                                 ),
@@ -446,7 +454,7 @@ class _KeyWarningCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             LucideIcons.triangle_alert,
             size: 18,
             color: AppColors.statusWarningDark,
@@ -496,7 +504,7 @@ class _IngredientTabBar extends StatelessWidget {
           controller: controller,
           labelStyle: AppTypography.labelMedium,
           unselectedLabelStyle: AppTypography.labelMedium,
-          labelColor: AppColors.primarySage,
+          labelColor: AppColors.primaryAccent,
           unselectedLabelColor: AppColors.textSecondary,
           indicator: BoxDecoration(
             color: AppColors.cardSurface,
@@ -507,9 +515,9 @@ class _IngredientTabBar extends StatelessWidget {
           dividerColor: Colors.transparent,
           padding: const EdgeInsets.all(4),
           tabs: [
-            Tab(text: 'Semua ($totalCount)'),
-            Tab(text: 'Kunci ($heroCount)'),
-            Tab(text: 'Perhatian ($warningCount)'),
+            Tab(text: '${context.tr('Semua')} ($totalCount)'),
+            Tab(text: '${context.tr('Kunci')} ($heroCount)'),
+            Tab(text: '${context.tr('Perhatian')} ($warningCount)'),
           ],
         ),
       ),

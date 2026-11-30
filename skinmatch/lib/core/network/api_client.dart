@@ -331,6 +331,7 @@ class ApiClient {
   }
 
   Future<Map<String, dynamic>> updateProfile({
+    required String name,
     required String skinType,
     required String ageRange,
     required String biologicalSex,
@@ -340,6 +341,7 @@ class ApiClient {
       '/api/profile',
       authenticated: true,
       body: {
+        'name': name.trim(),
         'skin_type': skinType,
         'age_range': ageRange,
         'biological_sex': biologicalSex,

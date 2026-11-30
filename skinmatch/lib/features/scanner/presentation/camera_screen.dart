@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/widgets/shared_widgets.dart';
 import '../application/scanner_controller.dart';
@@ -93,7 +94,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     if (!mounted || outcome == null) return;
 
     if (!outcome.isSuccess) {
-      _showMessage(outcome.failure?.userMessage ?? 'Terjadi kesalahan.');
+      _showMessage(
+        context.tr(outcome.failure?.userMessage ?? 'Terjadi kesalahan.'),
+      );
       return;
     }
 
@@ -109,7 +112,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   Future<void> _handleTorch() async {
     final failure = await _controller.toggleTorch();
     if (failure != null && mounted) {
-      _showMessage(failure.userMessage);
+      _showMessage(context.tr(failure.userMessage));
     }
   }
 
@@ -126,13 +129,15 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     return Scaffold(
       backgroundColor: AppColors.backgroundSoft,
       appBar: SkinMatchAppBar(
-        title: 'Pindai Komposisi',
+        title: context.tr('Pindai Komposisi'),
         actions: [
           IconButton(
-            tooltip: 'Tips memindai',
+            tooltip: context.tr('Tips memindai'),
             icon: const Icon(LucideIcons.info, size: 20),
             onPressed: () => _showMessage(
-              'Pastikan pencahayaan cukup dan teks kemasan tidak terlipat.',
+              context.tr(
+                'Pastikan pencahayaan cukup dan teks kemasan tidak terlipat.',
+              ),
             ),
           ),
         ],
@@ -249,15 +254,17 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         LucideIcons.scan_line,
                         size: 14,
-                        color: AppColors.primarySage,
+                        color: AppColors.primaryAccent,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Arahkan kamera ke daftar komposisi (INCI)',
+                          context.tr(
+                            'Arahkan kamera ke daftar komposisi (INCI)',
+                          ),
                           style: AppTypography.bodySmall.copyWith(
                             color: Colors.white,
                           ),
@@ -292,34 +299,34 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   Widget _buildBusyIndicator(ScannerStage stage) {
     final (title, subtitle) = switch (stage) {
       ScannerStage.capturing => (
-        'Mengambil foto...',
-        'Tahan perangkat tetap stabil',
+        context.tr('Mengambil foto...'),
+        context.tr('Tahan perangkat tetap stabil'),
       ),
       ScannerStage.compressing => (
-        'Mengoptimalkan gambar...',
-        'Menyiapkan foto untuk analisis',
+        context.tr('Mengoptimalkan gambar...'),
+        context.tr('Menyiapkan foto untuk analisis'),
       ),
       ScannerStage.analyzing => (
-        'Menganalisis INCI List...',
-        'AI Vision OCR sedang bekerja',
+        context.tr('Menganalisis INCI List...'),
+        context.tr('AI Vision OCR sedang bekerja'),
       ),
-      _ => ('Memproses...', 'Mohon tunggu'),
+      _ => (context.tr('Memproses...'), context.tr('Mohon tunggu')),
     };
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(
+        SizedBox(
           width: 36,
           height: 36,
           child: CircularProgressIndicator(
-            color: AppColors.primarySage,
+            color: AppColors.primaryAccent,
             strokeWidth: 3,
           ),
         ),
         const SizedBox(height: 16),
         Text(
-          title,
+          context.tr(title),
           style: AppTypography.labelLarge.copyWith(color: Colors.white),
         ),
         const SizedBox(height: 4),
@@ -363,7 +370,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                   Container(
                     width: 64,
                     height: 64,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.backgroundClean,
                       shape: BoxShape.circle,
                     ),
@@ -371,7 +378,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    title,
+                    context.tr(title),
                     textAlign: TextAlign.center,
                     style: AppTypography.headingSmall.copyWith(
                       color: AppColors.textPrimary,
@@ -379,7 +386,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    message,
+                    context.tr(message),
                     textAlign: TextAlign.center,
                     style: AppTypography.bodySmall.copyWith(
                       color: AppColors.textSecondary,
@@ -392,7 +399,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: onPrimary,
-                        child: Text(primaryLabel),
+                        child: Text(context.tr(primaryLabel)),
                       ),
                     ),
                   ],
@@ -402,7 +409,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                       width: double.infinity,
                       child: OutlinedButton(
                         onPressed: onSecondary,
-                        child: Text(secondaryLabel),
+                        child: Text(context.tr(secondaryLabel)),
                       ),
                     ),
                   ],
@@ -422,17 +429,19 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         color: AppColors.statusSafeBg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: AppColors.primarySage.withValues(alpha: 0.15),
+          color: AppColors.primaryAccent.withValues(alpha: 0.35),
         ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(LucideIcons.sun, size: 16, color: AppColors.primarySage),
+          Icon(LucideIcons.sun, size: 16, color: AppColors.primaryAccent),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Pastikan pencahayaan cukup dan teks kemasan tidak terlipat agar OCR maksimal.',
+              context.tr(
+                'Pastikan pencahayaan cukup dan teks kemasan tidak terlipat agar OCR maksimal.',
+              ),
               style: AppTypography.bodySmall.copyWith(
                 color: AppColors.textPrimary,
                 height: 1.45,
@@ -473,7 +482,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
           key: const Key('scanner-manual-button'),
           icon: LucideIcons.keyboard,
           label: 'Ketik Manual',
-          onTap: () => _showMessage('Input komposisi manual segera hadir.'),
+          onTap: () =>
+              _showMessage(context.tr('Input komposisi manual segera hadir.')),
         ),
       ],
     );
@@ -495,17 +505,17 @@ class _PreviewPlaceholder extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(
+            SizedBox(
               width: 32,
               height: 32,
               child: CircularProgressIndicator(
-                color: AppColors.primarySage,
+                color: AppColors.primaryAccent,
                 strokeWidth: 3,
               ),
             ),
             const SizedBox(height: 14),
             Text(
-              message,
+              context.tr(message),
               style: AppTypography.bodySmall.copyWith(color: Colors.white70),
             ),
           ],
@@ -532,7 +542,7 @@ class _TorchButton extends StatelessWidget {
     return Semantics(
       button: true,
       toggled: active,
-      label: active ? 'Matikan flash' : 'Nyalakan flash',
+      label: context.tr(active ? 'Matikan flash' : 'Nyalakan flash'),
       child: GestureDetector(
         onTap: enabled ? onTap : null,
         child: Opacity(
@@ -602,7 +612,7 @@ class _CaptureButton extends StatelessWidget {
           Semantics(
             button: true,
             enabled: enabled,
-            label: 'Pindai INCI',
+            label: context.tr('Pindai INCI'),
             child: GestureDetector(
               onTap: enabled ? onTap : null,
               child: Stack(
@@ -614,7 +624,7 @@ class _CaptureButton extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.primarySage.withValues(alpha: 0.35),
+                        color: AppColors.primaryAccent.withValues(alpha: 0.5),
                         width: 2,
                       ),
                     ),
@@ -629,7 +639,7 @@ class _CaptureButton extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Pindai INCI',
+            context.tr('Pindai INCI'),
             textAlign: TextAlign.center,
             style: AppTypography.labelSmall.copyWith(
               color: AppColors.textPrimary,
@@ -678,7 +688,7 @@ class _SideActionButton extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                label,
+                context.tr(label),
                 textAlign: TextAlign.center,
                 style: AppTypography.labelSmall.copyWith(
                   color: AppColors.textSecondary,

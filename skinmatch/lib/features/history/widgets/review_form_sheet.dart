@@ -3,6 +3,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../shared/models/skinmatch_models.dart';
 
 typedef ReviewFormSubmit = Future<bool> Function(
@@ -91,7 +92,7 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
                         _buildVerdictSelector(),
                         const SizedBox(height: 18),
                         Text(
-                          'Beri nilai',
+                          context.tr('Beri nilai'),
                           style: AppTypography.labelMedium.copyWith(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w700,
@@ -102,8 +103,8 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
                         const SizedBox(height: 14),
                         Text(
                           _cocok
-                              ? 'Apa yang kamu rasakan?'
-                              : 'Masalah apa yang muncul?',
+                              ? context.tr('Apa yang kamu rasakan?')
+                              : context.tr('Masalah apa yang muncul?'),
                           style: AppTypography.labelMedium.copyWith(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w700,
@@ -119,7 +120,9 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: Text(
-                              'Jika reaksi berlanjut, hentikan pemakaian dan konsultasikan ke dokter kulit.',
+                              context.tr(
+                                'Jika reaksi berlanjut, hentikan pemakaian dan konsultasikan ke dokter kulit.',
+                              ),
                               style: AppTypography.bodySmall.copyWith(
                                 color: AppColors.statusWarningDark,
                               ),
@@ -135,19 +138,23 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
                           textCapitalization: TextCapitalization.sentences,
                           decoration: InputDecoration(
                             hintText: _cocok
-                                ? 'Ceritakan pengalamanmu (opsional)'
-                                : 'Ceritakan apa yang terjadi (opsional)',
+                                ? context.tr(
+                                    'Ceritakan pengalamanmu (opsional)',
+                                  )
+                                : context.tr(
+                                    'Ceritakan apa yang terjadi (opsional)',
+                                  ),
                             filled: true,
                             fillColor: AppColors.cardSurface,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: const BorderSide(
+                              borderSide: BorderSide(
                                 color: AppColors.borderLight,
                               ),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: const BorderSide(
+                              borderSide: BorderSide(
                                 color: AppColors.borderLight,
                               ),
                             ),
@@ -185,8 +192,8 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
                             )
                           : Text(
                               widget.item.review == null
-                                  ? 'Kirim Ulasan'
-                                  : 'Simpan Perubahan',
+                                  ? context.tr('Kirim Ulasan')
+                                  : context.tr('Simpan Perubahan'),
                               style: AppTypography.labelLarge.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
@@ -201,7 +208,7 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
                     child: TextButton.icon(
                       onPressed: _isSubmitting ? null : _confirmDelete,
                       icon: const Icon(Icons.delete_outline, size: 18),
-                      label: const Text('Hapus Ulasan'),
+                      label: Text(context.tr('Hapus Ulasan')),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.statusDanger,
                       ),
@@ -238,7 +245,7 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
                 ),
               ),
               Text(
-                'Dipindai ${widget.item.scanResult.timestamp}',
+                context.tr('Dipindai ${widget.item.scanResult.timestamp}'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.bodySmall.copyWith(
@@ -249,7 +256,7 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
           ),
         ),
         IconButton(
-          tooltip: 'Tutup form ulasan',
+          tooltip: context.tr('Tutup form ulasan'),
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(LucideIcons.x, size: 18),
         ),
@@ -292,7 +299,7 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
       children: List.generate(5, (index) {
         final rating = index + 1;
         return IconButton(
-          tooltip: '$rating bintang',
+          tooltip: context.tr('$rating bintang'),
           onPressed: () => setState(() => _rating = rating),
           padding: EdgeInsets.zero,
           visualDensity: VisualDensity.compact,
@@ -339,7 +346,7 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
               Container(
                 width: 60,
                 height: 60,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.statusDangerBg,
                   shape: BoxShape.circle,
                 ),
@@ -351,7 +358,7 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Hapus ulasan ini?',
+                context.tr('Hapus ulasan ini?'),
                 style: AppTypography.headingSmall.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
@@ -359,7 +366,9 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Ulasan untuk ${widget.item.scanResult.productName} akan dihapus permanen. Produk akan kembali berstatus Belum Direview.',
+                context.tr(
+                  'Ulasan untuk ${widget.item.scanResult.productName} akan dihapus permanen. Produk akan kembali berstatus Belum Direview.',
+                ),
                 textAlign: TextAlign.center,
                 style: AppTypography.bodySmall.copyWith(
                   color: AppColors.textSecondary,
@@ -373,12 +382,12 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
                       onPressed: () => Navigator.of(dialogContext).pop(false),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.statusSafeBg,
-                        foregroundColor: AppColors.primaryDark,
+                        foregroundColor: AppColors.primaryAccent,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(24),
                         ),
                       ),
-                      child: const Text('Batal'),
+                      child: Text(context.tr('Batal')),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -392,7 +401,7 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
                           borderRadius: BorderRadius.circular(24),
                         ),
                       ),
-                      child: const Text('Hapus'),
+                      child: Text(context.tr('Hapus')),
                     ),
                   ),
                 ],
@@ -441,7 +450,7 @@ class _VerdictOption extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
         ),
         child: Text(
-          label,
+          context.tr(label),
           style: AppTypography.labelMedium.copyWith(
             color: selected ? Colors.white : AppColors.textSecondary,
             fontWeight: FontWeight.w700,

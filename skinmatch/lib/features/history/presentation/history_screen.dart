@@ -5,6 +5,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/models/skinmatch_models.dart';
@@ -82,7 +83,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  error.toString(),
+                  '${context.tr('Riwayat tidak dapat dimuat')}: $error',
                   textAlign: TextAlign.center,
                   style: AppTypography.bodyMedium.copyWith(
                     color: AppColors.textSecondary,
@@ -91,7 +92,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () => ref.invalidate(scanHistoryProvider),
-                  child: const Text('Coba Lagi'),
+                  child: Text(context.tr('Coba Lagi')),
                 ),
               ],
             ),
@@ -106,10 +107,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     List<Widget>? actions,
   }) {
     return SkinMatchAppBar(
-      title: 'Riwayat Pindai',
+      title: context.tr('Riwayat Pindai'),
       subtitle: subtitle,
       leading: IconButton(
-        tooltip: 'Kembali',
+        tooltip: context.tr('Kembali'),
         icon: const Icon(LucideIcons.arrow_left),
         onPressed: () => context.go(AppRoutes.home),
       ),
@@ -131,7 +132,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     return Scaffold(
       backgroundColor: AppColors.backgroundSoft,
       appBar: _buildHistoryAppBar(
-        subtitle: '$scanned produk dipindai',
+        subtitle: AppLocalizations.of(context).locale.languageCode == 'en'
+            ? '$scanned products scanned'
+            : '$scanned produk dipindai',
         actions: [
           IconButton(
             icon: const Icon(LucideIcons.sliders_horizontal),
@@ -153,8 +156,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     color: AppColors.textPrimary,
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Cari produk atau bahan...',
-                    prefixIcon: const Icon(
+                    hintText: context.tr('Cari produk atau bahan...'),
+                    prefixIcon: Icon(
                       LucideIcons.search,
                       size: 18,
                       color: AppColors.textSecondary,
@@ -168,7 +171,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                               _searchController.clear();
                               setState(() {});
                             },
-                            child: const Icon(
+                            child: Icon(
                               LucideIcons.x,
                               size: 16,
                               color: AppColors.textSecondary,
@@ -186,21 +189,21 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     scrollDirection: Axis.horizontal,
                     children: [
                       _FilterChip(
-                        label: 'Semua',
+                        label: context.tr('Semua'),
                         isSelected: filter == HistoryFilter.all,
                         onTap: () =>
                             ref.read(historyFilterProvider.notifier).state =
                                 HistoryFilter.all,
                       ),
                       _FilterChip(
-                        label: 'Cocok',
+                        label: context.tr('Cocok'),
                         isSelected: filter == HistoryFilter.cocok,
                         onTap: () =>
                             ref.read(historyFilterProvider.notifier).state =
                                 HistoryFilter.cocok,
                       ),
                       _FilterChip(
-                        label: 'Tidak Cocok',
+                        label: context.tr('Tidak Cocok'),
                         isSelected: filter == HistoryFilter.tidakCocok,
                         variant: _ChipVariant.danger,
                         onTap: () =>
@@ -230,14 +233,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           LucideIcons.search_x,
                           size: 40,
                           color: AppColors.textTertiary,
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Tidak ada produk ditemukan',
+                          context.tr('Tidak ada produk ditemukan'),
                           style: AppTypography.bodyMedium.copyWith(
                             color: AppColors.textSecondary,
                           ),
@@ -333,7 +336,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       if (!mounted) return false;
       ref.invalidate(scanHistoryProvider);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ulasan berhasil disimpan.')),
+        SnackBar(content: Text(context.tr('Ulasan berhasil disimpan.'))),
       );
       return true;
     } on ApiException catch (error) {
@@ -353,7 +356,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       ref.invalidate(scanHistoryProvider);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Ulasan berhasil dihapus.')));
+      ).showSnackBar(
+        SnackBar(content: Text(context.tr('Ulasan berhasil dihapus.'))),
+      );
       return true;
     } on ApiException catch (error) {
       if (mounted) {
@@ -405,7 +410,7 @@ class _StatsCard extends StatelessWidget {
               value: '$cocok',
               label: 'Cocok',
               icon: Icons.check_circle_outline,
-              color: AppColors.primarySage,
+              color: AppColors.primaryAccent,
             ),
           ),
           _VerticalDivider(),
@@ -453,7 +458,7 @@ class _StatItem extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            label,
+            context.tr(label),
             style: AppTypography.labelSmall.copyWith(
               color: Colors.white54,
               height: 1.3,
@@ -497,7 +502,7 @@ class _FilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final activeColor = variant == _ChipVariant.danger
         ? AppColors.statusDanger
-        : AppColors.primarySage;
+        : AppColors.primaryAccent;
     final activeBg = variant == _ChipVariant.danger
         ? AppColors.statusDangerBg
         : AppColors.statusSafeBg;
@@ -515,7 +520,7 @@ class _FilterChip extends StatelessWidget {
           ),
         ),
         child: Text(
-          label,
+          context.tr(label),
           style: AppTypography.labelMedium.copyWith(
             color: isSelected ? activeColor : AppColors.textSecondary,
           ),

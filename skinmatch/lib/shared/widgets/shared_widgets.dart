@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_typography.dart';
+import '../../core/localization/app_localizations.dart';
 
 /// Primary CTA button dengan optional glow shadow
 /// Digunakan di seluruh aplikasi — Auth, Profile, dll.
@@ -57,7 +58,7 @@ class PrimaryButton extends StatelessWidget {
                   ],
                   Expanded(
                     child: Text(
-                      label,
+                      context.tr(label),
                       textAlign: TextAlign.center,
                       style: AppTypography.labelLarge.copyWith(
                         color: AppColors.textOnDark,
@@ -105,7 +106,7 @@ class StatusBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        label.toUpperCase(),
+        context.tr(label).toUpperCase(),
         style: AppTypography.badgeText.copyWith(color: textColor),
       ),
     );
@@ -149,13 +150,13 @@ class SkinMatchAppBar extends StatelessWidget implements PreferredSizeWidget {
                   : CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  context.tr(title),
                   style: AppTypography.headingMedium.copyWith(
                     color: AppColors.textPrimary,
                   ),
                 ),
                 Text(
-                  subtitle!,
+                  context.tr(subtitle!),
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -163,7 +164,7 @@ class SkinMatchAppBar extends StatelessWidget implements PreferredSizeWidget {
               ],
             )
           : Text(
-              title,
+              context.tr(title),
               style: AppTypography.headingMedium.copyWith(
                 color: AppColors.textPrimary,
               ),

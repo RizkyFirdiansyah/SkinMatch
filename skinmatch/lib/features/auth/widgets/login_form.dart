@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/validators.dart';
@@ -101,12 +102,12 @@ class _LoginFormState extends ConsumerState<LoginForm> {
                 ),
               ),
               const SizedBox(width: 8),
-              const Text('Ingat saya', style: TextStyle(fontSize: 12)),
+              Text(context.tr('Ingat saya'), style: const TextStyle(fontSize: 12)),
               const Spacer(),
               GestureDetector(
                 onTap: () => context.push(AppRoutes.forgotPassword),
-                child: const Text(
-                  'Lupa Kata Sandi?',
+                child: Text(
+                  context.tr('Lupa Kata Sandi?'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,

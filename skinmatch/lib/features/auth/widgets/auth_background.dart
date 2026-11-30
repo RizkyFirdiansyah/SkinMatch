@@ -11,8 +11,11 @@ class AuthBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    AuthColors.configure(brightness);
+
     return Theme(
-      data: AuthTheme.light,
+      data: AuthTheme.forBrightness(brightness),
       child: Scaffold(
         backgroundColor: AuthColors.background,
         body: Stack(

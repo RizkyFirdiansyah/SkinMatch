@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
@@ -38,8 +39,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Fitur reset kata sandi belum tersedia di server.'),
+      SnackBar(
+        content: Text(
+          context.tr('Fitur reset kata sandi belum tersedia di server.'),
+        ),
       ),
     );
   }
@@ -56,7 +59,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 0, 0),
               child: Material(
                 color: AuthColors.surface,
-                shape: const CircleBorder(
+                shape: CircleBorder(
                   side: BorderSide(color: AuthColors.border),
                 ),
                 child: InkWell(
@@ -114,13 +117,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       children: [
         _iconCircle(Icons.lock_reset_rounded),
         const SizedBox(height: 20),
-        const Text(
-          'Lupa Kata Sandi?',
+        Text(
+          context.tr('Lupa Kata Sandi?'),
           style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Masukkan email yang terdaftar untuk mengatur ulang kata sandi Anda.',
+        Text(
+          context.tr(
+            'Masukkan email yang terdaftar untuk mengatur ulang kata sandi Anda.',
+          ),
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 12,
@@ -149,8 +154,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const SizedBox(height: 12),
         TextButton(
           onPressed: _back,
-          child: const Text(
-            'Kembali ke Masuk',
+          child: Text(
+            context.tr('Kembali ke Masuk'),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,

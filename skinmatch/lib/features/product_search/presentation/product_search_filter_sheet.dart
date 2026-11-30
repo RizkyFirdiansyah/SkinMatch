@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../shared/models/product_catalog_models.dart';
 
 class ProductSearchFilterSheet extends StatefulWidget {
@@ -90,7 +91,7 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Filter',
+                          context.tr('Filter'),
                           style: AppTypography.headingMedium.copyWith(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w700,
@@ -99,7 +100,7 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
                       ),
                       TextButton(
                         onPressed: _reset,
-                        child: const Text('Reset'),
+                        child: Text(context.tr('Reset')),
                       ),
                     ],
                   ),
@@ -110,15 +111,15 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildCategorySection(),
+                        _buildCategorySection(context),
                         const SizedBox(height: 24),
-                        _buildBrandSection(),
+                        _buildBrandSection(context),
                         const SizedBox(height: 24),
-                        _buildPriceSection(),
+                        _buildPriceSection(context),
                         const SizedBox(height: 24),
                         _buildIngredientSection(
-                          title: 'Mengandung bahan',
-                          hint: 'Tambah bahan yang dicari',
+                          title: context.tr('Mengandung bahan'),
+                          hint: context.tr('Tambah bahan yang dicari'),
                           values: _includeIngredients,
                           controller: _includeController,
                           onAdd: _addIncludedIngredient,
@@ -128,8 +129,8 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
                         ),
                         const SizedBox(height: 24),
                         _buildIngredientSection(
-                          title: 'Tanpa bahan',
-                          hint: 'Tambah bahan yang dihindari',
+                          title: context.tr('Tanpa bahan'),
+                          hint: context.tr('Tambah bahan yang dihindari'),
                           values: _excludeIngredients,
                           controller: _excludeController,
                           onAdd: _addExcludedIngredient,
@@ -148,11 +149,11 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
                     child: FilledButton(
                       onPressed: () => Navigator.of(context).pop(_filters),
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primaryDark,
+                        backgroundColor: AppColors.primarySage,
                         foregroundColor: Colors.white,
                         minimumSize: const Size.fromHeight(48),
                       ),
-                      child: const Text('Tampilkan produk'),
+                      child: Text(context.tr('Tampilkan produk')),
                     ),
                   ),
                 ),
@@ -164,11 +165,14 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
     );
   }
 
-  Widget _buildCategorySection() {
+  Widget _buildCategorySection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionHeading(title: 'Kategori', trailing: 'Pilih lebih dari satu'),
+        _SectionHeading(
+          title: context.tr('Kategori'),
+          trailing: context.tr('Pilih lebih dari satu'),
+        ),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -176,7 +180,7 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
           children: widget.categories.map((category) {
             final selected = _selectedCategories.contains(category.slug);
             return _ChoiceChip(
-              label: category.name,
+              label: context.tr(category.name),
               selected: selected,
               onSelected: () => setState(() {
                 if (selected) {
@@ -192,11 +196,11 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
     );
   }
 
-  Widget _buildBrandSection() {
+  Widget _buildBrandSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionHeading(title: 'Merek'),
+        _SectionHeading(title: context.tr('Merek')),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -220,15 +224,15 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
     );
   }
 
-  Widget _buildPriceSection() {
+  Widget _buildPriceSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _SectionHeading(
-          title: 'Rentang harga',
+          title: context.tr('Rentang harga'),
           trailing: _priceEnabled
               ? '${_formatRupiah(_priceRange.start)}–${_formatRupiah(_priceRange.end)}'
-              : 'Semua harga',
+              : context.tr('Semua harga'),
         ),
         RangeSlider(
           values: _priceRange,
@@ -239,7 +243,7 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
             _formatRupiah(_priceRange.start),
             _formatRupiah(_priceRange.end),
           ),
-          activeColor: AppColors.primarySage,
+          activeColor: AppColors.primaryAccent,
           inactiveColor: AppColors.borderLight,
           onChanged: (range) => setState(() {
             _priceEnabled = true;
@@ -250,23 +254,28 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _pricePreset('Di bawah Rp50rb', 0, 50000),
-            _pricePreset('Rp50–100rb', 50000, 100000),
-            _pricePreset('Rp100–150rb', 100000, 150000),
-            _pricePreset('Di atas Rp150rb', 150000, _maximumPrice),
+            _pricePreset(context, 'Di bawah Rp50rb', 0, 50000),
+            _pricePreset(context, 'Rp50–100rb', 50000, 100000),
+            _pricePreset(context, 'Rp100–150rb', 100000, 150000),
+            _pricePreset(context, 'Di atas Rp150rb', 150000, _maximumPrice),
           ],
         ),
       ],
     );
   }
 
-  Widget _pricePreset(String label, double minimum, double maximum) {
+  Widget _pricePreset(
+    BuildContext context,
+    String label,
+    double minimum,
+    double maximum,
+  ) {
     final selected =
         _priceEnabled &&
         _priceRange.start == minimum &&
         _priceRange.end == maximum;
     return _ChoiceChip(
-      label: label,
+      label: context.tr(label),
       selected: selected,
       onSelected: () => setState(() {
         _priceEnabled = true;
@@ -308,7 +317,7 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
                   filled: true,
                   fillColor: AppColors.cardSurface,
                   suffixIcon: IconButton(
-                    tooltip: 'Tambah bahan',
+                    tooltip: context.tr('Tambah bahan'),
                     onPressed: onAdd,
                     icon: const Icon(Icons.add),
                   ),
@@ -330,7 +339,7 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
                     deleteIconColor: AppColors.statusDanger,
                     backgroundColor: AppColors.statusSafeBg,
                     labelStyle: AppTypography.labelSmall.copyWith(
-                      color: AppColors.primaryDark,
+                      color: AppColors.primaryAccent,
                     ),
                   ),
                 )
@@ -447,10 +456,10 @@ class _ChoiceChip extends StatelessWidget {
       backgroundColor: AppColors.cardSurface,
       selectedColor: AppColors.statusSafeBg,
       side: BorderSide(
-        color: selected ? AppColors.primarySage : AppColors.borderLight,
+        color: selected ? AppColors.primaryAccent : AppColors.borderLight,
       ),
       labelStyle: AppTypography.labelSmall.copyWith(
-        color: selected ? AppColors.primaryDark : AppColors.textSecondary,
+        color: selected ? AppColors.primaryAccent : AppColors.textSecondary,
         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
       ),
       showCheckmark: false,

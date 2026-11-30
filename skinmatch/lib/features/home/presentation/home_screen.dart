@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/models/skinmatch_models.dart';
@@ -63,7 +64,8 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 loading: () => const _LoadingCard(height: 84),
                 error: (error, _) => _ErrorCard(
-                  message: 'Profil kulit tidak dapat dimuat: $error',
+                  message:
+                      '${context.tr('Profil kulit tidak dapat dimuat')}: $error',
                   onRetry: () => ref.invalidate(homeProfileProvider),
                 ),
               ),
@@ -72,7 +74,8 @@ class HomeScreen extends ConsumerWidget {
                 data: (items) => _HistoryOverview(items: items),
                 loading: () => const _LoadingCard(height: 88),
                 error: (error, _) => _ErrorCard(
-                  message: 'Ringkasan pindai tidak dapat dimuat: $error',
+                  message:
+                      '${context.tr('Ringkasan pindai tidak dapat dimuat')}: $error',
                   onRetry: () => ref.invalidate(scanHistoryProvider),
                 ),
               ),
@@ -101,10 +104,10 @@ class _HomeHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final hour = DateTime.now().hour;
     final greeting = switch (hour) {
-      < 11 => 'Selamat pagi',
-      < 15 => 'Selamat siang',
-      < 18 => 'Selamat sore',
-      _ => 'Selamat malam',
+      < 11 => context.tr('Selamat pagi'),
+      < 15 => context.tr('Selamat siang'),
+      < 18 => context.tr('Selamat sore'),
+      _ => context.tr('Selamat malam'),
     };
     final initial = name.isEmpty ? 'U' : name[0].toUpperCase();
 
@@ -122,7 +125,7 @@ class _HomeHeader extends ConsumerWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'Halo, $name',
+                '${context.tr('Halo')}, $name',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.headingLarge.copyWith(
@@ -135,7 +138,7 @@ class _HomeHeader extends ConsumerWidget {
           ),
         ),
         PopupMenuButton<_ProfileMenuAction>(
-          tooltip: 'Menu profil',
+          tooltip: context.tr('Menu profil'),
           color: AppColors.cardSurface,
           elevation: 8,
           offset: const Offset(0, 8),
@@ -145,7 +148,7 @@ class _HomeHeader extends ConsumerWidget {
           onSelected: (action) async {
             switch (action) {
               case _ProfileMenuAction.editProfile:
-                context.go(AppRoutes.profile);
+                context.go(AppRoutes.editProfile);
               case _ProfileMenuAction.logout:
                 await _logout(context, ref);
             }
@@ -172,9 +175,10 @@ class _HomeHeader extends ConsumerWidget {
                     const SizedBox(height: 3),
                     Text(
                       [
-                        if (skinType != null && skinType!.isNotEmpty) skinType!,
+                        if (skinType != null && skinType!.isNotEmpty)
+                          context.tr(skinType!),
                         if (ageRange != null && ageRange!.isNotEmpty)
-                          '$ageRange tahun',
+                          '$ageRange ${context.tr('tahun')}',
                       ].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -187,19 +191,19 @@ class _HomeHeader extends ConsumerWidget {
               ),
             ),
             const PopupMenuDivider(),
-            const PopupMenuItem<_ProfileMenuAction>(
+            PopupMenuItem<_ProfileMenuAction>(
               value: _ProfileMenuAction.editProfile,
               child: _ProfileMenuLabel(
                 icon: Icons.edit_outlined,
-                label: 'Edit Profil',
+                label: context.tr('Edit Profil'),
               ),
             ),
             const PopupMenuDivider(),
-            const PopupMenuItem<_ProfileMenuAction>(
+            PopupMenuItem<_ProfileMenuAction>(
               value: _ProfileMenuAction.logout,
               child: _ProfileMenuLabel(
                 icon: Icons.logout_rounded,
-                label: 'Keluar',
+                label: context.tr('Keluar'),
                 isDestructive: true,
               ),
             ),
@@ -210,7 +214,7 @@ class _HomeHeader extends ConsumerWidget {
             child: Text(
               initial,
               style: AppTypography.labelLarge.copyWith(
-                color: AppColors.primaryDark,
+                color: AppColors.primaryAccent,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -235,8 +239,8 @@ class _HomeHeader extends ConsumerWidget {
           SnackBar(
             content: Text(
               message == null || message.isEmpty
-                  ? 'Tidak dapat keluar dari akun. Coba lagi.'
-                  : 'Tidak dapat keluar dari akun: $message',
+                  ? context.tr('Tidak dapat keluar dari akun. Coba lagi.')
+                  : '${context.tr('Tidak dapat keluar dari akun')}: $message',
             ),
           ),
         );
@@ -266,7 +270,10 @@ class _ProfileMenuLabel extends StatelessWidget {
       children: [
         Icon(icon, size: 18, color: color),
         const SizedBox(width: 10),
-        Text(label, style: AppTypography.labelLarge.copyWith(color: color)),
+        Text(
+          context.tr(label),
+          style: AppTypography.labelLarge.copyWith(color: color),
+        ),
       ],
     );
   }
@@ -290,7 +297,7 @@ class _ScanPrompt extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Cek komposisi skincare-mu sekarang',
+            context.tr('Cek komposisi skincare-mu sekarang'),
             style: AppTypography.headingMedium.copyWith(
               color: AppColors.textOnDark,
               fontWeight: FontWeight.w700,
@@ -298,7 +305,9 @@ class _ScanPrompt extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Pindai label komposisi dan lihat kecocokannya dengan kulitmu.',
+            context.tr(
+              'Pindai label komposisi dan lihat kecocokannya dengan kulitmu.',
+            ),
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textOnDark.withValues(alpha: 0.82),
             ),
@@ -311,11 +320,11 @@ class _ScanPrompt extends StatelessWidget {
                   onPressed: onScan,
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.cardSurface,
-                    foregroundColor: AppColors.primaryDark,
+                    foregroundColor: AppColors.primaryAccent,
                     minimumSize: const Size.fromHeight(46),
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
-                  child: const Text('Pindai Komposisi'),
+                  child: Text(context.tr('Pindai Komposisi')),
                 ),
               ),
               const SizedBox(width: 8),
@@ -328,7 +337,7 @@ class _ScanPrompt extends StatelessWidget {
                     minimumSize: const Size.fromHeight(46),
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
-                  child: const Text('Cari Produk'),
+                  child: Text(context.tr('Cari Produk')),
                 ),
               ),
             ],
@@ -348,8 +357,9 @@ class _ProfileSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final details = [
-      if (skinType != null && skinType!.isNotEmpty) skinType!,
-      if (ageRange != null && ageRange!.isNotEmpty) '$ageRange tahun',
+      if (skinType != null && skinType!.isNotEmpty) context.tr(skinType!),
+      if (ageRange != null && ageRange!.isNotEmpty)
+        '$ageRange ${context.tr('tahun')}',
     ];
 
     return Container(
@@ -361,10 +371,10 @@ class _ProfileSummary extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.face_retouching_natural_outlined,
             size: 22,
-            color: AppColors.primarySage,
+            color: AppColors.primaryAccent,
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -372,7 +382,7 @@ class _ProfileSummary extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Profil kulitmu',
+                  context.tr('Profil kulitmu'),
                   style: AppTypography.labelMedium.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -380,7 +390,7 @@ class _ProfileSummary extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(
                   details.isEmpty
-                      ? 'Lengkapi profil kulitmu'
+                      ? context.tr('Lengkapi profil kulitmu')
                       : details.join('  ·  '),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -393,8 +403,8 @@ class _ProfileSummary extends StatelessWidget {
             ),
           ),
           TextButton(
-            onPressed: () => context.go(AppRoutes.profile),
-            child: const Text('Ubah'),
+            onPressed: () => context.go(AppRoutes.editProfile),
+            child: Text(context.tr('Ubah')),
           ),
         ],
       ),
@@ -438,7 +448,7 @@ class _HistoryOverview extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Terakhir dipindai',
+                context.tr('Terakhir dipindai'),
                 style: AppTypography.headingSmall.copyWith(
                   color: AppColors.textPrimary,
                 ),
@@ -446,7 +456,7 @@ class _HistoryOverview extends StatelessWidget {
             ),
             TextButton(
               onPressed: () => context.go(AppRoutes.history),
-              child: const Text('Lihat semua'),
+              child: Text(context.tr('Lihat semua')),
             ),
           ],
         ),
@@ -492,12 +502,12 @@ class _StatCard extends StatelessWidget {
             style: AppTypography.headingLarge.copyWith(
               fontSize: 22,
               fontWeight: FontWeight.w800,
-              color: AppColors.primaryDark,
+              color: AppColors.primaryAccent,
             ),
           ),
           const SizedBox(height: 2),
           Text(
-            label,
+            context.tr(label),
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textSecondary,
@@ -540,7 +550,7 @@ class _RecentScanTile extends StatelessWidget {
                       ? '?'
                       : item.scanResult.brand[0].toUpperCase(),
                   style: AppTypography.headingMedium.copyWith(
-                    color: AppColors.primarySage,
+                    color: AppColors.primaryAccent,
                   ),
                 ),
               ),
@@ -612,14 +622,14 @@ class _EmptyHistory extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.document_scanner_outlined,
             size: 30,
-            color: AppColors.primarySage,
+            color: AppColors.primaryAccent,
           ),
           const SizedBox(height: 8),
           Text(
-            'Belum ada hasil pindai',
+            context.tr('Belum ada hasil pindai'),
             style: AppTypography.labelLarge.copyWith(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,
@@ -627,14 +637,19 @@ class _EmptyHistory extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Mulai pindai komposisi produk untuk melihat ringkasan di sini.',
+            context.tr(
+              'Mulai pindai komposisi produk untuk melihat ringkasan di sini.',
+            ),
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: 8),
-          TextButton(onPressed: onScan, child: const Text('Mulai pindai')),
+          TextButton(
+            onPressed: onScan,
+            child: Text(context.tr('Mulai pindai')),
+          ),
         ],
       ),
     );
@@ -680,7 +695,7 @@ class _ErrorCard extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Coba lagi',
+            tooltip: context.tr('Coba lagi'),
             onPressed: onRetry,
             icon: const Icon(
               Icons.refresh_rounded,

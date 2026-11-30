@@ -3,6 +3,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../shared/models/skinmatch_models.dart';
 
 /// Multi-state product card untuk layar Riwayat
@@ -71,7 +72,7 @@ class HistoryListItem extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        item.scanResult.verdict.label,
+                        context.tr(item.scanResult.verdict.label),
                         style: AppTypography.labelSmall.copyWith(
                           color: item.scanResult.verdict.isSuitable
                               ? AppColors.statusSafe
@@ -91,7 +92,7 @@ class HistoryListItem extends StatelessWidget {
           // ── Review (if exists) ──────────────────────────────────────────
           if (item.review != null) ...[
             const SizedBox(height: 12),
-            const Divider(height: 1, color: AppColors.borderMuted),
+            Divider(height: 1, color: AppColors.borderMuted),
             const SizedBox(height: 12),
             _ReviewSection(review: item.review!, onEdit: onEditReview),
           ],
@@ -108,7 +109,7 @@ class HistoryListItem extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     LucideIcons.brain,
                     size: 14,
                     color: AppColors.statusWarningDark,
@@ -116,7 +117,9 @@ class HistoryListItem extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'AI Feedback Loop: Filter bahan pemicu telah diperketat untuk profil Anda',
+                      context.tr(
+                        'AI Feedback Loop: Filter bahan pemicu telah diperketat untuk profil Anda',
+                      ),
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.statusWarningDark,
                       ),
@@ -130,11 +133,11 @@ class HistoryListItem extends StatelessWidget {
           // ── Quick Rating (unreviewed) ───────────────────────────────────
           if (item.trialStatus == TrialStatus.unreviewed) ...[
             const SizedBox(height: 12),
-            const Divider(height: 1, color: AppColors.borderMuted),
+            Divider(height: 1, color: AppColors.borderMuted),
             const SizedBox(height: 12),
             Row(
               children: [
-                const Icon(
+                Icon(
                   LucideIcons.circle_question_mark,
                   size: 14,
                   color: AppColors.textSecondary,
@@ -142,7 +145,7 @@ class HistoryListItem extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Bagaimana hasilnya di kulitmu?',
+                    context.tr('Bagaimana hasilnya di kulitmu?'),
                     style: AppTypography.bodySmall.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -170,7 +173,7 @@ class HistoryListItem extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  'Beri nilai',
+                  context.tr('Beri nilai'),
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -179,7 +182,7 @@ class HistoryListItem extends StatelessWidget {
                 ...List.generate(5, (index) {
                   final rating = index + 1;
                   return IconButton(
-                    tooltip: 'Beri nilai $rating bintang',
+                    tooltip: context.tr('Beri nilai $rating bintang'),
                     onPressed: () => onRatingSelected(rating),
                     padding: EdgeInsets.zero,
                     visualDensity: VisualDensity.compact,
@@ -254,7 +257,10 @@ class _StatusPill extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(label, style: AppTypography.badgeText.copyWith(color: text)),
+      child: Text(
+        context.tr(label),
+        style: AppTypography.badgeText.copyWith(color: text),
+      ),
     );
   }
 }
@@ -302,9 +308,9 @@ class _ReviewSection extends StatelessWidget {
           child: TextButton(
             onPressed: onEdit,
             child: Text(
-              'Edit ulasan',
+              context.tr('Edit ulasan'),
               style: AppTypography.labelMedium.copyWith(
-                color: AppColors.primarySage,
+                color: AppColors.primaryAccent,
               ),
             ),
           ),
@@ -344,7 +350,10 @@ class _QuickRateButton extends StatelessWidget {
           children: [
             Icon(icon, size: 14, color: color),
             const SizedBox(width: 4),
-            Text(label, style: AppTypography.labelSmall.copyWith(color: color)),
+            Text(
+              context.tr(label),
+              style: AppTypography.labelSmall.copyWith(color: color),
+            ),
           ],
         ),
       ),

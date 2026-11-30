@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/models/product_catalog_models.dart';
@@ -217,7 +218,7 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
     }
   }
 
-  List<Widget> _buildActiveFilterChips() {
+  List<Widget> _buildActiveFilterChips(BuildContext context) {
     final chips = <Widget>[];
     for (final slug in _filters.categories) {
       final category = _categories.where((item) => item.slug == slug);
@@ -257,7 +258,7 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
     for (final ingredient in _filters.includeIngredients) {
       chips.add(
         _ActiveFilterChip(
-          label: 'Mengandung $ingredient',
+          label: context.tr('Mengandung $ingredient'),
           onDeleted: () {
             final ingredients = List<String>.of(_filters.includeIngredients)
               ..remove(ingredient);
@@ -269,7 +270,7 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
     for (final ingredient in _filters.excludeIngredients) {
       chips.add(
         _ActiveFilterChip(
-          label: 'Tanpa $ingredient',
+          label: context.tr('Tanpa $ingredient'),
           onDeleted: () {
             final ingredients = List<String>.of(_filters.excludeIngredients)
               ..remove(ingredient);
@@ -283,7 +284,7 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final activeFilterChips = _buildActiveFilterChips();
+    final activeFilterChips = _buildActiveFilterChips(context);
     return Scaffold(
       backgroundColor: AppColors.backgroundSoft,
       body: SafeArea(
@@ -294,8 +295,8 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    tooltip: 'Kembali',
-                    onPressed: () => context.pop(),
+                    tooltip: context.tr('Kembali'),
+                    onPressed: () => context.go(AppRoutes.home),
                     icon: const Icon(Icons.arrow_back),
                   ),
                   Expanded(
@@ -315,7 +316,7 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
                           _fetchProducts();
                         },
                         decoration: InputDecoration(
-                          hintText: 'Cari produk',
+                          hintText: context.tr('Cari produk'),
                           isDense: true,
                           prefixIcon: const Icon(Icons.search, size: 20),
                           prefixIconConstraints: const BoxConstraints(
@@ -325,7 +326,7 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
                           suffixIcon: _searchController.text.isEmpty
                               ? null
                               : IconButton(
-                                  tooltip: 'Hapus pencarian',
+                                  tooltip: context.tr('Hapus pencarian'),
                                   onPressed: () {
                                     _searchController.clear();
                                     _fetchProducts();
@@ -350,8 +351,8 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
                     children: [
                       IconButton(
                         tooltip: _filtersLoading
-                            ? 'Memuat filter'
-                            : 'Buka filter',
+                            ? context.tr('Memuat filter')
+                            : context.tr('Buka filter'),
                         onPressed: _openFilters,
                         icon: _filtersLoading
                             ? const SizedBox(
@@ -400,14 +401,14 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
                       (mode) => Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ChoiceChip(
-                          label: Text(mode.$2),
+                          label: Text(context.tr(mode.$2)),
                           selected: _searchIn == mode.$1,
                           onSelected: (_) => _setSearchMode(mode.$1),
-                          selectedColor: AppColors.primaryDark,
+                          selectedColor: AppColors.primarySage,
                           backgroundColor: AppColors.cardSurface,
                           side: BorderSide(
                             color: _searchIn == mode.$1
-                                ? AppColors.primaryDark
+                                ? AppColors.primaryAccent
                                 : AppColors.borderLight,
                           ),
                           labelStyle: AppTypography.labelSmall.copyWith(
@@ -447,7 +448,7 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
                     ),
                     TextButton(
                       onPressed: _loadFilterOptions,
-                      child: const Text('Coba lagi'),
+                      child: Text(context.tr('Coba lagi')),
                     ),
                   ],
                 ),
@@ -458,7 +459,7 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      '$_total produk ditemukan',
+                      context.tr('$_total produk ditemukan'),
                       style: AppTypography.labelMedium.copyWith(
                         color: AppColors.textPrimary,
                         fontWeight: FontWeight.w700,
@@ -475,7 +476,7 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
                         .map(
                           (option) => DropdownMenuItem(
                             value: option.key,
-                            child: Text(option.value),
+                            child: Text(context.tr(option.value)),
                           ),
                         )
                         .toList(),
@@ -488,28 +489,28 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
                 ],
               ),
             ),
-            Expanded(child: _buildResults()),
+            Expanded(child: _buildResults(context)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildResults() {
+  Widget _buildResults(BuildContext context) {
     if (_loading && _products.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
     if (_error != null && _products.isEmpty) {
       return _SearchMessage(
         message: _error!,
-        actionLabel: 'Coba Lagi',
+        actionLabel: context.tr('Coba Lagi'),
         onAction: _fetchProducts,
       );
     }
     if (_products.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          'Produk tidak ditemukan. Coba ubah kata kunci atau filter.',
+          context.tr('Produk tidak ditemukan. Coba ubah kata kunci atau filter.'),
           textAlign: TextAlign.center,
         ),
       );
@@ -527,7 +528,7 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
                   ? const CircularProgressIndicator()
                   : TextButton(
                       onPressed: () => _fetchProducts(append: true),
-                      child: const Text('Muat produk lainnya'),
+                      child: Text(context.tr('Muat produk lainnya')),
                     ),
             ),
           );
@@ -563,10 +564,10 @@ class _ActiveFilterChip extends StatelessWidget {
     return InputChip(
       label: Text(label),
       onDeleted: onDeleted,
-      deleteIconColor: AppColors.primaryDark,
+      deleteIconColor: AppColors.primaryAccent,
       backgroundColor: AppColors.statusSafeBg,
       labelStyle: AppTypography.labelSmall.copyWith(
-        color: AppColors.primaryDark,
+        color: AppColors.primaryAccent,
       ),
       visualDensity: VisualDensity.compact,
     );
@@ -652,7 +653,7 @@ class _ProductResultCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            '${product.category} · ${_formatPrice(product.price)}',
+                            '${context.tr(product.category)} · ${_formatPrice(product.price, context)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.bodySmall.copyWith(
@@ -670,27 +671,27 @@ class _ProductResultCard extends StatelessWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     else
-                      const Icon(
+                      Icon(
                         Icons.chevron_right,
-                        color: AppColors.primaryDark,
+                        color: AppColors.primaryAccent,
                       ),
                   ],
                 ),
                 if (visibleIngredients.isNotEmpty ||
                     (product.bpomNumber?.isNotEmpty ?? false)) ...[
                   const SizedBox(height: 10),
-                  const Divider(height: 1, color: AppColors.borderMuted),
+                  Divider(height: 1, color: AppColors.borderMuted),
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       if (visibleIngredients.isNotEmpty)
                         Expanded(
                           child: Text(
-                            'Bahan: ${visibleIngredients.join(', ')}',
+                            '${context.tr('Bahan')}: ${visibleIngredients.join(', ')}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.labelSmall.copyWith(
-                              color: AppColors.primarySage,
+                              color: AppColors.primaryAccent,
                             ),
                           ),
                         ),
@@ -709,17 +710,17 @@ class _ProductResultCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Text(
-                      'Analisis dengan ML',
+                      context.tr('Analisis dengan ML'),
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.primaryDark,
+                        color: AppColors.primaryAccent,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Icon(
+                    Icon(
                       Icons.auto_awesome,
                       size: 15,
-                      color: AppColors.primaryDark,
+                      color: AppColors.primaryAccent,
                     ),
                   ],
                 ),
@@ -731,8 +732,8 @@ class _ProductResultCard extends StatelessWidget {
     );
   }
 
-  String _formatPrice(double? price) {
-    if (price == null) return 'Harga tidak tersedia';
+  String _formatPrice(double? price, BuildContext context) {
+    if (price == null) return context.tr('Harga tidak tersedia');
     final formatted = price.toInt().toString().replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+(?!\d))'),
       (match) => '.',
