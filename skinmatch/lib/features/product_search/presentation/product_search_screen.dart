@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/routing/app_router.dart';
 import '../../../shared/models/product_catalog_models.dart';
 import 'product_search_filter_sheet.dart';
 
@@ -50,6 +51,7 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
   int _total = 0;
   int _offset = 0;
   int _searchGeneration = 0;
+  int? _analyzingProductId;
 
   @override
   void initState() {
@@ -193,6 +195,26 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
   void _updateFilters(ProductSearchFilters filters) {
     setState(() => _filters = filters);
     _fetchProducts();
+  }
+
+  Future<void> _analyzeProduct(ProductCatalogItem product) async {
+    if (_analyzingProductId != null) return;
+    setState(() => _analyzingProductId = product.id);
+    try {
+      final scanId = await ref
+          .read(apiClientProvider)
+          .analyzeCatalogProduct(product.id);
+      if (!mounted) return;
+      ref.invalidate(scanHistoryProvider);
+      await context.push(AppRoutes.analysisPath(scanId));
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error.message)));
+    } finally {
+      if (mounted) setState(() => _analyzingProductId = null);
+    }
   }
 
   List<Widget> _buildActiveFilterChips() {
@@ -510,7 +532,13 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
             ),
           );
         }
-        return _ProductResultCard(product: _products[index]);
+        final product = _products[index];
+        return _ProductResultCard(
+          product: product,
+          isAnalyzing: _analyzingProductId == product.id,
+          enabled: _analyzingProductId == null,
+          onTap: () => _analyzeProduct(product),
+        );
       },
     );
   }
@@ -546,108 +574,159 @@ class _ActiveFilterChip extends StatelessWidget {
 }
 
 class _ProductResultCard extends StatelessWidget {
-  const _ProductResultCard({required this.product});
+  const _ProductResultCard({
+    required this.product,
+    required this.isAnalyzing,
+    required this.enabled,
+    required this.onTap,
+  });
 
   final ProductCatalogItem product;
+  final bool isAnalyzing;
+  final bool enabled;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final visibleIngredients = product.ingredients.take(2).toList();
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.cardSurface,
         borderRadius: BorderRadius.circular(18),
         boxShadow: AppColors.cardShadow,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.primarySageLight,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text(
-                  product.brand.isEmpty ? '?' : product.brand[0].toUpperCase(),
-                  style: AppTypography.headingMedium.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      child: Material(
+        color: AppColors.cardSurface,
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Text(
-                      product.brand.toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.textSecondary,
+                    Container(
+                      width: 48,
+                      height: 48,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.primarySageLight,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Text(
+                        product.brand.isEmpty
+                            ? '?'
+                            : product.brand[0].toUpperCase(),
+                        style: AppTypography.headingMedium.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            product.brand.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.labelSmall.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            product.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.labelLarge.copyWith(
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '${product.category} · ${_formatPrice(product.price)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.bodySmall.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    if (isAnalyzing)
+                      const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    else
+                      const Icon(
+                        Icons.chevron_right,
+                        color: AppColors.primaryDark,
+                      ),
+                  ],
+                ),
+                if (visibleIngredients.isNotEmpty ||
+                    (product.bpomNumber?.isNotEmpty ?? false)) ...[
+                  const SizedBox(height: 10),
+                  const Divider(height: 1, color: AppColors.borderMuted),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      if (visibleIngredients.isNotEmpty)
+                        Expanded(
+                          child: Text(
+                            'Bahan: ${visibleIngredients.join(', ')}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.labelSmall.copyWith(
+                              color: AppColors.primarySage,
+                            ),
+                          ),
+                        ),
+                      if (product.bpomNumber?.isNotEmpty ?? false)
+                        Text(
+                          'BPOM ${product.bpomNumber}',
+                          style: AppTypography.labelSmall.copyWith(
+                            color: AppColors.textTertiary,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
                     Text(
-                      product.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.labelLarge.copyWith(
-                        color: AppColors.textPrimary,
+                      'Analisis dengan ML',
+                      style: AppTypography.labelSmall.copyWith(
+                        color: AppColors.primaryDark,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${product.category} · ${_formatPrice(product.price)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
+                    const SizedBox(width: 6),
+                    const Icon(
+                      Icons.auto_awesome,
+                      size: 15,
+                      color: AppColors.primaryDark,
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          if (visibleIngredients.isNotEmpty ||
-              (product.bpomNumber?.isNotEmpty ?? false)) ...[
-            const SizedBox(height: 10),
-            const Divider(height: 1, color: AppColors.borderMuted),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                if (visibleIngredients.isNotEmpty)
-                  Expanded(
-                    child: Text(
-                      'Bahan: ${visibleIngredients.join(', ')}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.primarySage,
-                      ),
-                    ),
-                  ),
-                if (product.bpomNumber?.isNotEmpty ?? false)
-                  Text(
-                    'BPOM ${product.bpomNumber}',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.textTertiary,
-                    ),
-                  ),
               ],
             ),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }

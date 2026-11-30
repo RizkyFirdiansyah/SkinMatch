@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../core/network/api_client.dart';
@@ -14,7 +15,9 @@ import '../widgets/review_form_sheet.dart';
 // ── History Filter ─────────────────────────────────────────────────────────────
 enum HistoryFilter { all, cocok, tidakCocok }
 
-final historyFilterProvider = StateProvider<HistoryFilter>((ref) => HistoryFilter.all);
+final historyFilterProvider = StateProvider<HistoryFilter>(
+  (ref) => HistoryFilter.all,
+);
 
 // ── History Screen ─────────────────────────────────────────────────────────────
 
@@ -44,21 +47,17 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   ) {
     var filtered = items.where((item) {
       if (query.isEmpty) return true;
-      return item.scanResult.productName
-              .toLowerCase()
-              .contains(query.toLowerCase()) ||
-          item.scanResult.brand
-              .toLowerCase()
-              .contains(query.toLowerCase());
+      return item.scanResult.productName.toLowerCase().contains(
+            query.toLowerCase(),
+          ) ||
+          item.scanResult.brand.toLowerCase().contains(query.toLowerCase());
     }).toList();
 
     return switch (filter) {
-      HistoryFilter.cocok => filtered
-          .where((i) => i.scanResult.verdict.isSuitable)
-          .toList(),
-      HistoryFilter.tidakCocok => filtered
-          .where((i) => !i.scanResult.verdict.isSuitable)
-          .toList(),
+      HistoryFilter.cocok =>
+        filtered.where((i) => i.scanResult.verdict.isSuitable).toList(),
+      HistoryFilter.tidakCocok =>
+        filtered.where((i) => !i.scanResult.verdict.isSuitable).toList(),
       HistoryFilter.all => filtered,
     };
   }
@@ -68,13 +67,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final history = ref.watch(scanHistoryProvider);
     return history.when(
       data: (items) => _buildHistory(context, items),
-      loading: () => const Scaffold(
+      loading: () => Scaffold(
         backgroundColor: AppColors.backgroundSoft,
-        body: Center(child: CircularProgressIndicator()),
+        appBar: _buildHistoryAppBar(),
+        body: const Center(child: CircularProgressIndicator()),
       ),
       error: (error, _) => Scaffold(
         backgroundColor: AppColors.backgroundSoft,
-        appBar: SkinMatchAppBar(title: 'Riwayat Pindai'),
+        appBar: _buildHistoryAppBar(),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -101,24 +101,36 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     );
   }
 
+  SkinMatchAppBar _buildHistoryAppBar({
+    String? subtitle,
+    List<Widget>? actions,
+  }) {
+    return SkinMatchAppBar(
+      title: 'Riwayat Pindai',
+      subtitle: subtitle,
+      leading: IconButton(
+        tooltip: 'Kembali',
+        icon: const Icon(LucideIcons.arrow_left),
+        onPressed: () => context.go(AppRoutes.home),
+      ),
+      actions: actions,
+    );
+  }
+
   Widget _buildHistory(
     BuildContext context,
     List<ProductHistoryItem> allItems,
   ) {
     final filter = ref.watch(historyFilterProvider);
-    final items =
-        _filterItems(allItems, filter, _searchController.text);
+    final items = _filterItems(allItems, filter, _searchController.text);
 
     final scanned = allItems.length;
-    final cocok = allItems
-        .where((i) => i.scanResult.verdict.isSuitable)
-        .length;
+    final cocok = allItems.where((i) => i.scanResult.verdict.isSuitable).length;
     final tidakCocok = scanned - cocok;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSoft,
-      appBar: SkinMatchAppBar(
-        title: 'Riwayat Pindai',
+      appBar: _buildHistoryAppBar(
         subtitle: '$scanned produk dipindai',
         actions: [
           IconButton(
@@ -137,22 +149,30 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 TextField(
                   controller: _searchController,
                   onChanged: (_) => setState(() {}),
-                  style: AppTypography.bodyMedium
-                      .copyWith(color: AppColors.textPrimary),
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'Cari produk atau bahan...',
-                    prefixIcon: const Icon(LucideIcons.search,
-                        size: 18, color: AppColors.textSecondary),
-                    hintStyle: AppTypography.bodyMedium
-                        .copyWith(color: AppColors.textTertiary),
+                    prefixIcon: const Icon(
+                      LucideIcons.search,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
+                    hintStyle: AppTypography.bodyMedium.copyWith(
+                      color: AppColors.textTertiary,
+                    ),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? GestureDetector(
                             onTap: () {
                               _searchController.clear();
                               setState(() {});
                             },
-                            child: const Icon(LucideIcons.x,
-                                size: 16, color: AppColors.textSecondary),
+                            child: const Icon(
+                              LucideIcons.x,
+                              size: 16,
+                              color: AppColors.textSecondary,
+                            ),
                           )
                         : null,
                   ),
@@ -168,24 +188,24 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       _FilterChip(
                         label: 'Semua',
                         isSelected: filter == HistoryFilter.all,
-                        onTap: () => ref
-                            .read(historyFilterProvider.notifier)
-                            .state = HistoryFilter.all,
+                        onTap: () =>
+                            ref.read(historyFilterProvider.notifier).state =
+                                HistoryFilter.all,
                       ),
                       _FilterChip(
                         label: 'Cocok',
                         isSelected: filter == HistoryFilter.cocok,
-                        onTap: () => ref
-                            .read(historyFilterProvider.notifier)
-                            .state = HistoryFilter.cocok,
+                        onTap: () =>
+                            ref.read(historyFilterProvider.notifier).state =
+                                HistoryFilter.cocok,
                       ),
                       _FilterChip(
                         label: 'Tidak Cocok',
                         isSelected: filter == HistoryFilter.tidakCocok,
                         variant: _ChipVariant.danger,
-                        onTap: () => ref
-                            .read(historyFilterProvider.notifier)
-                            .state = HistoryFilter.tidakCocok,
+                        onTap: () =>
+                            ref.read(historyFilterProvider.notifier).state =
+                                HistoryFilter.tidakCocok,
                       ),
                     ],
                   ),
@@ -210,13 +230,17 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(LucideIcons.search_x,
-                            size: 40, color: AppColors.textTertiary),
+                        const Icon(
+                          LucideIcons.search_x,
+                          size: 40,
+                          color: AppColors.textTertiary,
+                        ),
                         const SizedBox(height: 12),
                         Text(
                           'Tidak ada produk ditemukan',
-                          style: AppTypography.bodyMedium
-                              .copyWith(color: AppColors.textSecondary),
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -327,15 +351,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       if (!mounted) return false;
       _quickRatings.remove(scanId);
       ref.invalidate(scanHistoryProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ulasan berhasil dihapus.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Ulasan berhasil dihapus.')));
       return true;
     } on ApiException catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
       }
       return false;
     }

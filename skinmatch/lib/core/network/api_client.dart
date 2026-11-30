@@ -380,6 +380,21 @@ class ApiClient {
     }
   }
 
+  Future<String> analyzeCatalogProduct(int productId) async {
+    final response = await _request(
+      'POST',
+      '/api/scans/from-product/$productId',
+      authenticated: true,
+    );
+    final scanId = _responseData(response)['scan_id'];
+    if (scanId is! num) {
+      throw const ApiException(
+        'ID hasil analisis produk dari server tidak valid.',
+      );
+    }
+    return scanId.toInt().toString();
+  }
+
   MediaType _imageContentType(String name) {
     final extension = name.split('.').last.toLowerCase();
     return switch (extension) {
@@ -452,6 +467,7 @@ class ApiClient {
       formulaPh: 'Belum tersedia',
       routineRecommendation: result.label,
       ingredients: const [],
+      fromCatalog: scan['source'] == 'catalog',
     );
     return ProductHistoryItem(
       historyId: id,
@@ -554,8 +570,8 @@ class ApiClient {
       scanId: data['scan_id']?.toString() ?? scanId,
       userId: data['user_id']?.toString() ?? '',
       timestamp: _formatTimestamp(data['timestamp']?.toString() ?? ''),
-      brand: 'SkinMatch',
-      productName: 'Hasil pindai #$scanId',
+      productName: data['product_name']?.toString() ?? 'Hasil pindai #$scanId',
+      brand: data['brand']?.toString() ?? 'SkinMatch',
       imageUrl: _absoluteUrl(data['image_url']?.toString()),
       verdict: result,
       comedogenicScale: 'Belum tersedia',
@@ -568,6 +584,7 @@ class ApiClient {
           classification['explanation']?.toString() ??
           'Hasil klasifikasi: ${result.label}.',
       ingredients: ingredients,
+      fromCatalog: data['source'] == 'catalog',
     );
   }
 

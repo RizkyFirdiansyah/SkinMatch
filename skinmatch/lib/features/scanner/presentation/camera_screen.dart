@@ -3,14 +3,8 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:image_picker/image_picker.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
-import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/widgets/shared_widgets.dart';
 import '../application/scanner_controller.dart';
@@ -171,8 +165,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         return _buildStateCard(
           icon: LucideIcons.camera_off,
           title: 'Izin kamera diperlukan',
-          message:
-              'Izinkan akses kamera untuk memindai label. Anda tetap bisa memilih foto dari galeri.',
+          message: 'Izinkan akses kamera untuk memindai label. Anda tetap bisa memilih foto dari galeri.',
           primaryLabel: 'Coba Lagi',
           onPrimary: _controller.start,
           secondaryLabel: 'Galeri',
@@ -182,8 +175,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         return _buildStateCard(
           icon: LucideIcons.camera_off,
           title: 'Izin kamera ditolak',
-          message:
-              'Aktifkan izin kamera melalui Pengaturan aplikasi, atau pilih foto dari galeri.',
+          message: 'Aktifkan izin kamera melalui Pengaturan aplikasi, atau pilih foto dari galeri.',
           primaryLabel: 'Buka Pengaturan',
           onPrimary: _controller.openSettings,
           secondaryLabel: 'Galeri',
@@ -193,8 +185,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         return _buildStateCard(
           icon: LucideIcons.camera_off,
           title: 'Kamera tidak tersedia',
-          message:
-              'Perangkat ini tidak dapat membuka kamera. Silakan pilih foto dari galeri.',
+          message: 'Perangkat ini tidak dapat membuka kamera. Silakan pilih foto dari galeri.',
           secondaryLabel: 'Galeri',
           onSecondary: _handleGallery,
         );
@@ -202,7 +193,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         return _buildStateCard(
           icon: LucideIcons.triangle_alert,
           title: 'Kamera gagal dibuka',
-          message: _controller.failure?.userMessage ??
+          message:
+              _controller.failure?.userMessage ??
               'Terjadi kesalahan saat membuka kamera.',
           primaryLabel: 'Coba Lagi',
           onPrimary: _controller.start,
@@ -224,10 +216,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
         borderRadius: BorderRadius.circular(24),
         boxShadow: AppColors.cardShadow,
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: child,
-      ),
+      child: ClipRRect(borderRadius: BorderRadius.circular(24), child: child),
     );
   }
 
@@ -269,8 +258,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                       Expanded(
                         child: Text(
                           'Arahkan kamera ke daftar komposisi (INCI)',
-                          style: AppTypography.bodySmall
-                              .copyWith(color: Colors.white),
+                          style: AppTypography.bodySmall.copyWith(
+                            color: Colors.white,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -302,17 +292,17 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   Widget _buildBusyIndicator(ScannerStage stage) {
     final (title, subtitle) = switch (stage) {
       ScannerStage.capturing => (
-          'Mengambil foto...',
-          'Tahan perangkat tetap stabil',
-        ),
+        'Mengambil foto...',
+        'Tahan perangkat tetap stabil',
+      ),
       ScannerStage.compressing => (
-          'Mengoptimalkan gambar...',
-          'Menyiapkan foto untuk analisis',
-        ),
+        'Mengoptimalkan gambar...',
+        'Menyiapkan foto untuk analisis',
+      ),
       ScannerStage.analyzing => (
-          'Menganalisis INCI List...',
-          'AI Vision OCR sedang bekerja',
-        ),
+        'Menganalisis INCI List...',
+        'AI Vision OCR sedang bekerja',
+      ),
       _ => ('Memproses...', 'Mohon tunggu'),
     };
 
@@ -377,11 +367,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
                       color: AppColors.backgroundClean,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      icon,
-                      size: 28,
-                      color: AppColors.textSecondary,
-                    ),
+                    child: Icon(icon, size: 28, color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -461,7 +447,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   Widget _buildControls(ScannerStage stage) {
     final busy = _controller.isBusy;
     final ready = stage == ScannerStage.ready && !busy;
-    final processing = stage == ScannerStage.capturing ||
+    final processing =
+        stage == ScannerStage.capturing ||
         stage == ScannerStage.compressing ||
         stage == ScannerStage.analyzing;
 
@@ -486,8 +473,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
           key: const Key('scanner-manual-button'),
           icon: LucideIcons.keyboard,
           label: 'Ketik Manual',
-          onTap: () =>
-              _showMessage('Input komposisi manual segera hadir.'),
+          onTap: () => _showMessage('Input komposisi manual segera hadir.'),
         ),
       ],
     );

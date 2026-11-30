@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.database import get_db
 from app.api.deps import get_current_user
 from app.models.user import User
+from app.models.product import Product
 from app.models.review import Review, VerdictEnum
 from app.models.scan import Scan
 from app.schemas.review import ScanReviewRequest
@@ -27,18 +28,16 @@ _ml_state = {
     "matcher": None,
     "clf": None,
     "labels_config": None,
+    "classifier_initialized": False,
     "initialized": False
 }
 _lock = threading.Lock()
 
-def _ensure_initialized():
+def _ensure_classifier_initialized():
     with _lock:
-        if _ml_state["initialized"]:
+        if _ml_state["classifier_initialized"]:
             return
-        
-        # Load OCR
-        _ml_state["ocr"] = create_ocr(tier="small")
-        
+
         # Load Lexicon
         lex_path = Path("data/lexicon/lexicon_v1.csv")
         alias_path = Path("data/lexicon/alias_v1.csv")
@@ -62,8 +61,108 @@ def _ensure_initialized():
         _ml_state["clf"] = joblib.load("models/model.joblib")
         with open("models/labels.json", "r", encoding="utf-8") as f:
             _ml_state["labels_config"] = json.load(f)
-            
+
+        _ml_state["classifier_initialized"] = True
+
+
+def _ensure_initialized():
+    _ensure_classifier_initialized()
+    with _lock:
+        if _ml_state["initialized"]:
+            return
+        _ml_state["ocr"] = create_ocr(tier="small")
         _ml_state["initialized"] = True
+
+
+def _classify_ingredients(current_user: User, ingredients: list[str], *, catalog: bool = False):
+    text_for_clf = ", ".join(ingredients)
+    scores_array = predict_scores(_ml_state["clf"], [text_for_clf])[0]
+
+    skin_type_map = {
+        "Normal": "Normal",
+        "Kering": "Kering",
+        "Sensitif": "Sensitif",
+        "Berminyak": "Berminyak_Berjerawat"
+    }
+    user_label = skin_type_map.get(current_user.skin_type.value, "Normal")
+    labels = _ml_state["labels_config"]["labels"]
+
+    try:
+        label_idx = labels.index(user_label)
+        user_score = float(scores_array[label_idx])
+    except (ValueError, IndexError):
+        user_score = 0.5
+
+    threshold = _ml_state["labels_config"]["thresholds"].get(user_label, 0.5)
+    is_suitable = user_score >= threshold
+    result = "Cocok" if is_suitable else "Tidak Cocok"
+    result_code = 0 if is_suitable else 1
+    explanation = (
+        f"Produk ini {'cocok' if is_suitable else 'kurang cocok'} untuk kulit "
+        f"{current_user.skin_type.value} Anda berdasarkan analisis bahan aktif."
+    )
+    ingredient_items = [
+        {
+            "name": ingredient,
+            "function": (
+                "Nama bahan dari komposisi katalog; model menilai kecocokan "
+                "formula secara keseluruhan."
+                if catalog
+                else "Active / Ingredient"
+            ),
+            "risk_level": "unknown" if catalog else "safe",
+        }
+        for ingredient in ingredients
+    ]
+    ingredients_analysis = (
+        {"safe": [], "risky": [], "unknown": ingredient_items}
+        if catalog
+        else {"safe": ingredient_items, "risky": [], "unknown": []}
+    )
+    warnings = [] if is_suitable else [
+        "Komposisi bahan kurang selaras dengan tipe kulit Anda."
+    ]
+    if catalog:
+        warnings.append(
+            "Analisis menggunakan bahan yang dikenali dari data katalog; "
+            "hasil ini bukan penilaian keamanan tiap bahan."
+        )
+
+    if catalog:
+        recommendations = (
+            f"Hasil model menunjukkan formula ini cocok dengan kulit "
+            f"{current_user.skin_type.value}."
+            if is_suitable
+            else f"Hasil model menunjukkan formula ini kurang cocok dengan "
+            f"kulit {current_user.skin_type.value}."
+        )
+    else:
+        recommendations = (
+            "Produk ini aman digunakan"
+            if is_suitable
+            else "Disarankan konsultasi atau pilih produk lain yang lebih sesuai."
+        )
+    details = {
+        "explanation": explanation,
+        "ingredients_analysis": ingredients_analysis,
+        "warnings": warnings,
+        "recommendations": recommendations,
+    }
+    return {
+        "result": result,
+        "result_code": result_code,
+        "confidence": round(user_score * 100, 1),
+        "details": details,
+    }
+
+
+def _scan_image_url(scan: Scan) -> str | None:
+    if scan.product and scan.product.image_url:
+        return scan.product.image_url
+    if scan.image_path:
+        return f"/{scan.image_path}"
+    return None
+
 
 MAX_FILE_SIZE = 2 * 1024 * 1024  # 2MB
 
@@ -155,47 +254,14 @@ async def create_scan(
     extracted_ingredients = _ml_state["matcher"].extract(raw_text)
     
     # 4. ML Classification using model.joblib
-    text_for_clf = ", ".join(extracted_ingredients)
-    scores_array = predict_scores(_ml_state["clf"], [text_for_clf])[0]
-    
-    skin_type_map = {
-        "Normal": "Normal",
-        "Kering": "Kering",
-        "Sensitif": "Sensitif",
-        "Berminyak": "Berminyak_Berjerawat"
-    }
-    user_label = skin_type_map.get(current_user.skin_type.value, "Normal")
-    labels = _ml_state["labels_config"]["labels"]
-    
-    try:
-        label_idx = labels.index(user_label)
-        user_score = float(scores_array[label_idx])
-    except (ValueError, IndexError):
-        user_score = 0.5
-        
-    threshold = _ml_state["labels_config"]["thresholds"].get(user_label, 0.5)
-    is_suitable = user_score >= threshold
-    
-    ml_result = "Cocok" if is_suitable else "Tidak Cocok"
-    ml_code = 0 if is_suitable else 1
-    confidence = round(user_score * 100, 1)
-    
-    explanation = f"Produk ini {'cocok' if is_suitable else 'kurang cocok'} untuk kulit {current_user.skin_type.value} Anda berdasarkan analisis bahan aktif."
-    
-    safe_list = [{"name": ing, "function": "Active / Ingredient", "risk_level": "safe"} for ing in extracted_ingredients]
-    ingredients_analysis = {
-        "safe": safe_list,
-        "risky": [],
-        "unknown": []
-    }
-    warnings = [] if is_suitable else ["Komposisi bahan kurang selaras dengan tipe kulit Anda."]
-    
-    classification_details = {
-        "explanation": explanation,
-        "ingredients_analysis": ingredients_analysis,
-        "warnings": warnings,
-        "recommendations": "Produk ini aman digunakan" if is_suitable else "Disarankan konsultasi atau pilih produk lain yang lebih sesuai."
-    }
+    classification = _classify_ingredients(current_user, extracted_ingredients)
+    ml_result = classification["result"]
+    ml_code = classification["result_code"]
+    confidence = classification["confidence"]
+    classification_details = classification["details"]
+    explanation = classification_details["explanation"]
+    ingredients_analysis = classification_details["ingredients_analysis"]
+    warnings = classification_details["warnings"]
 
     # 5. Save to database
     new_scan = Scan(
@@ -238,6 +304,85 @@ async def create_scan(
         }
     }
 
+@router.post("/from-product/{product_id}", response_model=ScanResponse, status_code=200)
+def analyze_catalog_product(
+    product_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not current_user.profile_completed or not current_user.skin_type:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Silakan setup profil kulit Anda terlebih dahulu",
+        )
+
+    product = db.query(Product).filter(Product.id == product_id).first()
+    if product is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Produk tidak ditemukan",
+        )
+    if not product.ingredients_text or not product.ingredients_text.strip():
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Komposisi produk belum tersedia untuk dianalisis",
+        )
+
+    _ensure_classifier_initialized()
+    ingredients = _ml_state["matcher"].extract(product.ingredients_text)
+    if not ingredients:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Bahan produk tidak dikenali oleh model analisis",
+        )
+
+    classification = _classify_ingredients(
+        current_user,
+        ingredients,
+        catalog=True,
+    )
+    details = classification["details"]
+    scan = Scan(
+        user_id=current_user.id,
+        product_id=product.id,
+        image_path=None,
+        ocr_raw_text=product.ingredients_text,
+        ocr_confidence=None,
+        classification_result=classification["result"],
+        classification_code=classification["result_code"],
+        confidence=classification["confidence"],
+        classification_details=details,
+    )
+    db.add(scan)
+    db.commit()
+    db.refresh(scan)
+
+    return {
+        "status": "success",
+        "data": {
+            "scan_id": scan.id,
+            "user_id": current_user.id,
+            "timestamp": scan.created_at.isoformat(),
+            "source": "catalog",
+            "product_id": product.id,
+            "product_name": product.name,
+            "brand": product.brand,
+            "image_url": product.image_url,
+            "ingredients_text": product.ingredients_text,
+            "ocr_result": {
+                "raw_text": product.ingredients_text,
+                "confidence": None,
+                "ingredients_detected": len(ingredients),
+            },
+            "classification": {
+                "result": classification["result"],
+                "result_code": classification["result_code"],
+                "confidence": classification["confidence"],
+                **details,
+            },
+        },
+    }
+
 @router.get("", response_model=ScanListResponse)
 def get_scans(
     current_user: User = Depends(get_current_user),
@@ -250,7 +395,7 @@ def get_scans(
     
     scans = (
         db.query(Scan)
-        .options(joinedload(Scan.review))
+        .options(joinedload(Scan.review), joinedload(Scan.product))
         .filter(Scan.user_id == current_user.id)
         .order_by(Scan.created_at.desc())
         .all()
@@ -263,8 +408,9 @@ def get_scans(
                 {
                     "scan_id": scan.id,
                     "timestamp": scan.created_at.isoformat(),
-                    "product_name": "Unknown Product",  # Future: extract dari product catalog
-                    "brand": None,
+                    "product_name": scan.product.name if scan.product else "Unknown Product",
+                    "brand": scan.product.brand if scan.product else None,
+                    "source": "catalog" if scan.product_id else "scan",
                     "result": scan.classification_result,
                     "confidence": scan.confidence,
                     "has_review": scan.review is not None,
@@ -278,7 +424,7 @@ def get_scans(
                         if scan.review is not None
                         else None
                     ),
-                    "thumbnail_url": f"/{scan.image_path}"
+                    "thumbnail_url": _scan_image_url(scan)
                 }
                 for scan in scans
             ],
@@ -390,10 +536,12 @@ def get_scan_detail(
     - Only accessible by owner
     """
     
-    scan = db.query(Scan).filter(
-        Scan.id == scan_id,
-        Scan.user_id == current_user.id
-    ).first()
+    scan = (
+        db.query(Scan)
+        .options(joinedload(Scan.product))
+        .filter(Scan.id == scan_id, Scan.user_id == current_user.id)
+        .first()
+    )
     
     if not scan:
         raise HTTPException(
@@ -409,7 +557,12 @@ def get_scan_detail(
             "scan_id": scan.id,
             "user_id": scan.user_id,
             "timestamp": scan.created_at.isoformat(),
-            "image_url": f"/{scan.image_path}",
+            "source": "catalog" if scan.product_id else "scan",
+            "product_id": scan.product_id,
+            "product_name": scan.product.name if scan.product else None,
+            "brand": scan.product.brand if scan.product else None,
+            "image_url": _scan_image_url(scan),
+            "ingredients_text": scan.ocr_raw_text,
             "ocr_result": {
                 "raw_text": scan.ocr_raw_text,
                 "confidence": scan.ocr_confidence

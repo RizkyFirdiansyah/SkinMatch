@@ -51,7 +51,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
       error: (error, _) => Scaffold(
         backgroundColor: AppColors.backgroundSoft,
         appBar: AppBar(
-          title: const Text('Hasil Pindai'),
+          title: const Text('Hasil Analisis'),
           leading: IconButton(
             icon: const Icon(LucideIcons.arrow_left),
             onPressed: () => context.pop(),
@@ -179,9 +179,20 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () => context.go(AppRoutes.scan),
-                      icon: const Icon(LucideIcons.scan_line, size: 16),
-                      label: const Text('Pindai Lain'),
+                      onPressed: () => context.go(
+                        result.fromCatalog
+                            ? AppRoutes.productSearch
+                            : AppRoutes.scan,
+                      ),
+                      icon: Icon(
+                        result.fromCatalog
+                            ? LucideIcons.search
+                            : LucideIcons.scan_line,
+                        size: 16,
+                      ),
+                      label: Text(
+                        result.fromCatalog ? 'Cari Produk Lain' : 'Pindai Lain',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -319,7 +330,9 @@ class _ProductHeroAppBar extends StatelessWidget {
                                 ),
                               ),
                               child: Text(
-                                'INCI Terverifikasi',
+                                result.fromCatalog
+                                    ? 'Komposisi Katalog'
+                                    : 'INCI Terverifikasi',
                                 style: AppTypography.badgeText.copyWith(
                                   color: AppColors.primarySage,
                                 ),

@@ -75,6 +75,7 @@ Buka http://localhost:8000/docs untuk Swagger UI.
 
 ### Scans
 - `POST /api/scans` - Upload & analyze product image (require auth)
+- `POST /api/scans/from-product/{product_id}` - Analyze catalog ingredients with the same skin-type ML classifier, without OCR (require auth)
 - `GET /api/scans` - Get scan history (require auth)
 - `GET /api/scans/{scan_id}` - Get scan detail (require auth)
 - `PUT /api/scans/{scan_id}/review` - Create or update a review for a scan (require auth)

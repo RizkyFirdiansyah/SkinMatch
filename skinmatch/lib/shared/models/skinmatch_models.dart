@@ -189,6 +189,7 @@ class ScanAnalysisResult {
     required this.formulaPh,
     required this.ingredients,
     required this.routineRecommendation,
+    this.fromCatalog = false,
     this.volume,
     this.imageUrl,
     this.keyWarning,
@@ -206,6 +207,7 @@ class ScanAnalysisResult {
   final String formulaPh;
   final String? keyWarning;
   final String routineRecommendation;
+  final bool fromCatalog;
   final List<IngredientItem> ingredients;
 }
 
