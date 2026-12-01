@@ -85,41 +85,52 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     return result.when(
       data: (value) => _buildResult(context, value),
       loading: () => const _AnalyzingView(),
-      error: (error, _) => Scaffold(
-        backgroundColor: AppColors.backgroundSoft,
-        appBar: AppBar(
-          title: Text(context.tr('Hasil Analisis')),
-          leading: IconButton(
-            icon: const Icon(LucideIcons.arrow_left),
-            onPressed: () => context.pop(),
-          ),
-        ),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  error is ScanProcessingException
-                      ? 'Analisis masih berjalan. Silakan tunggu sebentar.'
-                      : error.toString(),
-                  textAlign: TextAlign.center,
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () =>
-                      ref.invalidate(scanDetailProvider(widget.scanId)),
-                  child: Text(context.tr('Coba Lagi')),
-                ),
-              ],
+      error: (error, _) {
+        // Gambar tanpa daftar bahan bukan kegagalan sistem: tawarkan pindai
+        // ulang, bukan "Coba Lagi" yang akan mem-poll hasil yang sama.
+        final isInvalid = error is ScanInvalidException;
+        final message = error is ScanProcessingException
+            ? 'Analisis masih berjalan. Silakan tunggu sebentar.'
+            : error.toString();
+        return Scaffold(
+          backgroundColor: AppColors.backgroundSoft,
+          appBar: AppBar(
+            title: Text(context.tr('Hasil Analisis')),
+            leading: IconButton(
+              icon: const Icon(LucideIcons.arrow_left),
+              onPressed: () => context.pop(),
             ),
           ),
-        ),
-      ),
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: isInvalid
+                        ? () => context.pop()
+                        : () => ref.invalidate(
+                            scanDetailProvider(widget.scanId),
+                          ),
+                    child: Text(
+                      context.tr(isInvalid ? 'Pindai Ulang' : 'Coba Lagi'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
