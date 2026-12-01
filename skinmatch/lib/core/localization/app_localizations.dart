@@ -112,6 +112,7 @@ class AppLocalizations {
     'Hapus': 'Delete',
     'Batal': 'Cancel',
     'Coba Lagi': 'Try Again',
+    'Pindai Ulang': 'Scan Again',
     'Filter': 'Filters',
     'Mengandung bahan': 'Contains ingredients',
     'Tambah bahan yang dicari': 'Add ingredients to include',

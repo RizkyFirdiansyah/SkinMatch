@@ -31,6 +31,17 @@ class ScanProcessingException implements Exception {
   String toString() => 'Analisis masih berjalan.';
 }
 
+/// Gambar tidak memuat daftar bahan INCI. Bukan kegagalan sistem: pengguna
+/// perlu memindai ulang pada bagian komposisi produk.
+class ScanInvalidException implements Exception {
+  const ScanInvalidException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 final apiClientProvider = Provider<ApiClient>((ref) {
   final client = ApiClient();
   ref.onDispose(client.close);
@@ -599,6 +610,15 @@ class ApiClient {
     if (scanStatus == 'processing') {
       throw const ScanProcessingException();
     }
+    // Server menolak gambar yang tidak memuat daftar bahan INCI. Baris ini
+    // tidak masuk riwayat, jadi jangan diteruskan ke parsing klasifikasi.
+    if (scanStatus == 'invalid') {
+      throw ScanInvalidException(
+        data['message']?.toString() ??
+            'Daftar bahan INCI tidak ditemukan pada gambar. Silakan pindai '
+                'ulang pada bagian komposisi produk.',
+      );
+    }
     if (scanStatus == 'failed') {
       debugPrint('Analisis scan $scanId gagal: ${data['error']}');
       throw const ApiException('Analisis gambar gagal. Silakan pindai ulang.');
@@ -609,7 +629,6 @@ class ApiClient {
       throw const ApiException('Data klasifikasi pada hasil scan tidak valid.');
     }
     final classification = rawClassification;
-    final ocr = _asMap(data['ocr_result']);
     final analysis = _asMap(classification['ingredients_analysis']);
     final ingredients = <IngredientItem>[];
     for (final category in IngredientSafetyCategory.values) {
@@ -641,23 +660,11 @@ class ApiClient {
       }
     }
     if (ingredients.isEmpty) {
-      final rawText = ocr['raw_text']?.toString() ?? '';
-      ingredients.addAll(
-        rawText
-            .split(',')
-            .map((name) => name.trim())
-            .where((name) => name.isNotEmpty)
-            .map(
-              (name) => IngredientItem(
-                id: name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-'),
-                inciName: name,
-                cleanName: name,
-                category: IngredientSafetyCategory.unknown,
-                comedogenicRating: 0,
-                irritancyRating: 0,
-                functionDescription: 'Belum dievaluasi oleh model analisis.',
-              ),
-            ),
+      // Server hanya mengirim status `ready` bila daftar bahan lolos validasi,
+      // sehingga tidak ada alasan menampilkan potongan `raw_text` sebagai
+      // bahan. Teks acak di sini justru menyesatkan pengguna.
+      debugPrint(
+        'Scan $scanId tidak membawa bahan yang dikenali pada klasifikasi.',
       );
     }
 
