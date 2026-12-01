@@ -6,7 +6,9 @@ thread terpisah sehingga event loop Uvicorn tidak tersendat dan klien bisa
 pindah ke layar hasil tanpa menunggu model selesai bekerja.
 
 Hasil dipantau lewat `GET /api/scans/{scan_id}` yang menyertakan `status`
-(`processing` | `ready` | `failed`).
+(`processing` | `ready` | `invalid` | `failed`). Status `invalid` berarti
+gambar tidak memuat daftar bahan INCI; baris seperti itu bukan riwayat dan
+dibersihkan otomatis.
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ import os
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
 
 import cv2
 import numpy as np
@@ -43,6 +46,7 @@ from app.schemas.scan import ScanListResponse, ScanNameUpdate, ScanResponse
 from app.skinmatch_ml import runtime as ml_runtime
 from app.skinmatch_ml.classify.model import predict_scores
 from app.skinmatch_ml.ocr.engine import extract_text
+from app.skinmatch_ml.text.validate import check_ingredient_list
 
 logger = logging.getLogger(__name__)
 
@@ -199,6 +203,26 @@ def _analyze_image(image_path: str, skin_type_value: str) -> dict:
     raw_text = "\n".join(texts)
     ocr_confidence = float(np.mean(scores) * 100) if scores else 0.0
 
+    # Tolak sebelum klasifikasi: model yang diberi masukan kosong tetap
+    # mengeluarkan verdict, dan verdict itu menyesatkan pengguna.
+    check = check_ingredient_list(raw_text, models.matcher, ocr_confidence)
+    if not check.ok:
+        logger.info(
+            "gambar ditolak (%s): %d bahan, cakupan %.2f",
+            check.reason,
+            check.ingredients,
+            check.coverage,
+        )
+        return {
+            "rejected": True,
+            "reason": check.reason,
+            "message": check.message,
+            "raw_text": raw_text,
+            "ocr_confidence": ocr_confidence,
+            "ocr_seconds": ocr_seconds,
+            "classification_details": check.as_details(),
+        }
+
     extracted_ingredients = models.matcher.extract(raw_text)
 
     started = time.perf_counter()
@@ -265,6 +289,7 @@ def _analyze_image(image_path: str, skin_type_value: str) -> dict:
 
 def _run_scan_job(scan_id: int, skin_type_value: str) -> None:
     """Worker: analisis gambar lalu simpan hasilnya ke baris `Scan`."""
+    _maybe_purge_invalid_scans()
     db = SessionLocal()
     started = time.perf_counter()
     try:
@@ -280,6 +305,26 @@ def _run_scan_job(scan_id: int, skin_type_value: str) -> None:
             scan.status = "failed"
             scan.error_message = f"{type(exc).__name__}: {exc}"
             db.commit()
+            return
+
+        if result.get("rejected"):
+            # Bukan riwayat: baris ini hanya jembatan agar klien yang polling
+            # menerima pesan penolakan, lalu dibersihkan oleh `purge_invalid_scans`.
+            scan.ocr_raw_text = result["raw_text"]
+            scan.ocr_confidence = result["ocr_confidence"]
+            scan.status = "invalid"
+            scan.error_message = result["message"]
+            scan.classification_result = None
+            scan.classification_code = None
+            scan.confidence = None
+            scan.classification_details = result["classification_details"]
+            db.commit()
+            logger.info(
+                "scan %s ditolak tanpa analisis: %s (ocr %.2f dtk)",
+                scan_id,
+                result["reason"],
+                result["ocr_seconds"],
+            )
             return
 
         scan.ocr_raw_text = result["raw_text"]
@@ -329,6 +374,76 @@ def fail_stale_scans() -> None:
         db.rollback()
     finally:
         db.close()
+
+# ── Pembersihan scan tanpa bahan ─────────────────────────────────────────────
+
+# Baris `invalid` bukan riwayat; hanya perlu bertahan cukup lama agar klien
+# yang polling masih bisa membaca pesan penolakan.
+INVALID_SCAN_TTL_HOURS = 24
+
+# Pembersihan tidak perlu dijalankan tiap scan. Satu jam sekali cukup.
+PURGE_INTERVAL_SECONDS = 3600
+
+_last_purge = 0.0
+
+
+def purge_invalid_scans(max_age_hours: int = INVALID_SCAN_TTL_HOURS) -> None:
+    """Hapus scan tanpa bahan yang kedaluwarsa beserta file gambarnya."""
+    db = SessionLocal()
+    try:
+        cutoff = datetime.now() - timedelta(hours=max_age_hours)
+        stale = (
+            db.query(Scan)
+            .filter(Scan.status == "invalid", Scan.created_at < cutoff)
+            .all()
+        )
+        if not stale:
+            return
+
+        removed = 0
+        for scan in stale:
+            # Baris yang sudah dipakai ulasan/simpanan tidak boleh dihapus.
+            if scan.review is not None:
+                continue
+            referenced = (
+                db.query(SavedProduct.id)
+                .filter(SavedProduct.scan_id == scan.id)
+                .first()
+            )
+            if referenced is not None:
+                continue
+
+            if scan.image_path:
+                try:
+                    os.remove(scan.image_path)
+                except FileNotFoundError:
+                    pass
+                except OSError:
+                    logger.warning("gagal menghapus gambar scan %s", scan.id)
+
+            db.delete(scan)
+            removed += 1
+
+        db.commit()
+        if removed:
+            logger.info("%d scan tanpa bahan dibersihkan", removed)
+    except Exception:  # noqa: BLE001
+        logger.warning("gagal membersihkan scan tanpa bahan", exc_info=True)
+        db.rollback()
+    finally:
+        db.close()
+
+
+def _maybe_purge_invalid_scans() -> None:
+    """Jalankan pembersihan paling banyak sekali per `PURGE_INTERVAL_SECONDS`."""
+    global _last_purge
+
+    now = time.monotonic()
+    if now - _last_purge < PURGE_INTERVAL_SECONDS:
+        return
+
+    _last_purge = now
+    purge_invalid_scans()
 
 # ── Endpoint ─────────────────────────────────────────────────────────────────
 
@@ -510,15 +625,18 @@ def get_scans(
 ):
     """Riwayat scan milik pengguna, terbaru lebih dulu.
 
-    Scan yang masih diproses disembunyikan agar riwayat tidak menampilkan
-    entri tanpa hasil.
+    Scan yang masih diproses dan scan tanpa daftar bahan disembunyikan:
+    keduanya belum/tidak menghasilkan analisis yang layak ditampilkan.
     """
     scans = (
         db.query(Scan)
         .options(joinedload(Scan.review), joinedload(Scan.product))
         .filter(
             Scan.user_id == current_user.id,
-            or_(Scan.status.is_(None), Scan.status != "processing"),
+            or_(
+                Scan.status.is_(None),
+                ~Scan.status.in_(["processing", "invalid"]),
+            ),
         )
         .order_by(Scan.created_at.desc())
         .all()
@@ -669,6 +787,7 @@ def get_scan_detail(
 
     scan_status = scan.status or "ready"
     classification_details = scan.classification_details or {}
+    is_invalid = scan_status == "invalid"
 
     is_saved = (
         db.query(SavedProduct.id)
@@ -682,11 +801,13 @@ def get_scan_detail(
 
     return {
         "status": "success",
+        "message": scan.error_message if is_invalid else None,
         "data": {
             "scan_id": scan.id,
             "user_id": scan.user_id,
             "status": scan_status,
             "error": scan.error_message if scan_status == "failed" else None,
+            "message": scan.error_message if is_invalid else None,
             "timestamp": scan.created_at.isoformat(),
             "image_url": _scan_image_url(scan),
             "product_name": scan.product_name
@@ -699,12 +820,18 @@ def get_scan_detail(
                 "raw_text": scan.ocr_raw_text,
                 "confidence": scan.ocr_confidence,
             },
-            "classification": {
-                "result": scan.classification_result,
-                "result_code": scan.classification_code,
-                "confidence": scan.confidence,
-                **classification_details,
-            },
+            # Scan tanpa bahan tidak punya hasil klasifikasi; kirim `None`
+            # agar klien tidak salah membaca objek berisi nilai kosong.
+            "classification": (
+                None
+                if is_invalid
+                else {
+                    "result": scan.classification_result,
+                    "result_code": scan.classification_code,
+                    "confidence": scan.confidence,
+                    **classification_details,
+                }
+            ),
         },
     }
 
