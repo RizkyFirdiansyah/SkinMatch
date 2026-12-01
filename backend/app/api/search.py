@@ -132,12 +132,7 @@ def search_products(
             "category_slug": p.category.slug,
             "image_url": p.image_url,
             "bpom_number": p.bpom_number,
-            "price": float(p.price) if p.price is not None else None,
-            "ingredients": [
-                ingredient.strip()
-                for ingredient in (p.ingredients_text or "").split(",")
-                if ingredient.strip()
-            ],
+            "price": float(p.price) if p.price else None,
         })
     
     return {

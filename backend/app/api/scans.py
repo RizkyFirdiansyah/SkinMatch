@@ -27,6 +27,11 @@ import threading
 from pathlib import Path
 from app.skinmatch_ml.ocr.engine import create_ocr, extract_text
 from app.skinmatch_ml.text.extract import LexiconMatcher
+from app.skinmatch_ml.text.ingredient_safety import (
+    analyze_ingredients,
+    build_warnings,
+    load_rules,
+)
 from app.skinmatch_ml.classify.model import predict_scores
 
 router = APIRouter(prefix="/api/scans", tags=["Scans"])
@@ -37,7 +42,7 @@ _ml_state = {
     "matcher": None,
     "clf": None,
     "labels_config": None,
-    "classifier_initialized": False,
+    "ingredient_rules": None,
     "initialized": False
 }
 _lock = threading.Lock()
@@ -71,15 +76,9 @@ def _ensure_classifier_initialized():
         with open("models/labels.json", "r", encoding="utf-8") as f:
             _ml_state["labels_config"] = json.load(f)
 
-        _ml_state["classifier_initialized"] = True
+        # Load tabel aturan keamanan per bahan
+        _ml_state["ingredient_rules"] = load_rules("data/ingredient_rules.json")
 
-
-def _ensure_initialized():
-    _ensure_classifier_initialized()
-    with _lock:
-        if _ml_state["initialized"]:
-            return
-        _ml_state["ocr"] = create_ocr(tier="small")
         _ml_state["initialized"] = True
 
 
@@ -271,14 +270,58 @@ async def create_scan(
     extracted_ingredients = _ml_state["matcher"].extract(raw_text)
     
     # 4. ML Classification using model.joblib
-    classification = _classify_ingredients(current_user, extracted_ingredients)
-    ml_result = classification["result"]
-    ml_code = classification["result_code"]
-    confidence = classification["confidence"]
-    classification_details = classification["details"]
-    explanation = classification_details["explanation"]
-    ingredients_analysis = classification_details["ingredients_analysis"]
-    warnings = classification_details["warnings"]
+    text_for_clf = ", ".join(extracted_ingredients)
+    scores_array = predict_scores(_ml_state["clf"], [text_for_clf])[0]
+    
+    skin_type_map = {
+        "Normal": "Normal",
+        "Kering": "Kering",
+        "Sensitif": "Sensitif",
+        "Berminyak": "Berminyak_Berjerawat"
+    }
+    user_label = skin_type_map.get(current_user.skin_type.value, "Normal")
+    labels = _ml_state["labels_config"]["labels"]
+    
+    try:
+        label_idx = labels.index(user_label)
+        user_score = float(scores_array[label_idx])
+    except (ValueError, IndexError):
+        user_score = 0.5
+        
+    threshold = _ml_state["labels_config"]["thresholds"].get(user_label, 0.5)
+    is_suitable = user_score >= threshold
+    
+    ml_result = "Cocok" if is_suitable else "Tidak Cocok"
+    ml_code = 0 if is_suitable else 1
+    confidence = round(user_score * 100, 1)
+    
+    explanation = f"Produk ini {'cocok' if is_suitable else 'kurang cocok'} untuk kulit {current_user.skin_type.value} Anda berdasarkan analisis bahan aktif."
+    
+    ingredients_analysis = analyze_ingredients(
+        extracted_ingredients,
+        current_user.skin_type.value,
+        _ml_state["ingredient_rules"],
+    )
+    warnings = [] if is_suitable else ["Komposisi bahan kurang selaras dengan tipe kulit Anda."]
+    warnings += build_warnings(ingredients_analysis["risky"])
+
+    risky_names = [item["name"] for item in ingredients_analysis["risky"]]
+    if is_suitable and risky_names:
+        recommendations = (
+            "Produk ini cocok untuk tipe kulit Anda, tetapi ada bahan yang perlu "
+            f"diperhatikan ({', '.join(risky_names[:3])}). Uji dulu di area kecil."
+        )
+    elif is_suitable:
+        recommendations = "Produk ini aman digunakan"
+    else:
+        recommendations = "Disarankan konsultasi atau pilih produk lain yang lebih sesuai."
+
+    classification_details = {
+        "explanation": explanation,
+        "ingredients_analysis": ingredients_analysis,
+        "warnings": warnings,
+        "recommendations": recommendations
+    }
 
     # 5. Save to database
     new_scan = Scan(
