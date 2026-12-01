@@ -74,13 +74,71 @@ Buka http://localhost:8000/docs untuk Swagger UI.
 - `PUT /api/profile` - Update skin type and optional demographic data (require auth)
 
 ### Scans
-- `POST /api/scans` - Upload & analyze product image (require auth)
+- `POST /api/scans` - Upload & analyze product image (require auth, **202 Accepted**)
 - `GET /api/scans` - Get scan history (require auth)
 - `GET /api/scans/{scan_id}` - Get scan detail (require auth)
 
 ### Utility
-- `GET /health` - Health check (termasuk cek koneksi database)
+- `GET /health` - Health check (database + kesiapan model ML)
 - `GET /` - Root info
+
+## Performa Analisis Scan
+
+Analisis gambar **tidak lagi menahan request**. `POST /api/scans` hanya
+menyimpan gambar, membuat baris `scans` dengan `status = "processing"`, lalu
+membalas `202` seketika. OCR berjalan di worker thread terpisah.
+
+```json
+{
+  "status": "processing",
+  "message": "Gambar diterima. Analisis sedang berjalan.",
+  "data": { "scan_id": 12, "status": "processing" }
+}
+```
+
+Klien memantau hasil lewat `GET /api/scans/12` sampai `status` berubah menjadi
+`ready` (atau `failed`). Scan berstatus `processing` tidak muncul di riwayat.
+
+### Model dimuat saat startup
+
+Dulu model OCR dimuat malas di dalam request, sehingga scan pertama menunggu
+30-60 detik (menyiapkan model + inferensi pertama). Sekarang:
+
+- `lifespan` memanggil `ml_runtime.start_loading()` di thread latar;
+- setelah model siap, satu warm-up inferensi dijalankan pada gambar sintetis;
+- `GET /health` melaporkan `model_ready`, `model_load_seconds`,
+  `model_warmup_seconds`, dan `model_error`;
+- selama model belum siap, `POST /api/scans` membalas **503** dengan pesan
+  "Model analisis masih disiapkan", bukan menggantung sampai timeout.
+
+Cek kesiapan:
+
+```bash
+curl http://localhost:8000/health
+```
+
+### Migrasi database
+
+Kolom `scans.status` dan `scans.error_message` ditambahkan lewat migrasi
+`20261124_add_scan_status`. Wajib dijalankan sebelum server dipakai:
+
+```bash
+alembic upgrade head
+```
+
+Tanpa migrasi ini, insert scan akan gagal karena kolom belum ada.
+
+### Catatan operasional
+
+- Jalankan **satu** worker Uvicorn. Setiap proses memuat model OCR sendiri,
+  dan OCR sudah dibatasi satu job sekaligus agar tidak saling memperebutkan CPU.
+- `--reload` akan memuat ulang model setiap kali kode backend berubah. Saat
+  mengukur performa, jalankan tanpa `--reload`.
+- Sisi pendek gambar dibatasi `OCR_MAX_SHORT_SIDE = 1080` sebelum OCR. Foto
+  galeri 4000x3000 dipotong ke ukuran ini, yang memangkas waktu deteksi teks
+  secara signifikan.
+- Scan yang tertinggal `processing` saat server restart otomatis ditandai
+  `failed` agar klien tidak mem-poll selamanya.
 
 ## Response Format
 

@@ -35,11 +35,65 @@ void main() {
     );
   }
 
-  test('mengembalikan file asli jika ukurannya sudah di bawah batas', () async {
+  test('selalu mengompres agar dimensi gambar ikut dibatasi', () async {
     final source = createFile('small.jpg', 1024);
+    var calls = 0;
     final compressor = buildCompressor(
       compressOnce: (path, {required quality}) async {
-        fail('kompresi tidak seharusnya dipanggil');
+        calls++;
+        return Uint8List(900);
+      },
+    );
+
+    final result = await compressor.prepare(source, ScanSource.gallery);
+
+    // Ukuran byte saja tidak cukup: foto 4000x3000 bisa di bawah 2 MB tetapi
+    // sangat lambat di-OCR. Kompresi harus tetap dijalankan.
+    expect(calls, 1);
+    expect(result.file.path, isNot(source.path));
+    expect(result.byteSize, 900);
+    expect(result.file.existsSync(), isTrue);
+    expect(result.isWithinUploadLimit, isTrue);
+  });
+
+  test('file tepat 2 MB tetap dikompres dan hasilnya dipakai', () async {
+    final source = createFile('exact.jpg', kMaxUploadBytes);
+    var calls = 0;
+    final compressor = buildCompressor(
+      compressOnce: (path, {required quality}) async {
+        calls++;
+        return Uint8List(1024);
+      },
+    );
+
+    final result = await compressor.prepare(source, ScanSource.gallery);
+
+    expect(calls, 1);
+    expect(result.byteSize, 1024);
+    expect(result.isWithinUploadLimit, isTrue);
+  });
+
+  test('memakai file asli bila encoder gagal tetapi ukuran sudah aman',
+      () async {
+    final source = createFile('fallback.jpg', 1024);
+    final compressor = buildCompressor(
+      compressOnce: (path, {required quality}) async {
+        throw StateError('format tidak didukung');
+      },
+    );
+
+    final result = await compressor.prepare(source, ScanSource.gallery);
+
+    // Jangan blokir pengguna hanya karena encoder native bermasalah.
+    expect(result.file.path, source.path);
+    expect(result.byteSize, 1024);
+  });
+
+  test('memakai file asli bila hasil kompresi melebihi batas', () async {
+    final source = createFile('bloat.jpg', 1024);
+    final compressor = buildCompressor(
+      compressOnce: (path, {required quality}) async {
+        return Uint8List(kMaxUploadBytes + 1);
       },
     );
 
@@ -47,20 +101,6 @@ void main() {
 
     expect(result.file.path, source.path);
     expect(result.byteSize, 1024);
-    expect(result.isWithinUploadLimit, isTrue);
-  });
-
-  test('file tepat 2 MB tetap dianggap valid tanpa kompresi', () async {
-    final source = createFile('exact.jpg', kMaxUploadBytes);
-    final compressor = buildCompressor(
-      compressOnce: (path, {required quality}) async {
-        fail('kompresi tidak seharusnya dipanggil');
-      },
-    );
-
-    final result = await compressor.prepare(source, ScanSource.gallery);
-
-    expect(result.file.path, source.path);
     expect(result.isWithinUploadLimit, isTrue);
   });
 

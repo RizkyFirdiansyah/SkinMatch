@@ -52,58 +52,67 @@ class NativeImageCompressor implements ImageCompressor {
     }
 
     final originalSize = await source.length();
-    if (originalSize <= maxBytes) {
-      return CapturedScan(
-        file: source,
-        byteSize: originalSize,
-        source: scanSource,
-      );
+
+    // Kompresi selalu dijalankan, bukan hanya saat file terlalu besar.
+    // Alasannya: batas 2 MB saja tidak membatasi dimensi. Foto galeri 4000x3000
+    // bisa di bawah 2 MB, tetapi OCR pada gambar sebesar itu sangat lambat.
+    // Dengan satu pass di sini, dimensi dan ukuran byte sama-sama terkendali.
+    Uint8List? compressed;
+    Object? lastError;
+
+    for (final quality in qualities) {
+      try {
+        final result = await _runCompression(source.path, quality);
+        if (result == null) {
+          lastError = 'plugin mengembalikan null';
+          break;
+        }
+        compressed = result;
+        if (result.length <= maxBytes) break;
+      } catch (error) {
+        lastError = error;
+        break;
+      }
+    }
+
+    // Jangan gagal hanya karena encoder native bermasalah (mis. format tidak
+    // didukung) padahal berkas aslinya sudah memenuhi batas unggah.
+    if (compressed == null || compressed.length > maxBytes) {
+      if (originalSize <= maxBytes) {
+        return CapturedScan(
+          file: source,
+          byteSize: originalSize,
+          source: scanSource,
+        );
+      }
+      if (compressed == null) {
+        throw ScannerFailure(
+          ScannerErrorCode.compressionFailed,
+          '$lastError',
+        );
+      }
+      throw const ScannerFailure(ScannerErrorCode.imageTooLarge);
     }
 
     final directory = await _temporaryDirectory();
     final targetPath = '${directory.path}${Platform.pathSeparator}'
         'scan_${DateTime.now().microsecondsSinceEpoch}.jpg';
+    final output = File(targetPath);
 
-    for (var index = 0; index < qualities.length; index++) {
-      final quality = qualities[index];
-      final isLastAttempt = index == qualities.length - 1;
-
-      Uint8List? compressed;
-      try {
-        compressed = await _runCompression(source.path, quality);
-      } catch (error) {
-        throw ScannerFailure(
-          ScannerErrorCode.compressionFailed,
-          '$error',
-        );
-      }
-
-      // Plugin mengembalikan null jika file tidak bisa dibaca.
-      if (compressed == null) continue;
-
-      if (compressed.length > maxBytes) {
-        if (!isLastAttempt) continue;
-        throw const ScannerFailure(ScannerErrorCode.imageTooLarge);
-      }
-
-      final output = File(targetPath);
-      try {
-        await output.writeAsBytes(compressed, flush: true);
-      } catch (error) {
-        throw ScannerFailure(
-          ScannerErrorCode.compressionFailed,
-          '$error',
-        );
-      }
-
-      return CapturedScan(
-        file: output,
-        byteSize: compressed.length,
-        source: scanSource,
+    try {
+      await output.writeAsBytes(compressed, flush: true);
+    } catch (error) {
+      throw ScannerFailure(
+        ScannerErrorCode.compressionFailed,
+        '$error',
       );
     }
 
-    throw const ScannerFailure(ScannerErrorCode.imageTooLarge);
+    return CapturedScan(
+      file: output,
+      byteSize: compressed.length,
+      source: scanSource,
+    );
   }
 
   Future<Uint8List?> _runCompression(String path, int quality) {

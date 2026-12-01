@@ -3,11 +3,6 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:image_picker/image_picker.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../core/network/api_client.dart';
@@ -110,6 +105,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     // Keep camera initialized while result route is open. Scanner preview
     // remains mounted, and next scan avoids a full camera startup cycle.
     await context.push(AppRoutes.analysisPath(scanId));
+    // Hasil scan baru tersedia setelah analisis selesai; segarkan riwayat
+    // ketika pengguna kembali ke layar pemindai.
+    if (mounted) ref.invalidate(scanHistoryProvider);
   }
 
   Future<void> _handleTorch() async {

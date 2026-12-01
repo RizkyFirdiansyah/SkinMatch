@@ -10,7 +10,16 @@ class Scan(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     product_id = Column(Integer, ForeignKey("products.id"), nullable=True)
     image_path = Column(String(255), nullable=False)
-    
+
+    # Status analisis: "processing" | "ready" | "failed"
+    status = Column(
+        String(20),
+        nullable=False,
+        default="ready",
+        server_default="ready",
+    )
+    error_message = Column(Text, nullable=True)
+
     # OCR results
     ocr_raw_text = Column(Text, nullable=True)
     ocr_confidence = Column(Float, nullable=True)
