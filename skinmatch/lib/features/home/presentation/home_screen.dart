@@ -28,7 +28,9 @@ class HomeScreen extends ConsumerWidget {
         ? 'Pengguna'
         : userName.split(RegExp(r'\s+')).first;
     final ageRange = profile.asData?.value['age_range']?.toString();
-    final skinType = profile.asData?.value['skin_type']?.toString();
+    final rawSkinType = profile.asData?.value['skin_type']?.toString();
+    final skinType =
+        biologicalSkinTypeFromCode(rawSkinType)?.label ?? rawSkinType;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSoft,
@@ -59,7 +61,11 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 14),
               profile.when(
                 data: (data) => _ProfileSummary(
-                  skinType: data['skin_type']?.toString(),
+                  skinType:
+                      biologicalSkinTypeFromCode(
+                        data['skin_type']?.toString(),
+                      )?.label ??
+                      data['skin_type']?.toString(),
                   ageRange: data['age_range']?.toString(),
                 ),
                 loading: () => const _LoadingCard(height: 84),

@@ -56,7 +56,7 @@ void main() {
       ProviderScope(
         overrides: [
           homeProfileProvider.overrideWith(
-            (ref) async => {'name': 'Siti', 'skin_type': 'Kering'},
+            (ref) async => {'name': 'Siti', 'skin_type': 'kering'},
           ),
           scanHistoryProvider.overrideWith((ref) async => scans),
         ],

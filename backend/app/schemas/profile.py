@@ -9,6 +9,6 @@ class ProfileResponse(BaseModel):
 
 class UpdateProfileRequest(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
-    skin_type: str  # "Normal" | "Kering" | "Berminyak" | "Sensitif"
+    skin_type: str  # "normal" | "kering" | "berminyak" | "sensitif"
     age_range: Literal["18-24", "25-34", "35-44", "45+"] | None = None
-    biological_sex: Literal["FEMALE", "MALE"] | None = None
+    biological_sex: Literal["female", "male"] | None = None

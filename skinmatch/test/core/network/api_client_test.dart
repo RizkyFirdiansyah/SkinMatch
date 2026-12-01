@@ -42,7 +42,7 @@ void main() {
           'image_url': '/uploads/scans/a.jpg',
           'ocr_result': {'raw_text': 'AQUA, GLYCERIN', 'confidence': 95.0},
           'classification': {
-            'result': 'Cocok',
+            'result': 'cocok',
             'result_code': 0,
             'confidence': 88.0,
             'explanation': 'Produk ini cocok.',

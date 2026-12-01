@@ -1,7 +1,7 @@
 """Validasi bahwa teks OCR benar-benar memuat daftar bahan INCI.
 
 Dipakai serving sebelum klasifikasi dijalankan. Tanpa validasi ini, gambar
-yang bukan label komposisi tetap menghasilkan verdict "Cocok"/"Tidak Cocok"
+yang bukan label komposisi tetap menghasilkan verdict "cocok"/"tidak_cocok"
 dari model yang diberi masukan kosong — hasil yang menyesatkan pengguna.
 
 Tiga kegagalan yang dibedakan:

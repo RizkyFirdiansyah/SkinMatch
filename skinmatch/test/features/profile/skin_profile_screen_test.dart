@@ -32,9 +32,9 @@ void main() {
 
     await apiClient.updateProfile(
       name: '  Nadia Putri  ',
-      skinType: 'Kering',
+      skinType: 'kering',
       ageRange: '18-24',
-      biologicalSex: 'FEMALE',
+      biologicalSex: 'female',
     );
 
     expect(requests, hasLength(1));
@@ -42,9 +42,9 @@ void main() {
     expect(requests.single.method, 'PUT');
     expect(jsonDecode(requests.single.body), {
       'name': 'Nadia Putri',
-      'skin_type': 'Kering',
+      'skin_type': 'kering',
       'age_range': '18-24',
-      'biological_sex': 'FEMALE',
+      'biological_sex': 'female',
     });
   });
 
@@ -98,8 +98,8 @@ class _ProfileApiClient extends ApiClient {
     'user_id': 1,
     'name': 'Raihan Daffa',
     'age_range': '18-24',
-    'biological_sex': 'MALE',
-    'skin_type': 'Kering',
+    'biological_sex': 'male',
+    'skin_type': 'kering',
   };
 
   @override

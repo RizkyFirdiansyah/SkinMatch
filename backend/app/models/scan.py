@@ -28,7 +28,7 @@ class Scan(Base):
     ocr_confidence = Column(Float, nullable=True)
     
     # ML results
-    classification_result = Column(String(20), nullable=True)  # "Cocok" or "Tidak Cocok"
+    classification_result = Column(String(20), nullable=True)  # "cocok" or "tidak_cocok"
     classification_code = Column(Integer, nullable=True)  # 0 or 1
     confidence = Column(Float, nullable=True)
     classification_details = Column(JSON, nullable=True)

@@ -42,8 +42,8 @@ void main() {
               'user_id': 1,
               'name': 'Raihan Daffa',
               'age_range': '18-24',
-              'biological_sex': 'MALE',
-              'skin_type': 'Kering',
+              'biological_sex': 'male',
+              'skin_type': 'kering',
             },
           ),
           scanHistoryProvider.overrideWith((ref) async => []),
@@ -72,7 +72,7 @@ class _SavedProductsApiClient extends ApiClient {
       scanId: '42',
       productName: 'Daily Moisturizer',
       brand: 'Brand A',
-      result: 'Cocok',
+      result: 'cocok',
     ),
   ];
 }

@@ -4,15 +4,23 @@
 // ── Skin Profile ──────────────────────────────────────────────────────────────
 
 enum BiologicalSkinType {
-  normal('NORMAL', 'Normal', 'Sebum Seimbang, hidrasi optimum 70–85%'),
-  dry('DRY', 'Kering', 'Defisit lipid, rentan bersisik & kencang'),
-  oily('OILY', 'Berminyak', 'Hiper-sebum, kilap dalam 2 jam, pori besar'),
-  sensitive('SENSITIVE', 'Sensitif', 'Epidermis tipis, mudah memerah & perih');
+  normal('normal', 'Normal', 'Sebum Seimbang, hidrasi optimum 70–85%'),
+  dry('kering', 'Kering', 'Defisit lipid, rentan bersisik & kencang'),
+  oily('berminyak', 'Berminyak', 'Hiper-sebum, kilap dalam 2 jam, pori besar'),
+  sensitive('sensitif', 'Sensitif', 'Epidermis tipis, mudah memerah & perih');
 
   const BiologicalSkinType(this.code, this.label, this.description);
   final String code;
   final String label;
   final String description;
+}
+
+BiologicalSkinType? biologicalSkinTypeFromCode(String? code) {
+  final normalized = code?.trim().toLowerCase();
+  for (final value in BiologicalSkinType.values) {
+    if (value.code == normalized) return value;
+  }
+  return null;
 }
 
 enum AgeRange {
@@ -26,12 +34,20 @@ enum AgeRange {
 }
 
 enum BiologicalSex {
-  female('FEMALE', 'Wanita'),
-  male('MALE', 'Pria');
+  female('female', 'Female'),
+  male('male', 'Male');
 
   const BiologicalSex(this.code, this.label);
   final String code;
   final String label;
+}
+
+BiologicalSex? biologicalSexFromCode(String? code) {
+  final normalized = code?.trim().toLowerCase();
+  for (final value in BiologicalSex.values) {
+    if (value.code == normalized) return value;
+  }
+  return null;
 }
 
 class SkinCondition {

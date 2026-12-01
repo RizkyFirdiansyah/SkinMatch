@@ -66,12 +66,12 @@ ALLOWED_IMAGE_TYPES = {
 # recognisi jauh lebih cepat (foto galeri bisa 4000x3000).
 OCR_MAX_SHORT_SIDE = 1080
 
-# Pemetaan tipe kulit pengguna ke label model.
+# Pemetaan tipe kulit pengguna (lowercase) ke label kelas model ML.
 SKIN_TYPE_LABELS = {
-    "Normal": "Normal",
-    "Kering": "Kering",
-    "Sensitif": "Sensitif",
-    "Berminyak": "Berminyak_Berjerawat",
+    "normal": "Normal",
+    "kering": "Kering",
+    "sensitif": "Sensitif",
+    "berminyak": "Berminyak_Berjerawat",
 }
 
 # Satu worker saja: OCR memakai seluruh inti CPU, menjalankan beberapa sekaligus
@@ -114,7 +114,9 @@ def _classify_ingredients(
         models.clf, [", ".join(ingredients)]
     )[0]
 
-    user_label = SKIN_TYPE_LABELS.get(current_user.skin_type.value, "Normal")
+    user_label = SKIN_TYPE_LABELS.get(
+        str(current_user.skin_type.value).lower(), "Normal"
+    )
     labels = models.labels["labels"]
 
     try:
@@ -124,7 +126,7 @@ def _classify_ingredients(
 
     threshold = models.labels["thresholds"].get(user_label, 0.5)
     is_suitable = user_score >= threshold
-    result = "Cocok" if is_suitable else "Tidak Cocok"
+    result = "cocok" if is_suitable else "tidak_cocok"
     result_code = 0 if is_suitable else 1
     explanation = (
         f"Produk ini {'cocok' if is_suitable else 'kurang cocok'} untuk kulit "
@@ -232,7 +234,7 @@ def _analyze_image(image_path: str, skin_type_value: str) -> dict:
     classify_seconds = round(time.perf_counter() - started, 3)
 
     labels = models.labels["labels"]
-    user_label = SKIN_TYPE_LABELS.get(skin_type_value, "Normal")
+    user_label = SKIN_TYPE_LABELS.get(str(skin_type_value).lower(), "Normal")
 
     try:
         user_score = float(scores_array[labels.index(user_label)])
@@ -242,7 +244,7 @@ def _analyze_image(image_path: str, skin_type_value: str) -> dict:
     threshold = models.labels["thresholds"].get(user_label, 0.5)
     is_suitable = user_score >= threshold
 
-    ml_result = "Cocok" if is_suitable else "Tidak Cocok"
+    ml_result = "cocok" if is_suitable else "tidak_cocok"
     ml_code = 0 if is_suitable else 1
     confidence = round(user_score * 100, 1)
 

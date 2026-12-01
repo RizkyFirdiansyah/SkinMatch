@@ -15,7 +15,7 @@ void main() {
             (ref) async => {
               'name': 'Test User',
               'user_id': 1,
-              'skin_type': 'Normal',
+              'skin_type': 'normal',
             },
           ),
           scanHistoryProvider.overrideWith((ref) async => []),

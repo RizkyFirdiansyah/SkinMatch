@@ -45,10 +45,10 @@ class _SkinProfileScreenState extends ConsumerState<SkinProfileScreen> {
         (value) => value.label == profile['age_range'],
       );
       final sex = BiologicalSex.values.where(
-        (value) => value.code == profile['biological_sex'],
+        (value) => value.code == profile['biological_sex']?.toString().toLowerCase(),
       );
       final skinType = BiologicalSkinType.values.where(
-        (value) => value.label == profile['skin_type'],
+        (value) => value.code == profile['skin_type']?.toString().toLowerCase(),
       );
       setState(() {
         _nameController.text = profile['name']?.toString() ?? '';
@@ -95,7 +95,7 @@ class _SkinProfileScreenState extends ConsumerState<SkinProfileScreen> {
           .read(apiClientProvider)
           .updateProfile(
             name: name,
-            skinType: _selectedSkinType!.label,
+            skinType: _selectedSkinType!.code,
             ageRange: _selectedAge.label,
             biologicalSex: _selectedSex.code,
           );

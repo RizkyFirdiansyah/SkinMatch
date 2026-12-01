@@ -13,8 +13,12 @@ from app.database import Base
 import enum
 
 class VerdictEnum(str, enum.Enum):
-    COCOK = "Cocok"
-    TIDAK_COCOK = "Tidak Cocok"
+    COCOK = "cocok"
+    TIDAK_COCOK = "tidak_cocok"
+
+def _enum_values(enum_cls):
+    """Simpan nilai enum (lowercase), bukan nama member (UPPERCASE)."""
+    return [member.value for member in enum_cls]
 
 class Review(Base):
     __tablename__ = "reviews"
@@ -25,7 +29,10 @@ class Review(Base):
     product_id = Column(Integer, ForeignKey("products.id"), nullable=True)
     scan_id = Column(Integer, ForeignKey("scans.id"), nullable=True)
     rating = Column(Integer, nullable=False)  # 1-5 stars
-    verdict = Column(SQLEnum(VerdictEnum), nullable=False)  # Cocok / Tidak Cocok
+    verdict = Column(
+        SQLEnum(VerdictEnum, values_callable=_enum_values, name="verdictenum"),
+        nullable=False,
+    )  # cocok / tidak_cocok
     comment = Column(String(500), nullable=True)  # Max 500 chars
     created_at = Column(DateTime, default=func.now())
     

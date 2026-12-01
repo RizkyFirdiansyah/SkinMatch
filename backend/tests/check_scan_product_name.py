@@ -72,7 +72,7 @@ def make_scan(user_id: int, tag: str) -> int:
     scan = Scan(
         user_id=user_id,
         image_path=f"uploads/probe_{tag}.png",
-        classification_result="Cocok",
+        classification_result="cocok",
         classification_code=1,
         confidence=87.5,
         classification_details={"explanation": "probe"},

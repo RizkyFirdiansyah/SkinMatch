@@ -162,10 +162,10 @@ lalu samakan penanda versinya:
 ## 6. Jalankan Server
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --reload-exclude "uploads/**" --host 0.0.0.0 --port 8000
 ```
 
-- `--host 0.0.0.0` **wajib** kalau aplikasi mau diakses dari HP fisik. Dengan `127.0.0.1`, HP tidak bisa connect.
+- `--reload-exclude "uploads/**"` **wajib** ditambahkan agar Uvicorn tidak melakukan restart otomatis saat gambar baru diunggah ke folder `uploads/`.
 - Swagger UI: <http://localhost:8000/docs>
 - Health check: <http://localhost:8000/health> → `{"status":"healthy","database":"connected","model_ready":true}`
 - Model OCR dimuat **saat startup** di thread latar. Selama belum siap, `/health` melaporkan `model_ready: false` dan `POST /api/scans` membalas **503** cepat alih-alih menggantung.
@@ -290,7 +290,7 @@ curl.exe -X POST http://localhost:8000/api/auth/register `
 # 2. Set tipe kulit  (ganti TOKEN)
 curl.exe -X PUT http://localhost:8000/api/profile `
   -H "Authorization: Bearer TOKEN" -H "Content-Type: application/json" `
-  -d '{\"skin_type\":\"Sensitif\"}'
+  -d '{\"skin_type\":\"sensitif\"}'
 
 # 3. Upload gambar komposisi -> balasan 202 + scan_id
 curl.exe -X POST http://localhost:8000/api/scans `
@@ -343,7 +343,8 @@ Semua respons memakai envelope:
 
 Token dikirim sebagai `Authorization: Bearer <token>` dan berlaku 30 hari. Nama field token pada respons login/register adalah **`token`**, bukan `access_token`.
 
-Nilai `skin_type` yang valid: `Normal`, `Kering`, `Berminyak`, `Sensitif`.
+Nilai `skin_type` yang valid: `normal`, `kering`, `berminyak`, `sensitif`.
+Nilai `biological_sex` yang valid: `female`, `male`. Semua nilai enum memakai lowercase.
 
 Gambar scan diakses lewat `http://localhost:8000/uploads/scans/<file>.jpg` (folder `uploads/` di-mount sebagai static file).
 
@@ -418,10 +419,10 @@ git checkout -b feat/nama-fitur
 curl -X PUT http://localhost:8000/api/scans/1/review \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
-  -d '{"rating":5,"verdict":"Cocok","comment":"Kulit terasa lebih nyaman."}'
+  -d '{"rating":5,"verdict":"cocok","comment":"Kulit terasa lebih nyaman."}'
 ```
 
-`rating` must be between 1 and 5. `verdict` is `Cocok` or `Tidak Cocok`, and `comment` is optional (maximum 500 characters). Each scan has at most one review; submitting again updates it.
+`rating` must be between 1 and 5. `verdict` is `cocok` or `tidak_cocok`, and `comment` is optional (maximum 500 characters). Each scan has at most one review; submitting again updates it.
 
 ## Nilai `skin_type`
 Penamaan branch: `feat/...` untuk fitur, `fix/...` untuk perbaikan, `docs/...` untuk dokumentasi.

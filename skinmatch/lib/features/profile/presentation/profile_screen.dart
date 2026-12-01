@@ -8,6 +8,7 @@ import '../../../core/constants/app_typography.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
+import '../../../shared/models/skinmatch_models.dart';
 
 final profileOverviewProvider =
     FutureProvider.autoDispose<Map<String, dynamic>>((ref) {
@@ -71,13 +72,14 @@ class ProfileScreen extends ConsumerWidget {
     int? savedCount,
   ) {
     final name = profile['name']?.toString().trim() ?? '';
-    final skinType = profile['skin_type']?.toString() ?? '';
+    final skinType =
+        biologicalSkinTypeFromCode(profile['skin_type']?.toString())?.label ??
+        profile['skin_type']?.toString() ??
+        '';
     final userId = profile['user_id']?.toString() ?? '—';
-    final sex = switch (profile['biological_sex']) {
-      'FEMALE' => 'Wanita',
-      'MALE' => 'Pria',
-      _ => null,
-    };
+    final sex = biologicalSexFromCode(
+      profile['biological_sex']?.toString(),
+    )?.label;
     final ageRange = profile['age_range']?.toString();
     final demographic = [
       if (sex != null) context.tr(sex),

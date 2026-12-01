@@ -544,7 +544,7 @@ class ApiClient {
       review = ProductReview(
         rating: rating.toDouble(),
         userNotes: rawReview['comment']?.toString() ?? '',
-        confirmedMatch: verdict == 'Cocok',
+        confirmedMatch: verdict.trim().toLowerCase() == 'cocok',
         reviewedAt: reviewedAt,
       );
     }
@@ -590,7 +590,7 @@ class ApiClient {
       authenticated: true,
       body: {
         'rating': rating,
-        'verdict': cocok ? 'Cocok' : 'Tidak Cocok',
+        'verdict': cocok ? 'cocok' : 'tidak_cocok',
         'comment': comment.trim().isEmpty ? null : comment.trim(),
       },
     );
@@ -696,7 +696,7 @@ class ApiClient {
   SuitabilityVerdict _suitabilityVerdict(dynamic value) {
     return switch (value?.toString().trim().toLowerCase()) {
       'cocok' => SuitabilityVerdict.cocok,
-      'tidak cocok' => SuitabilityVerdict.tidakCocok,
+      'tidak_cocok' || 'tidak cocok' => SuitabilityVerdict.tidakCocok,
       _ => throw const ApiException(
         'Hasil kecocokan produk dari server tidak valid.',
       ),

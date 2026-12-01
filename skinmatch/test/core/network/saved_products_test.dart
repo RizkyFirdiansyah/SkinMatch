@@ -28,7 +28,7 @@ void main() {
                       'scan_id': 42,
                       'product_name': 'Skin Cream',
                       'brand': 'Brand A',
-                      'result': 'Cocok',
+                      'result': 'cocok',
                       'timestamp': '2026-12-01T08:00:00',
                       'thumbnail_url': '/uploads/product.jpg',
                     },

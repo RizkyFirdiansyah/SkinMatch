@@ -175,7 +175,7 @@ class _SavedProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resultColor = item.result == 'Cocok'
+    final resultColor = item.result?.trim().toLowerCase() == 'cocok'
         ? AppColors.statusSafe
         : AppColors.statusDanger;
 

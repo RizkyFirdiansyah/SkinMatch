@@ -92,7 +92,7 @@ def make_scan(user_id: int, tag: str) -> int:
     scan = Scan(
         user_id=user_id,
         image_path=f"uploads/probe_{tag}.png",
-        classification_result="Cocok",
+        classification_result="cocok",
         classification_code=1,
         confidence=87.5,
         classification_details={"explanation": "probe"},
@@ -158,7 +158,7 @@ try:
         item["product_name"] == f"Hasil pindai #{scan_a1}",
         item["product_name"],
     )
-    check("result terbawa", item["result"] == "Cocok")
+    check("result terbawa", item["result"] == "cocok")
 
     print("\n[5] is_saved di riwayat scan")
     body = client.get("/api/scans", headers=headers_a).json()
