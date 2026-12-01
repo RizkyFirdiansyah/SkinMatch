@@ -19,17 +19,15 @@ import sys
 import threading
 import time
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
+
+from app.paths import DATA_DIR, LEXICON_DIR, MODEL_DIR
 
 logger = logging.getLogger(__name__)
 
 # `small` adalah default terukur: `medium` 16x lebih lambat dengan mutu teks
 # setara pada foto label asli (SPEC-ML 12.5). `tiny` belum dinilai pada anotasi.
 OCR_TIER = "small"
-
-MODEL_DIR = Path("models")
-LEXICON_DIR = Path("data/lexicon")
 
 
 @dataclass(frozen=True)
@@ -40,6 +38,7 @@ class MlModels:
     matcher: Any
     clf: Any
     labels: dict
+    rules: dict
 
 
 _lock = threading.Lock()
@@ -105,14 +104,16 @@ def load(force: bool = False) -> MlModels:
         _error = None
         started = time.perf_counter()
         try:
-            ocr, matcher, clf, labels = _build_parts()
+            ocr, matcher, clf, labels, rules = _build_parts()
             _warmup_seconds = _warm_up(ocr)
         except Exception as exc:  # noqa: BLE001 - dicatat lalu diteruskan
             _error = f"{type(exc).__name__}: {exc}"
             logger.exception("gagal memuat model ML")
             raise
 
-        _models = MlModels(ocr=ocr, matcher=matcher, clf=clf, labels=labels)
+        _models = MlModels(
+            ocr=ocr, matcher=matcher, clf=clf, labels=labels, rules=rules
+        )
         _load_seconds = round(time.perf_counter() - started, 2)
         logger.info(
             "model ML siap dalam %.2f detik (warm-up %.2f detik)",
@@ -149,10 +150,11 @@ def _load_quietly() -> None:
         pass
 
 
-def _build_parts() -> tuple[Any, Any, Any, dict]:
+def _build_parts() -> tuple[Any, Any, Any, dict, dict]:
     # Impor berat dilakukan di sini supaya `app.main` tetap ringan saat impor.
     from app.skinmatch_ml.ocr.engine import create_ocr
     from app.skinmatch_ml.text.extract import LexiconMatcher
+    from app.skinmatch_ml.text.ingredient_safety import load_rules
 
     ocr = create_ocr(tier=OCR_TIER)
     matcher = LexiconMatcher.from_files(
@@ -168,7 +170,8 @@ def _build_parts() -> tuple[Any, Any, Any, dict]:
 
     clf = joblib.load(MODEL_DIR / "model.joblib")
     labels = json.loads((MODEL_DIR / "labels.json").read_text(encoding="utf-8"))
-    return ocr, matcher, clf, labels
+    rules = load_rules(DATA_DIR / "ingredient_rules.json")
+    return ocr, matcher, clf, labels, rules
 
 
 def _register_joblib_modules() -> None:

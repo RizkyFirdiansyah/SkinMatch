@@ -35,11 +35,22 @@ def import_products_from_csv(csv_path="data/products.csv", dry_run=False, update
         for row in csv.DictReader(f):
             name, brand = clean(row.get("name")), clean(row.get("brand"))
             try:
-                category = db.query(Category).filter(Category.slug == clean(row.get("category"))).first()
-                if not category:
-                    print(f"  kategori '{row.get('category')}' tidak ada: {brand} - {name}")
+                category_slug = clean(row.get("category"))
+                if not category_slug:
+                    print(f"  kategori kosong: {brand} - {name}")
                     errors += 1
                     continue
+                category = db.query(Category).filter(Category.slug == category_slug).first()
+                if not category:
+                    # Database baru belum punya kategori. Buat dari slug CSV agar
+                    # import produk tidak gagal pada setup pertama.
+                    category = Category(
+                        name=category_slug.replace("-", " ").title(),
+                        slug=category_slug,
+                    )
+                    db.add(category)
+                    db.flush()
+                    print(f"  kategori baru: {category.name}")
 
                 values = {
                     "description": clean(row.get("description")),

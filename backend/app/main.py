@@ -1,13 +1,14 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+from app import paths
+from app.config import settings
 from app.database import get_db
 from app.skinmatch_ml import runtime as ml_runtime
 from app.api import auth, profile, scans, search, saved_products
-import os
 
 
 @asynccontextmanager
@@ -31,17 +32,19 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Create uploads directory if not exists
-os.makedirs("uploads/scans", exist_ok=True)
-os.makedirs("uploads/profiles", exist_ok=True)
+# Direktori unggahan memakai path absolut (app/paths.py), bukan CWD.
+for directory in (paths.SCAN_IMAGE_DIR, paths.PROFILE_IMAGE_DIR, paths.PRODUCT_IMAGE_DIR):
+    directory.mkdir(parents=True, exist_ok=True)
 
 # Mount static files
-app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+app.mount("/uploads", StaticFiles(directory=str(paths.UPLOAD_DIR)), name="uploads")
 
+origins = settings.allowed_origins
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=origins,
+    # Browser menolak "*" + credentials; matikan credentials saat wildcard.
+    allow_credentials=origins != ["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -58,7 +61,7 @@ def root():
     return {"message": "SkinMatch API is running", "version": "1.0.0"}
 
 @app.get("/health")
-def health_check(db: Session = Depends(get_db)):
+def health_check(response: Response, db: Session = Depends(get_db)):
     database = "connected"
     healthy = True
     try:
@@ -69,6 +72,8 @@ def health_check(db: Session = Depends(get_db)):
         database = f"error: {str(e)}"
 
     model_ready = ml_runtime.is_ready()
+    # Healthcheck platform harus bisa membedakan DB hidup vs mati.
+    response.status_code = 200 if healthy else 503
     return {
         "status": "healthy" if healthy else "unhealthy",
         "database": database,

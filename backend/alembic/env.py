@@ -73,6 +73,22 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+def _ensure_version_table(connectable) -> None:
+    """Buat tabel `alembic_version` dengan kolom yang cukup panjang.
+
+    Alembic 1.13 membuat `version_num VARCHAR(32)`, sedangkan sebagian revision
+    ID proyek ini 35 karakter (mis. `20261115_scan_classification_details`).
+    Di database kosong upgrade berhenti dengan `Data too long for column
+    'version_num'`. Tabel yang sudah ada tidak diubah.
+    """
+    with connectable.begin() as connection:
+        connection.exec_driver_sql(
+            "CREATE TABLE IF NOT EXISTS alembic_version ("
+            "version_num VARCHAR(64) NOT NULL, "
+            "CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num))"
+        )
+
+
 def run_migrations_online():
     # Gunakan URL dari settings
     configuration = config.get_section(config.config_ini_section)
@@ -83,6 +99,8 @@ def run_migrations_online():
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
+
+    _ensure_version_table(connectable)
 
     with connectable.connect() as connection:
         context.configure(
