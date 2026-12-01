@@ -120,6 +120,23 @@ Output `alembic current` yang benar di branch `devel` terbaru:
 
 Setiap kali habis `git pull` dan ada file baru di `alembic/versions/`, ulangi `alembic upgrade head`.
 
+### Scans
+- `POST /api/scans` - Upload & analyze product image (require auth)
+- `POST /api/scans/from-product/{product_id}` - Analyze catalog ingredients with the same skin-type ML classifier, without OCR (require auth)
+- `GET /api/scans` - Get scan history (require auth)
+- `GET /api/scans/{scan_id}` - Get scan detail (require auth)
+- `PUT /api/scans/{scan_id}/review` - Create or update a review for a scan (require auth)
+- `DELETE /api/scans/{scan_id}/review` - Delete a review for a scan (require auth)
+
+### Product Search
+- `GET /api/search/products` - Search and filter catalog products
+- `GET /api/search/categories` - List product categories
+- `GET /api/search/brands` - List available brands
+
+Product search accepts `keyword`, `search_in` (`all`, `name`, `brand`, or `ingredient`),
+comma-separated `categories`, `brands`, `include_ingredients`, and
+`exclude_ingredients`, plus `min_price`, `max_price`, and `sort_by`
+(`name`, `price_asc`, or `price_desc`).
 <details>
 <summary>Kalau muncul <code>Data too long for column 'version_num'</code></summary>
 
@@ -360,6 +377,18 @@ git pull
 git checkout -b feat/nama-fitur
 ```
 
+### Submit or Edit a Scan Review
+
+```bash
+curl -X PUT http://localhost:8000/api/scans/1/review \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"rating":5,"verdict":"Cocok","comment":"Kulit terasa lebih nyaman."}'
+```
+
+`rating` must be between 1 and 5. `verdict` is `Cocok` or `Tidak Cocok`, and `comment` is optional (maximum 500 characters). Each scan has at most one review; submitting again updates it.
+
+## Nilai `skin_type`
 Penamaan branch: `feat/...` untuk fitur, `fix/...` untuk perbaikan, `docs/...` untuk dokumentasi.
 
 ### Cek lalu commit

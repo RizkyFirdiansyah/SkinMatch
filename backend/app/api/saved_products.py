@@ -6,7 +6,7 @@ constraint di tabel menjaga duplikat, endpoint ini idempoten.
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import get_current_user
 from app.database import get_db
@@ -19,7 +19,20 @@ router = APIRouter(prefix="/api/saved-products", tags=["Saved Products"])
 
 
 def _scan_name(scan: Scan) -> str:
-    return scan.product_name or f"Hasil pindai #{scan.id}"
+    if scan.product_name:
+        return scan.product_name
+    if scan.product:
+        return scan.product.name
+    return f"Hasil pindai #{scan.id}"
+
+
+def _thumbnail_url(scan: Scan) -> str | None:
+    image_url = scan.product.image_url if scan.product else scan.image_path
+    if not image_url:
+        return None
+    if image_url.startswith(("http://", "https://", "/")):
+        return image_url
+    return f"/{image_url}"
 
 
 def _scan_of_user(scan_id: int, user: User, db: Session) -> Scan:
@@ -40,11 +53,11 @@ def _payload(entry: SavedProduct) -> dict:
         "scan_id": scan.id,
         "timestamp": scan.created_at.isoformat() if scan.created_at else None,
         "product_name": _scan_name(scan),
-        "brand": None,
+        "brand": scan.product.brand if scan.product else None,
         "result": scan.classification_result,
         "confidence": scan.confidence,
         "has_review": False,
-        "thumbnail_url": f"/{scan.image_path}",
+        "thumbnail_url": _thumbnail_url(scan),
     }
 
 
@@ -56,6 +69,7 @@ def list_saved_products(
     """Daftar produk tersimpan, terbaru dulu."""
     entries = (
         db.query(SavedProduct)
+        .options(joinedload(SavedProduct.scan).joinedload(Scan.product))
         .filter(SavedProduct.user_id == current_user.id)
         .order_by(SavedProduct.created_at.desc(), SavedProduct.id.desc())
         .all()

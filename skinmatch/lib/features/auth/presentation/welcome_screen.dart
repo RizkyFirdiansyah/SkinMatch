@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/routing/app_router.dart';
 import '../theme/auth_style.dart';
+import '../widgets/onboarding_tutorial_dialog.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -41,7 +43,9 @@ class WelcomeScreen extends StatelessWidget {
                           const _ScanIllustration(),
                           const SizedBox(height: 18),
                           Text(
-                            'Kenali skincare yang cocok untuk kulitmu',
+                            context.tr(
+                              'Kenali skincare yang cocok untuk kulitmu',
+                            ),
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.headlineSmall
                                 ?.copyWith(
@@ -54,8 +58,10 @@ class WelcomeScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            'Pindai komposisi produk, lalu temukan '
-                            'kecocokannya dengan profil kulitmu.',
+                            context.tr(
+                              'Pindai komposisi produk, lalu temukan '
+                              'kecocokannya dengan profil kulitmu.',
+                            ),
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
@@ -69,7 +75,7 @@ class WelcomeScreen extends StatelessWidget {
                             width: double.infinity,
                             child: FilledButton(
                               onPressed: () => context.go(AppRoutes.auth),
-                              child: const Text('Mulai Sekarang'),
+                              child: Text(context.tr('Mulai Sekarang')),
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -80,26 +86,28 @@ class WelcomeScreen extends StatelessWidget {
                               style: OutlinedButton.styleFrom(
                                 backgroundColor: AppColors.statusSafeBg,
                                 side: BorderSide.none,
-                                foregroundColor: AppColors.primaryDark,
+                                foregroundColor: AppColors.primaryAccent,
                               ),
-                              child: const Text('Lihat Tutorial'),
+                              child: Text(context.tr('Lihat Tutorial')),
                             ),
                           ),
                           const SizedBox(height: 14),
                           TextButton(
                             onPressed: () => context.go(AppRoutes.auth),
-                            child: const Text.rich(
+                            child: Text.rich(
                               TextSpan(
                                 style: TextStyle(
                                   color: AppColors.textSecondary,
                                   fontSize: 13,
                                 ),
                                 children: [
-                                  TextSpan(text: 'Sudah punya akun? '),
                                   TextSpan(
-                                    text: 'Masuk',
+                                    text: context.tr('Sudah punya akun? '),
+                                  ),
+                                  TextSpan(
+                                    text: context.tr('Masuk'),
                                     style: TextStyle(
-                                      color: AppColors.primaryDark,
+                                      color: AppColors.primaryAccent,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -125,8 +133,8 @@ class WelcomeScreen extends StatelessWidget {
     showDialog<void>(
       context: context,
       barrierColor: AppColors.textPrimary.withValues(alpha: 0.58),
-      builder: (dialogContext) => _TutorialDialog(
-        onStart: () {
+      builder: (dialogContext) => OnboardingTutorialDialog(
+        onComplete: () {
           Navigator.of(dialogContext).pop();
           context.go(AppRoutes.auth);
         },
@@ -156,7 +164,7 @@ class _WelcomeBrand extends StatelessWidget {
               ),
             ],
           ),
-          child: const Icon(Icons.eco, color: AuthColors.primary, size: 22),
+          child: Icon(Icons.eco, color: AuthColors.primary, size: 22),
         ),
         const SizedBox(width: 10),
         Text(
@@ -208,7 +216,7 @@ class _ScanIllustration extends StatelessWidget {
               color: AppColors.cardSurface,
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
@@ -216,13 +224,13 @@ class _ScanIllustration extends StatelessWidget {
                     Icon(
                       Icons.document_scanner_outlined,
                       size: 14,
-                      color: AppColors.primarySage,
+                      color: AppColors.primaryAccent,
                     ),
                     SizedBox(width: 6),
                     Text(
                       'INGREDIENTS',
                       style: TextStyle(
-                        color: AppColors.primaryDark,
+                        color: AppColors.primaryAccent,
                         fontSize: 9,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.8,
@@ -279,178 +287,6 @@ class _ScanIllustration extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _TutorialDialog extends StatefulWidget {
-  const _TutorialDialog({required this.onStart});
-
-  final VoidCallback onStart;
-
-  @override
-  State<_TutorialDialog> createState() => _TutorialDialogState();
-}
-
-class _TutorialDialogState extends State<_TutorialDialog> {
-  int _step = 0;
-
-  static const _steps = [
-    (
-      title: 'Isi profil kulitmu',
-      description:
-          'Pilih tipe kulit dan bahan yang ingin dihindari. Hasil scan akan '
-          'disesuaikan dengan profilmu.',
-      icon: Icons.tune_rounded,
-    ),
-    (
-      title: 'Pindai daftar bahan',
-      description:
-          'Arahkan kamera ke label komposisi (INCI). Pastikan teks terlihat '
-          'jelas atau pilih foto dari galeri.',
-      icon: Icons.document_scanner_outlined,
-    ),
-    (
-      title: 'Baca hasilnya',
-      description:
-          'Lihat match score, bahan kunci, dan bahan yang perlu diwaspadai. '
-          'Simpan produk ke riwayat untuk membandingkannya nanti.',
-      icon: Icons.insights_rounded,
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final step = _steps[_step];
-
-    return Dialog(
-      backgroundColor: AppColors.backgroundSoft,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(
-                  'LANGKAH ${_step + 1} DARI ${_steps.length}',
-                  style: const TextStyle(
-                    color: AppColors.primaryDark,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.65,
-                  ),
-                ),
-                const Spacer(),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: 'Tutup tutorial',
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(
-                    Icons.close_rounded,
-                    size: 19,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Container(
-              height: 132,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: AppColors.statusSafeBg,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Center(
-                child: Container(
-                  width: 88,
-                  height: 88,
-                  decoration: BoxDecoration(
-                    color: AppColors.cardSurface,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: Icon(
-                    step.icon,
-                    size: 42,
-                    color: AppColors.primarySage,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              step.title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: AppColors.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 7),
-            Text(
-              step.description,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: AppColors.textSecondary, height: 1.5),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                _steps.length,
-                (index) => AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: index == _step ? 18 : 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: index == _step
-                        ? AppColors.primarySage
-                        : AppColors.borderLight,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(46),
-                      backgroundColor: AppColors.statusSafeBg,
-                      side: BorderSide.none,
-                      foregroundColor: AppColors.primaryDark,
-                    ),
-                    child: const Text('Lewati'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  flex: 1,
-                  child: FilledButton(
-                    onPressed: _step < _steps.length - 1
-                        ? () => setState(() => _step++)
-                        : widget.onStart,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(46),
-                    ),
-                    child: Text(
-                      _step < _steps.length - 1 ? 'Lanjut' : 'Mulai Sekarang',
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }

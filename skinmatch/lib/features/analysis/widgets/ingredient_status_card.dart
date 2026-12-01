@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../shared/models/skinmatch_models.dart';
 
 /// Card untuk satu bahan INCI dalam hasil analisis
@@ -131,7 +133,7 @@ class IngredientStatusCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
-              categoryLabel,
+              context.tr(categoryLabel),
               style: AppTypography.badgeText.copyWith(color: tagText),
             ),
           ),

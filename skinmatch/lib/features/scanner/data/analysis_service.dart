@@ -3,10 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/network/api_client.dart';
 import 'scanner_models.dart';
 
-/// Titik integrasi ke backend `POST /api/scans`.
-///
-/// Saat ini masih dummy agar alur kamera bisa diselesaikan lebih dulu.
-/// Nanti implementasi API cukup mengembalikan `scan_id` dari response.
+/// Mengirim gambar dan metadata scan ke backend `POST /api/scans`.
 abstract interface class AnalysisService {
   Future<String> submit(CapturedScan scan);
 }
@@ -19,7 +16,10 @@ class ApiAnalysisService implements AnalysisService {
   @override
   Future<String> submit(CapturedScan scan) async {
     try {
-      final result = await _apiClient.uploadScan(XFile(scan.file.path));
+      final result = await _apiClient.uploadScan(
+        XFile(scan.file.path),
+        productName: scan.productName,
+      );
       final scanId = result['scan_id'];
       if (scanId is int && scanId > 0) return scanId.toString();
       throw const ScannerFailure(

@@ -16,12 +16,16 @@ import '../data/scanner_models.dart';
 /// seluruh alur bisa diuji tanpa perangkat fisik.
 class ScannerController extends ChangeNotifier with WidgetsBindingObserver {
   ScannerController({
-    required this._camera,
-    required this._compressor,
-    required this._gallery,
-    required this._analysis,
+    required CameraGateway camera,
+    required ImageCompressor compressor,
+    required GalleryGateway gallery,
+    required AnalysisService analysis,
     Future<bool> Function()? openSettings,
-  }) : _openSettings = openSettings ?? openAppSettings;
+  }) : _camera = camera, // ignore: prefer_initializing_formals
+       _compressor = compressor, // ignore: prefer_initializing_formals
+       _gallery = gallery, // ignore: prefer_initializing_formals
+       _analysis = analysis, // ignore: prefer_initializing_formals
+       _openSettings = openSettings ?? openAppSettings;
 
   final CameraGateway _camera;
   final ImageCompressor _compressor;
@@ -45,6 +49,7 @@ class ScannerController extends ChangeNotifier with WidgetsBindingObserver {
       _stage == ScannerStage.ready ||
       _stage == ScannerStage.capturing ||
       _stage == ScannerStage.compressing ||
+      _stage == ScannerStage.naming ||
       _stage == ScannerStage.analyzing;
 
   bool get canCapture => _stage == ScannerStage.ready && !_busy;
@@ -75,9 +80,13 @@ class ScannerController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  Future<ScanOutcome?> capture() => _process(ScanSource.camera);
+  Future<ScanOutcome?> capture({
+    Future<String?> Function()? requestProductName,
+  }) => _process(ScanSource.camera, requestProductName: requestProductName);
 
-  Future<ScanOutcome?> pickFromGallery() => _process(ScanSource.gallery);
+  Future<ScanOutcome?> pickFromGallery({
+    Future<String?> Function()? requestProductName,
+  }) => _process(ScanSource.gallery, requestProductName: requestProductName);
 
   Future<ScannerFailure?> toggleTorch() async {
     if (_disposed || _busy || _stage != ScannerStage.ready) return null;
@@ -115,7 +124,10 @@ class ScannerController extends ChangeNotifier with WidgetsBindingObserver {
     _setStage(ScannerStage.booting);
   }
 
-  Future<ScanOutcome?> _process(ScanSource source) async {
+  Future<ScanOutcome?> _process(
+    ScanSource source, {
+    Future<String?> Function()? requestProductName,
+  }) async {
     if (_disposed || _busy) return null;
     if (source == ScanSource.camera && !_camera.isReady) {
       // Kamera bisa hilang tanpa perubahan stage; coba buka ulang agar tombol
@@ -151,6 +163,12 @@ class ScannerController extends ChangeNotifier with WidgetsBindingObserver {
 
       _setStage(ScannerStage.compressing);
       prepared = await _compressor.prepare(rawFile, source);
+
+      if (requestProductName != null) {
+        _setStage(ScannerStage.naming);
+        final productName = await requestProductName();
+        prepared = prepared.copyWith(productName: productName);
+      }
 
       _setStage(ScannerStage.analyzing);
       final scanId = await _analysis.submit(prepared);

@@ -8,6 +8,8 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../shared/models/product_catalog_models.dart';
+import '../../shared/models/saved_product_models.dart';
 import '../../shared/models/skinmatch_models.dart';
 
 class ApiException implements Exception {
@@ -51,12 +53,16 @@ class ApiClient {
   final FlutterSecureStorage _storage;
   final String baseUrl;
 
-  Uri _uri(String path) => Uri.parse('${baseUrl.replaceFirst(RegExp(r'/$'), '')}$path');
+  Uri _uri(String path) =>
+      Uri.parse('${baseUrl.replaceFirst(RegExp(r'/$'), '')}$path');
 
   Future<String> _authToken() async {
     final token = await _storage.read(key: _tokenKey);
     if (token == null || token.isEmpty) {
-      throw const ApiException('Sesi berakhir. Silakan masuk kembali.', statusCode: 401);
+      throw const ApiException(
+        'Sesi berakhir. Silakan masuk kembali.',
+        statusCode: 401,
+      );
     }
     return token;
   }
@@ -112,14 +118,13 @@ class ApiClient {
   }) async {
     final headers = await _headers(authenticated: authenticated);
     if (body != null) headers['Content-Type'] = 'application/json';
-    final request = http.Request(method, _uri(path))
-      ..headers.addAll(headers);
+    final request = http.Request(method, _uri(path))..headers.addAll(headers);
     if (body != null) request.body = jsonEncode(body);
 
     try {
-      final streamed = await _client.send(request).timeout(
-        const Duration(seconds: 30),
-      );
+      final streamed = await _client
+          .send(request)
+          .timeout(const Duration(seconds: 30));
       final response = await http.Response.fromStream(streamed);
       return _decodeResponse(response);
     } on http.ClientException {
@@ -194,7 +199,147 @@ class ApiClient {
     return _responseData(response);
   }
 
+  Future<ProductCatalogPage> searchCatalogProducts({
+    String keyword = '',
+    String searchIn = 'all',
+    ProductSearchFilters filters = const ProductSearchFilters(),
+    String sortBy = 'name',
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    final queryParameters = <String, String>{
+      'search_in': searchIn,
+      'sort_by': sortBy,
+      'limit': '$limit',
+      'offset': '$offset',
+      if (keyword.trim().isNotEmpty) 'keyword': keyword.trim(),
+      if (filters.categories.isNotEmpty)
+        'categories': (filters.categories.toList()..sort()).join(','),
+      if (filters.brands.isNotEmpty)
+        'brands': (filters.brands.toList()..sort()).join(','),
+      if (filters.priceEnabled && filters.minimumPrice != null)
+        'min_price': '${filters.minimumPrice}',
+      if (filters.priceEnabled && filters.maximumPrice != null)
+        'max_price': '${filters.maximumPrice}',
+      if (filters.includeIngredients.isNotEmpty)
+        'include_ingredients': filters.includeIngredients.join(','),
+      if (filters.excludeIngredients.isNotEmpty)
+        'exclude_ingredients': filters.excludeIngredients.join(','),
+    };
+    final uri = _uri('/api/search/products')
+        .replace(queryParameters: queryParameters);
+    final data = _responseData(await _getJson(uri));
+    final rawProducts = data['products'];
+    final rawPagination = data['pagination'];
+    if (rawProducts is! List || rawPagination is! Map<String, dynamic>) {
+      throw const ApiException(
+        'Hasil pencarian produk dari server tidak valid.',
+      );
+    }
+
+    final products = rawProducts.map((rawProduct) {
+      if (rawProduct is! Map<String, dynamic>) {
+        throw const ApiException('Data produk dari server tidak valid.');
+      }
+      final id = rawProduct['id'];
+      final name = rawProduct['name'];
+      final brand = rawProduct['brand'];
+      final category = rawProduct['category'];
+      final categorySlug = rawProduct['category_slug'];
+      final rawIngredients = rawProduct['ingredients'];
+      final price = rawProduct['price'];
+      if (id is! num ||
+          name is! String ||
+          brand is! String ||
+          category is! String ||
+          categorySlug is! String ||
+          (rawIngredients != null && rawIngredients is! List) ||
+          (rawIngredients is List &&
+              rawIngredients.any((ingredient) => ingredient is! String)) ||
+          (price != null && price is! num)) {
+        throw const ApiException('Data produk dari server tidak valid.');
+      }
+      final ingredients = rawIngredients is List
+          ? rawIngredients.cast<String>()
+          : const <String>[];
+      return ProductCatalogItem(
+        id: id.toInt(),
+        name: name,
+        brand: brand,
+        category: category,
+        categorySlug: categorySlug,
+        ingredients: ingredients,
+        bpomNumber: rawProduct['bpom_number']?.toString(),
+        price: price is num ? price.toDouble() : null,
+        imageUrl: _absoluteUrl(rawProduct['image_url']?.toString()),
+      );
+    }).toList();
+
+    final total = rawPagination['total'];
+    final responseOffset = rawPagination['offset'];
+    final hasMore = rawPagination['has_more'];
+    if (total is! num || responseOffset is! num || hasMore is! bool) {
+      throw const ApiException('Halaman hasil produk dari server tidak valid.');
+    }
+    return ProductCatalogPage(
+      products: products,
+      total: total.toInt(),
+      offset: responseOffset.toInt(),
+      hasMore: hasMore,
+    );
+  }
+
+  Future<List<ProductCategoryOption>> getProductCategories() async {
+    final data = _responseData(await _request('GET', '/api/search/categories'));
+    final rawCategories = data['categories'];
+    if (rawCategories is! List) {
+      throw const ApiException(
+        'Daftar kategori produk dari server tidak valid.',
+      );
+    }
+    return rawCategories.map((rawCategory) {
+      if (rawCategory is! Map<String, dynamic>) {
+        throw const ApiException(
+          'Data kategori produk dari server tidak valid.',
+        );
+      }
+      final name = rawCategory['name'];
+      final slug = rawCategory['slug'];
+      if (name is! String || slug is! String) {
+        throw const ApiException(
+          'Data kategori produk dari server tidak valid.',
+        );
+      }
+      return ProductCategoryOption(name: name, slug: slug);
+    }).toList();
+  }
+
+  Future<List<String>> getProductBrands() async {
+    final data = _responseData(await _request('GET', '/api/search/brands'));
+    final rawBrands = data['brands'];
+    if (rawBrands is! List || rawBrands.any((brand) => brand is! String)) {
+      throw const ApiException('Daftar merek produk dari server tidak valid.');
+    }
+    return rawBrands.cast<String>();
+  }
+
+  Future<Map<String, dynamic>> _getJson(Uri uri) async {
+    try {
+      final response = await _client
+          .get(uri, headers: await _headers())
+          .timeout(const Duration(seconds: 30));
+      return _decodeResponse(response);
+    } on http.ClientException {
+      throw const ApiException(
+        'Koneksi ke server gagal. Pastikan backend sedang berjalan.',
+      );
+    } on TimeoutException {
+      throw const ApiException('Server terlalu lama merespons. Coba lagi.');
+    }
+  }
+
   Future<Map<String, dynamic>> updateProfile({
+    required String name,
     required String skinType,
     required String ageRange,
     required String biologicalSex,
@@ -204,6 +349,7 @@ class ApiClient {
       '/api/profile',
       authenticated: true,
       body: {
+        'name': name.trim(),
         'skin_type': skinType,
         'age_range': ageRange,
         'biological_sex': biologicalSex,
@@ -212,7 +358,15 @@ class ApiClient {
     return _responseData(response);
   }
 
-  Future<Map<String, dynamic>> uploadScan(XFile image) async {
+  Future<Map<String, dynamic>> uploadScan(
+    XFile image, {
+    String? productName,
+  }) async {
+    final normalizedProductName = productName?.trim();
+    if (normalizedProductName != null && normalizedProductName.length > 150) {
+      throw const ApiException('Nama produk maksimal 150 karakter.');
+    }
+
     final bytes = await image.readAsBytes();
     if (bytes.length > 2 * 1024 * 1024) {
       throw const ApiException('Ukuran gambar terlalu besar. Maksimal 2MB.');
@@ -229,10 +383,13 @@ class ApiClient {
           contentType: contentType,
         ),
       );
+    if (normalizedProductName != null && normalizedProductName.isNotEmpty) {
+      request.fields['product_name'] = normalizedProductName;
+    }
     try {
-      final streamed = await _client.send(request).timeout(
-        const Duration(seconds: 60),
-      );
+      final streamed = await _client
+          .send(request)
+          .timeout(const Duration(seconds: 60));
       final response = await http.Response.fromStream(streamed);
       return _responseData(_decodeResponse(response));
     } on http.ClientException {
@@ -242,6 +399,21 @@ class ApiClient {
     } on TimeoutException {
       throw const ApiException('Unggah gambar terlalu lama. Coba lagi.');
     }
+  }
+
+  Future<String> analyzeCatalogProduct(int productId) async {
+    final response = await _request(
+      'POST',
+      '/api/scans/from-product/$productId',
+      authenticated: true,
+    );
+    final scanId = _responseData(response)['scan_id'];
+    if (scanId is! num) {
+      throw const ApiException(
+        'ID hasil analisis produk dari server tidak valid.',
+      );
+    }
+    return scanId.toInt().toString();
   }
 
   MediaType _imageContentType(String name) {
@@ -270,13 +442,93 @@ class ApiClient {
     }).toList();
   }
 
+  Future<List<SavedProductItem>> getSavedProducts() async {
+    final response = await _request(
+      'GET',
+      '/api/saved-products',
+      authenticated: true,
+    );
+    final products = _responseData(response)['saved_products'];
+    if (products is! List) {
+      throw const ApiException(
+        'Daftar produk tersimpan dari server tidak valid.',
+      );
+    }
+
+    return products.map((product) {
+      if (product is! Map<String, dynamic>) {
+        throw const ApiException(
+          'Data produk tersimpan dari server tidak valid.',
+        );
+      }
+      final scanId = product['scan_id'];
+      final productName = product['product_name'];
+      final brand = product['brand'];
+      final result = product['result'];
+      final timestamp = product['timestamp'];
+      final thumbnailUrl = product['thumbnail_url'];
+      if (scanId is! num ||
+          productName is! String ||
+          (brand != null && brand is! String) ||
+          (result != null && result is! String) ||
+          (timestamp != null && timestamp is! String) ||
+          (thumbnailUrl != null && thumbnailUrl is! String)) {
+        throw const ApiException(
+          'Data produk tersimpan dari server tidak valid.',
+        );
+      }
+      return SavedProductItem(
+        scanId: scanId.toInt().toString(),
+        productName: productName,
+        brand: brand is String ? brand : null,
+        result: result is String ? result : null,
+        timestamp: timestamp is String ? _formatTimestamp(timestamp) : null,
+        imageUrl: _absoluteUrl(thumbnailUrl is String ? thumbnailUrl : null),
+      );
+    }).toList();
+  }
+
+  Future<void> saveProduct(String scanId) async {
+    await _request('POST', '/api/saved-products/$scanId', authenticated: true);
+  }
+
+  Future<void> removeSavedProduct(String scanId) async {
+    await _request(
+      'DELETE',
+      '/api/saved-products/$scanId',
+      authenticated: true,
+    );
+  }
+
+  Future<void> deleteScanReview({required String scanId}) async {
+    await _request('DELETE', '/api/scans/$scanId/review', authenticated: true);
+  }
+
   ProductHistoryItem _historyItem(Map<String, dynamic> scan) {
     final id = scan['scan_id']?.toString();
     if (id == null) {
       throw const ApiException('ID scan tidak ditemukan pada riwayat.');
     }
-    final result = scan['result']?.toString() ?? 'Tidak diketahui';
-    final score = _score(scan['confidence'], result);
+    ProductReview? review;
+    final rawReview = scan['review'];
+    if (rawReview != null) {
+      if (rawReview is! Map<String, dynamic>) {
+        throw const ApiException('Data ulasan dari server tidak valid.');
+      }
+      final rating = rawReview['rating'];
+      final verdict = rawReview['verdict'];
+      final reviewedAt = rawReview['reviewed_at'];
+      if (rating is! num || verdict is! String || reviewedAt is! String) {
+        throw const ApiException('Data ulasan dari server tidak valid.');
+      }
+      review = ProductReview(
+        rating: rating.toDouble(),
+        userNotes: rawReview['comment']?.toString() ?? '',
+        confirmedMatch: verdict == 'Cocok',
+        reviewedAt: reviewedAt,
+      );
+    }
+    final result = _suitabilityVerdict(scan['result']);
     final timestamp = scan['timestamp']?.toString() ?? '';
     final resultModel = ScanAnalysisResult(
       scanId: id,
@@ -285,19 +537,42 @@ class ApiClient {
       brand: scan['brand']?.toString() ?? 'SkinMatch',
       productName: scan['product_name']?.toString() ?? 'Hasil pindai #$id',
       imageUrl: _absoluteUrl(scan['thumbnail_url']?.toString()),
-      matchScore: score,
-      safetyStatus: ScanAnalysisResult.statusFromScore(score),
-      allergyPotential: _allergyPotential(score),
+      verdict: result,
       comedogenicScale: 'Belum tersedia',
       formulaPh: 'Belum tersedia',
-      routineRecommendation: result,
+      routineRecommendation: result.label,
       ingredients: const [],
+      fromCatalog: scan['source'] == 'catalog',
+      isSaved: scan['is_saved'] == true,
     );
     return ProductHistoryItem(
       historyId: id,
       scanResult: resultModel,
-      trialStatus: TrialStatus.unreviewed,
+      trialStatus: review == null
+          ? TrialStatus.unreviewed
+          : review.confirmedMatch
+          ? TrialStatus.completedSuccess
+          : TrialStatus.triggeredBreakout,
       aiFeedbackApplied: false,
+      review: review,
+    );
+  }
+
+  Future<void> saveScanReview({
+    required String scanId,
+    required int rating,
+    required bool cocok,
+    required String comment,
+  }) async {
+    await _request(
+      'PUT',
+      '/api/scans/$scanId/review',
+      authenticated: true,
+      body: {
+        'rating': rating,
+        'verdict': cocok ? 'Cocok' : 'Tidak Cocok',
+        'comment': comment.trim().isEmpty ? null : comment.trim(),
+      },
     );
   }
 
@@ -365,19 +640,16 @@ class ApiClient {
       );
     }
 
-    final result = classification['result']?.toString() ?? 'Tidak diketahui';
-    final score = _score(classification['confidence'], result);
+    final result = _suitabilityVerdict(classification['result']);
     final warnings = classification['warnings'];
     return ScanAnalysisResult(
       scanId: data['scan_id']?.toString() ?? scanId,
       userId: data['user_id']?.toString() ?? '',
       timestamp: _formatTimestamp(data['timestamp']?.toString() ?? ''),
-      brand: 'SkinMatch',
-      productName: 'Hasil pindai #$scanId',
+      productName: data['product_name']?.toString() ?? 'Hasil pindai #$scanId',
+      brand: data['brand']?.toString() ?? 'SkinMatch',
       imageUrl: _absoluteUrl(data['image_url']?.toString()),
-      matchScore: score,
-      safetyStatus: ScanAnalysisResult.statusFromScore(score),
-      allergyPotential: _allergyPotential(score),
+      verdict: result,
       comedogenicScale: 'Belum tersedia',
       formulaPh: 'Belum tersedia',
       keyWarning: warnings is List && warnings.isNotEmpty
@@ -386,26 +658,21 @@ class ApiClient {
       routineRecommendation:
           classification['recommendations']?.toString() ??
           classification['explanation']?.toString() ??
-          'Hasil klasifikasi: $result.',
+          'Hasil klasifikasi: ${result.label}.',
       ingredients: ingredients,
+      fromCatalog: data['source'] == 'catalog',
+      isSaved: data['is_saved'] == true,
     );
   }
 
-  int _score(dynamic confidence, String result) {
-    if (confidence is! num) {
-      throw const ApiException('Nilai kecocokan hasil scan tidak valid.');
-    }
-    final value = confidence.toDouble();
-    final clamped = value.clamp(0, 100).toDouble();
-    final notSuitable = result.toLowerCase().contains('tidak cocok');
-    return (notSuitable ? 100 - clamped : clamped).round();
-  }
-
-  AllergyPotential _allergyPotential(int score) {
-    if (score >= 90) return AllergyPotential.veryLow;
-    if (score >= 80) return AllergyPotential.low;
-    if (score >= 60) return AllergyPotential.medium;
-    return AllergyPotential.high;
+  SuitabilityVerdict _suitabilityVerdict(dynamic value) {
+    return switch (value?.toString().trim().toLowerCase()) {
+      'cocok' => SuitabilityVerdict.cocok,
+      'tidak cocok' => SuitabilityVerdict.tidakCocok,
+      _ => throw const ApiException(
+        'Hasil kecocokan produk dari server tidak valid.',
+      ),
+    };
   }
 
   String _formatTimestamp(String value) {
@@ -436,7 +703,14 @@ final scanHistoryProvider = FutureProvider<List<ProductHistoryItem>>((ref) {
   return ref.watch(apiClientProvider).getScanHistory();
 });
 
-final scanDetailProvider =
-    FutureProvider.family<ScanAnalysisResult, String>((ref, scanId) {
-      return ref.watch(apiClientProvider).getScanDetail(scanId);
+final savedProductsProvider =
+    FutureProvider.autoDispose<List<SavedProductItem>>((ref) {
+      return ref.watch(apiClientProvider).getSavedProducts();
     });
+
+final scanDetailProvider = FutureProvider.family<ScanAnalysisResult, String>((
+  ref,
+  scanId,
+) {
+  return ref.watch(apiClientProvider).getScanDetail(scanId);
+});

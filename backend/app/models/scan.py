@@ -10,7 +10,7 @@ class Scan(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     product_id = Column(Integer, ForeignKey("products.id"), nullable=True)
     product_name = Column(String(150), nullable=True)  # nama bebas dari user, boleh sama
-    image_path = Column(String(255), nullable=False)
+    image_path = Column(String(255), nullable=True)
     
     # OCR results
     ocr_raw_text = Column(Text, nullable=True)
@@ -27,3 +27,4 @@ class Scan(Base):
     # Relationships
     user = relationship("User", back_populates="scans")
     product = relationship("Product", back_populates="scans")
+    review = relationship("Review", back_populates="scan", uselist=False)

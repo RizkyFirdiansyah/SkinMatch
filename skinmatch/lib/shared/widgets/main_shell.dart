@@ -4,9 +4,10 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_typography.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/routing/app_router.dart';
 
-/// Shell wrapper yang menyediakan navigasi utama Beranda, Pindai, dan Profil.
+/// Shell wrapper untuk navigasi utama aplikasi.
 class MainShell extends StatelessWidget {
   const MainShell({super.key, required this.child});
 
@@ -15,21 +16,27 @@ class MainShell extends StatelessWidget {
   static const _tabs = [
     _NavItem(label: 'Beranda', icon: LucideIcons.house, route: AppRoutes.home),
     _NavItem(
+      label: 'Cari',
+      icon: LucideIcons.search,
+      route: AppRoutes.productSearch,
+    ),
+    _NavItem(
       label: 'Pindai',
       icon: LucideIcons.scan_line,
       route: AppRoutes.scan,
     ),
+    _NavItem(label: 'Riwayat', icon: Icons.history, route: AppRoutes.history),
     _NavItem(label: 'Profil', icon: LucideIcons.user, route: AppRoutes.profile),
   ];
 
   int _currentIndex(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
-    if (location.startsWith(AppRoutes.home) ||
-        location.startsWith(AppRoutes.history)) {
-      return 0;
-    }
-    if (location.startsWith(AppRoutes.profile)) return 2;
-    return 1; // default: scan
+    if (location.startsWith(AppRoutes.home)) return 0;
+    if (location.startsWith(AppRoutes.productSearch)) return 1;
+    if (location.startsWith(AppRoutes.scan)) return 2;
+    if (location.startsWith(AppRoutes.history)) return 3;
+    if (location.startsWith(AppRoutes.profile)) return 4;
+    return 0;
   }
 
   @override
@@ -41,7 +48,7 @@ class MainShell extends StatelessWidget {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: AppColors.cardSurface,
-          border: const Border(top: BorderSide(color: AppColors.borderMuted)),
+          border: Border(top: BorderSide(color: AppColors.borderMuted)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.04),
@@ -57,7 +64,7 @@ class MainShell extends StatelessWidget {
               children: List.generate(_tabs.length, (i) {
                 final tab = _tabs[i];
                 final isActive = i == currentIndex;
-                final isCenterScan = i == 1;
+                final isCenterScan = i == 2;
 
                 if (isCenterScan) {
                   return Expanded(
@@ -95,16 +102,16 @@ class MainShell extends StatelessWidget {
                         Icon(
                           tab.icon,
                           color: isActive
-                              ? AppColors.primarySage
+                              ? AppColors.primaryAccent
                               : AppColors.textTertiary,
                           size: 22,
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          tab.label,
+                          context.tr(tab.label),
                           style: AppTypography.labelSmall.copyWith(
                             color: isActive
-                                ? AppColors.primarySage
+                                ? AppColors.primaryAccent
                                 : AppColors.textTertiary,
                           ),
                         ),

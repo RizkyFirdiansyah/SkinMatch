@@ -2,13 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../localization/app_localizations.dart';
 import '../network/api_client.dart';
 import '../../features/auth/presentation/auth_screen.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/profile/presentation/skin_profile_screen.dart';
+import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/profile/presentation/preferences_screen.dart';
+import '../../features/profile/presentation/privacy_data_screen.dart';
+import '../../features/profile/presentation/help_about_screen.dart';
+import '../../features/profile/presentation/saved_products_screen.dart';
 import '../../features/analysis/presentation/result_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/product_search/presentation/product_search_screen.dart';
 import '../../features/scanner/presentation/camera_screen.dart';
 import '../../shared/widgets/main_shell.dart';
 import '../../features/history/presentation/history_screen.dart';
@@ -19,12 +26,18 @@ abstract class AppRoutes {
   static const String auth = '/auth';
   static const String forgotPassword = '/forgot-password';
   static const String profile = '/profile';
+  static const String editProfile = '/profile/edit';
   static const String profileSetup = '/profile-setup';
+  static const String preferences = '/preferences';
+  static const String privacyData = '/privacy-data';
+  static const String helpAbout = '/help-about';
+  static const String savedProducts = '/saved-products';
   static const String shell = '/';
   static const String home = '/home';
   static const String scan = '/scan';
   static const String analysis = '/analysis/:id';
   static const String history = '/history';
+  static const String productSearch = '/products/search';
 
   static String analysisPath(String id) => '/analysis/$id';
 }
@@ -57,6 +70,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.profileSetup,
         builder: (context, state) => const SkinProfileScreen(isSetup: true),
       ),
+      GoRoute(
+        path: AppRoutes.preferences,
+        pageBuilder: (context, state) =>
+            _fadeTransition(state, const PreferencesScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.privacyData,
+        pageBuilder: (context, state) =>
+            _fadeTransition(state, const PrivacyDataScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.helpAbout,
+        pageBuilder: (context, state) =>
+            _fadeTransition(state, const HelpAboutScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.savedProducts,
+        pageBuilder: (context, state) =>
+            _fadeTransition(state, const SavedProductsScreen()),
+      ),
 
       // Main Shell — with Bottom Navigation Bar
       ShellRoute(
@@ -66,6 +99,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: AppRoutes.profile,
+            pageBuilder: (context, state) =>
+                _fadeTransition(state, const ProfileScreen()),
+          ),
+          GoRoute(
+            path: AppRoutes.editProfile,
             pageBuilder: (context, state) =>
                 _fadeTransition(state, const SkinProfileScreen()),
           ),
@@ -78,6 +116,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: AppRoutes.scan,
             pageBuilder: (context, state) =>
                 _fadeTransition(state, const CameraScreen()),
+          ),
+          GoRoute(
+            path: AppRoutes.productSearch,
+            pageBuilder: (context, state) =>
+                _fadeTransition(state, const ProductSearchScreen()),
           ),
           GoRoute(
             path: AppRoutes.history,
@@ -127,7 +170,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     },
 
     errorBuilder: (context, state) => Scaffold(
-      body: Center(child: Text('Route tidak ditemukan: ${state.uri}')),
+      body: Center(
+        child: Text('${context.tr('Route tidak ditemukan')}: ${state.uri}'),
+      ),
     ),
   );
 });

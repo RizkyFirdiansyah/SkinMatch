@@ -1,5 +1,6 @@
-from pydantic import BaseModel
 from typing import Literal
+
+from pydantic import BaseModel, Field
 
 class ProfileResponse(BaseModel):
     status: str
@@ -7,6 +8,7 @@ class ProfileResponse(BaseModel):
     data: dict
 
 class UpdateProfileRequest(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=100)
     skin_type: str  # "Normal" | "Kering" | "Berminyak" | "Sensitif"
     age_range: Literal["18-24", "25-34", "35-44", "45+"] | None = None
     biological_sex: Literal["FEMALE", "MALE"] | None = None
