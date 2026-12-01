@@ -95,7 +95,11 @@ try:
 
     print("\n[1] scan baru belum punya nama")
     body = call("GET", f"/api/scans/{scan_a}", headers=headers_a).json()
-    check("detail product_name null", body["data"]["product_name"] is None)
+    check(
+        "detail pakai fallback",
+        body["data"]["product_name"] == f"Hasil pindai #{scan_a}",
+        body["data"].get("product_name"),
+    )
     body = call("GET", "/api/scans", headers=headers_a).json()
     row = next(r for r in body["data"]["scans"] if r["scan_id"] == scan_a)
     check(
@@ -152,7 +156,11 @@ try:
     response = call("PATCH", "/api/scans/999999", headers=headers_a, json={"product_name": "Hantu"})
     check("scan tidak ada -> 404", response.status_code == 404, response.status_code)
     body = call("GET", f"/api/scans/{scan_b}", headers=headers_b).json()
-    check("nama scan B tidak berubah", body["data"]["product_name"] is None, body["data"].get("product_name"))
+    check(
+        "nama scan B tidak berubah",
+        body["data"]["product_name"] == f"Hasil pindai #{scan_b}",
+        body["data"].get("product_name"),
+    )
 
     print("\n[7] auth wajib")
     response = call("PATCH", f"/api/scans/{scan_a}", json={"product_name": "Tanpa Token"})

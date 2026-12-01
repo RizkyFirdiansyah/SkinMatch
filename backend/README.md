@@ -113,7 +113,7 @@ Buat/update semua tabel dengan Alembic:
 Output `alembic current` yang benar di branch `devel` terbaru:
 
 ```
-20261128_merge_heads (head)
+20261128_merge_catalog (head)
 ```
 
 Kalau muncul `Multiple head revisions are present`, jalankan `alembic heads` lalu
