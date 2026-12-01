@@ -1,3 +1,24 @@
+"""Endpoint scan: unggah gambar, jalankan OCR + klasifikasi.
+
+Alur dibuat asinkron: `POST /api/scans` hanya menyimpan gambar dan membuat baris
+`Scan` berstatus `processing`, lalu langsung membalas 202. OCR berjalan di
+thread terpisah sehingga event loop Uvicorn tidak tersendat dan klien bisa
+pindah ke layar hasil tanpa menunggu model selesai bekerja.
+
+Hasil dipantau lewat `GET /api/scans/{scan_id}` yang menyertakan `status`
+(`processing` | `ready` | `failed`).
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+
+import cv2
+import numpy as np
 from fastapi import (
     APIRouter,
     Depends,
@@ -7,101 +28,97 @@ from fastapi import (
     UploadFile,
     status,
 )
+from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
-from app.database import get_db
+
 from app.api.deps import get_current_user
-from app.models.user import User
+from app.database import SessionLocal, get_db
 from app.models.product import Product
 from app.models.review import Review, VerdictEnum
-from app.models.scan import Scan
 from app.models.saved_product import SavedProduct
+from app.models.scan import Scan
+from app.models.user import User
 from app.schemas.review import ScanReviewRequest
-from app.schemas.scan import ScanResponse, ScanListResponse, ScanNameUpdate
-import os
-import uuid
-import joblib
-import json
-import numpy as np
-import cv2
-import threading
-from pathlib import Path
-from app.skinmatch_ml.ocr.engine import create_ocr, extract_text
-from app.skinmatch_ml.text.extract import LexiconMatcher
-from app.skinmatch_ml.text.ingredient_safety import (
-    analyze_ingredients,
-    build_warnings,
-    load_rules,
-)
+from app.schemas.scan import ScanListResponse, ScanNameUpdate, ScanResponse
+from app.skinmatch_ml import runtime as ml_runtime
 from app.skinmatch_ml.classify.model import predict_scores
+from app.skinmatch_ml.ocr.engine import extract_text
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/scans", tags=["Scans"])
 
-# Global ML State
-_ml_state = {
-    "ocr": None,
-    "matcher": None,
-    "clf": None,
-    "labels_config": None,
-    "ingredient_rules": None,
-    "initialized": False
+MAX_FILE_SIZE = 2 * 1024 * 1024  # 2MB
+
+ALLOWED_IMAGE_TYPES = {
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/webp",
 }
-_lock = threading.Lock()
 
-def _ensure_classifier_initialized():
-    with _lock:
-        if _ml_state["classifier_initialized"]:
-            return
+# Sisi pendek maksimum yang dikirim ke OCR. Teks INCI tetap terbaca pada ukuran
+# ini, tetapi jumlah piksel yang diproses turun drastis sehingga deteksi +
+# recognisi jauh lebih cepat (foto galeri bisa 4000x3000).
+OCR_MAX_SHORT_SIDE = 1080
 
-        # Load Lexicon
-        lex_path = Path("data/lexicon/lexicon_v1.csv")
-        alias_path = Path("data/lexicon/alias_v1.csv")
-        _ml_state["matcher"] = LexiconMatcher.from_files(lex_path, alias_path)
-        
-        # Map skinmatch_ml to app.skinmatch_ml for joblib unpickling compatibility
-        import sys
-        import app.skinmatch_ml
-        import app.skinmatch_ml.classify
-        import app.skinmatch_ml.classify.model
-        import app.skinmatch_ml.text
-        import app.skinmatch_ml.ocr
-        
-        sys.modules['skinmatch_ml'] = app.skinmatch_ml
-        sys.modules['skinmatch_ml.classify'] = app.skinmatch_ml.classify
-        sys.modules['skinmatch_ml.classify.model'] = app.skinmatch_ml.classify.model
-        sys.modules['skinmatch_ml.text'] = app.skinmatch_ml.text
-        sys.modules['skinmatch_ml.ocr'] = app.skinmatch_ml.ocr
+# Pemetaan tipe kulit pengguna ke label model.
+SKIN_TYPE_LABELS = {
+    "Normal": "Normal",
+    "Kering": "Kering",
+    "Sensitif": "Sensitif",
+    "Berminyak": "Berminyak_Berjerawat",
+}
 
-        # Load Model
-        _ml_state["clf"] = joblib.load("models/model.joblib")
-        with open("models/labels.json", "r", encoding="utf-8") as f:
-            _ml_state["labels_config"] = json.load(f)
+# Satu worker saja: OCR memakai seluruh inti CPU, menjalankan beberapa sekaligus
+# hanya membuat semuanya lebih lambat dan mengunci server.
+_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="scan-ocr")
 
-        # Load tabel aturan keamanan per bahan
-        _ml_state["ingredient_rules"] = load_rules("data/ingredient_rules.json")
+# ── Helper gambar ────────────────────────────────────────────────────────────
 
-        _ml_state["initialized"] = True
+def _resize_for_ocr(image: np.ndarray) -> np.ndarray:
+    """Batasi sisi pendek gambar agar biaya OCR tetap wajar."""
+    height, width = image.shape[:2]
+    short_side = min(height, width)
+    if short_side <= OCR_MAX_SHORT_SIDE:
+        return image
 
+    scale = OCR_MAX_SHORT_SIDE / float(short_side)
+    return cv2.resize(
+        image,
+        (max(1, round(width * scale)), max(1, round(height * scale))),
+        interpolation=cv2.INTER_AREA,
+    )
 
-def _classify_ingredients(current_user: User, ingredients: list[str], *, catalog: bool = False):
-    text_for_clf = ", ".join(ingredients)
-    scores_array = predict_scores(_ml_state["clf"], [text_for_clf])[0]
+def _scan_image_url(scan: Scan) -> str | None:
+    if scan.product and scan.product.image_url:
+        return scan.product.image_url
+    if scan.image_path:
+        return f"/{scan.image_path}"
+    return None
 
-    skin_type_map = {
-        "Normal": "Normal",
-        "Kering": "Kering",
-        "Sensitif": "Sensitif",
-        "Berminyak": "Berminyak_Berjerawat"
-    }
-    user_label = skin_type_map.get(current_user.skin_type.value, "Normal")
-    labels = _ml_state["labels_config"]["labels"]
+# ── Klasifikasi ──────────────────────────────────────────────────────────────
+
+def _classify_ingredients(
+    models,
+    current_user: User,
+    ingredients: list[str],
+    *,
+    catalog: bool = False,
+):
+    scores_array = predict_scores(
+        models.clf, [", ".join(ingredients)]
+    )[0]
+
+    user_label = SKIN_TYPE_LABELS.get(current_user.skin_type.value, "Normal")
+    labels = models.labels["labels"]
 
     try:
-        label_idx = labels.index(user_label)
-        user_score = float(scores_array[label_idx])
+        user_score = float(scores_array[labels.index(user_label)])
     except (ValueError, IndexError):
         user_score = 0.5
 
-    threshold = _ml_state["labels_config"]["thresholds"].get(user_label, 0.5)
+    threshold = models.labels["thresholds"].get(user_label, 0.5)
     is_suitable = user_score >= threshold
     result = "Cocok" if is_suitable else "Tidak Cocok"
     result_code = 0 if is_suitable else 1
@@ -141,7 +158,7 @@ def _classify_ingredients(current_user: User, ingredients: list[str], *, catalog
             f"Hasil model menunjukkan formula ini cocok dengan kulit "
             f"{current_user.skin_type.value}."
             if is_suitable
-            else f"Hasil model menunjukkan formula ini kurang cocok dengan "
+            else "Hasil model menunjukkan formula ini kurang cocok dengan "
             f"kulit {current_user.skin_type.value}."
         )
     else:
@@ -163,44 +180,166 @@ def _classify_ingredients(current_user: User, ingredients: list[str], *, catalog
         "details": details,
     }
 
+# ── Pipeline analisis ────────────────────────────────────────────────────────
 
-def _scan_image_url(scan: Scan) -> str | None:
-    if scan.product and scan.product.image_url:
-        return scan.product.image_url
-    if scan.image_path:
-        return f"/{scan.image_path}"
-    return None
+def _analyze_image(image_path: str, skin_type_value: str) -> dict:
+    """Jalankan OCR + lexicon + klasifikasi. Dipanggil dari worker thread."""
+    models = ml_runtime.get_models()
 
+    image = cv2.imread(image_path, cv2.IMREAD_COLOR)
+    if image is None:
+        raise ValueError("gambar tidak dapat dibaca")
+    image = _resize_for_ocr(image)
 
-MAX_FILE_SIZE = 2 * 1024 * 1024  # 2MB
+    started = time.perf_counter()
+    ocr_output = models.ocr.predict(image)
+    ocr_seconds = round(time.perf_counter() - started, 3)
 
-# Allowed image types
-ALLOWED_IMAGE_TYPES = {
-    "image/jpeg",
-    "image/jpg",
-    "image/png",
-    "image/webp"
-}
+    texts, scores = extract_text(ocr_output)
+    raw_text = "\n".join(texts)
+    ocr_confidence = float(np.mean(scores) * 100) if scores else 0.0
 
-@router.post("", response_model=ScanResponse, status_code=200)
+    extracted_ingredients = models.matcher.extract(raw_text)
+
+    started = time.perf_counter()
+    scores_array = predict_scores(
+        models.clf, [", ".join(extracted_ingredients)]
+    )[0]
+    classify_seconds = round(time.perf_counter() - started, 3)
+
+    labels = models.labels["labels"]
+    user_label = SKIN_TYPE_LABELS.get(skin_type_value, "Normal")
+
+    try:
+        user_score = float(scores_array[labels.index(user_label)])
+    except (ValueError, IndexError):
+        user_score = 0.5
+
+    threshold = models.labels["thresholds"].get(user_label, 0.5)
+    is_suitable = user_score >= threshold
+
+    ml_result = "Cocok" if is_suitable else "Tidak Cocok"
+    ml_code = 0 if is_suitable else 1
+    confidence = round(user_score * 100, 1)
+
+    explanation = (
+        f"Produk ini {'cocok' if is_suitable else 'kurang cocok'} untuk kulit "
+        f"{skin_type_value} Anda berdasarkan analisis bahan aktif."
+    )
+
+    safe_list = [
+        {"name": ing, "function": "Active / Ingredient", "risk_level": "safe"}
+        for ing in extracted_ingredients
+    ]
+    warnings = (
+        []
+        if is_suitable
+        else ["Komposisi bahan kurang selaras dengan tipe kulit Anda."]
+    )
+
+    classification_details = {
+        "explanation": explanation,
+        "ingredients_analysis": {
+            "safe": safe_list,
+            "risky": [],
+            "unknown": [],
+        },
+        "warnings": warnings,
+        "recommendations": (
+            "Produk ini aman digunakan"
+            if is_suitable
+            else "Disarankan konsultasi atau pilih produk lain yang lebih sesuai."
+        ),
+    }
+
+    return {
+        "raw_text": raw_text,
+        "ocr_confidence": ocr_confidence,
+        "classification_result": ml_result,
+        "classification_code": ml_code,
+        "confidence": confidence,
+        "classification_details": classification_details,
+        "ocr_seconds": ocr_seconds,
+        "classify_seconds": classify_seconds,
+    }
+
+def _run_scan_job(scan_id: int, skin_type_value: str) -> None:
+    """Worker: analisis gambar lalu simpan hasilnya ke baris `Scan`."""
+    db = SessionLocal()
+    started = time.perf_counter()
+    try:
+        scan = db.get(Scan, scan_id)
+        if scan is None:
+            logger.warning("scan %s hilang sebelum dianalisis", scan_id)
+            return
+
+        try:
+            result = _analyze_image(scan.image_path, skin_type_value)
+        except Exception as exc:  # noqa: BLE001 - dilaporkan ke klien
+            logger.exception("analisis scan %s gagal", scan_id)
+            scan.status = "failed"
+            scan.error_message = f"{type(exc).__name__}: {exc}"
+            db.commit()
+            return
+
+        scan.ocr_raw_text = result["raw_text"]
+        scan.ocr_confidence = result["ocr_confidence"]
+        scan.classification_result = result["classification_result"]
+        scan.classification_code = result["classification_code"]
+        scan.confidence = result["confidence"]
+        scan.classification_details = result["classification_details"]
+        scan.status = "ready"
+        scan.error_message = None
+        db.commit()
+
+        logger.info(
+            "scan %s siap dalam %.2f detik (ocr %.2f dtk, klasifikasi %.2f dtk)",
+            scan_id,
+            time.perf_counter() - started,
+            result["ocr_seconds"],
+            result["classify_seconds"],
+        )
+    except Exception:  # noqa: BLE001
+        logger.exception("gagal menyimpan hasil scan %s", scan_id)
+        db.rollback()
+    finally:
+        db.close()
+
+def fail_stale_scans() -> None:
+    """Tandai scan yang tertinggal `processing` setelah server restart.
+
+    Job berjalan di memori proses, jadi tidak ada yang bisa melanjutkannya
+    setelah restart. Tanpa ini, baris tersebut menggantung selamanya dan klien
+    akan mem-poll tanpa hasil.
+    """
+    db = SessionLocal()
+    try:
+        stale = db.query(Scan).filter(Scan.status == "processing").all()
+        if not stale:
+            return
+        for scan in stale:
+            scan.status = "failed"
+            scan.error_message = "Server restart saat analisis berjalan."
+        db.commit()
+        logger.warning(
+            "%d scan ditandai gagal karena server restart", len(stale)
+        )
+    except Exception:  # noqa: BLE001
+        logger.warning("gagal menandai scan lama", exc_info=True)
+        db.rollback()
+    finally:
+        db.close()
+
+# ── Endpoint ─────────────────────────────────────────────────────────────────
+
+@router.post("", response_model=ScanResponse, status_code=status.HTTP_202_ACCEPTED)
 async def create_scan(
     image: UploadFile = File(..., description="Product label image (max 2MB)"),
     product_name: str | None = Form(default=None),
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
-    """
-    Upload & analyze product image
-    
-    Flow:
-    1. Validate file size
-    2. Save image
-    3. OCR extraction (DUMMY for now - will integrate Risky's module)
-    4. ML classification (DUMMY for now - will integrate Rizky's model)
-    5. Save to database
-    6. Return result
-    """
-    
+    """Terima gambar, buat baris scan, jalankan analisis di latar belakang."""
     normalized_product_name = " ".join((product_name or "").split()) or None
     if normalized_product_name and len(normalized_product_name) > 150:
         raise HTTPException(
@@ -208,162 +347,73 @@ async def create_scan(
             detail="Nama produk maksimal 150 karakter.",
         )
 
-    # 1. Validate file size (max 2MB)
     contents = await image.read()
-    file_size = len(contents)
-    
-    # Validate file type
+
     if image.content_type not in ALLOWED_IMAGE_TYPES:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Format file tidak didukung. Gunakan JPG, PNG, atau WEBP."
-        )
-    
-    if file_size > MAX_FILE_SIZE:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Ukuran file terlalu besar. Maksimal 2MB."
+            detail="Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.",
         )
 
-    # Check if profile completed
+    if len(contents) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Ukuran file terlalu besar. Maksimal 2MB.",
+        )
+
     if not current_user.profile_completed or not current_user.skin_type:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Silakan setup profil kulit Anda terlebih dahulu"
+            detail="Silakan setup profil kulit Anda terlebih dahulu",
         )
 
-    # 2. Save image to disk
-    extension = "jpg" if image.content_type in {"image/jpeg", "image/jpg"} else image.content_type.split("/")[-1]
+    # Tolak lebih awal alih-alih membiarkan klien menunggu sampai timeout.
+    if not ml_runtime.is_ready():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=ml_runtime.unavailable_message(),
+        )
+
+    # Validasi isi gambar dilakukan worker: decode di sini hanya menambah
+    # latensi request tanpa mengubah hasil.
+    extension = (
+        "jpg"
+        if image.content_type in {"image/jpeg", "image/jpg"}
+        else image.content_type.split("/")[-1]
+    )
     filename = f"{uuid.uuid4()}.{extension}"
     upload_dir = "uploads/scans"
     os.makedirs(upload_dir, exist_ok=True)
     filepath = os.path.join(upload_dir, filename)
     # Simpan sebagai path URL (forward slash) agar konsisten lintas OS
     image_path = f"{upload_dir}/{filename}"
-    
-    with open(filepath, "wb") as f:
-        f.write(contents)
-    
-    # 3. Real OCR & Lexicon Extraction
-    _ensure_initialized()
-    
-    img = cv2.imdecode(np.frombuffer(contents, np.uint8), cv2.IMREAD_COLOR)
-    if img is None:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Gambar tidak dapat dibaca"
-        )
-    
-    try:
-        ocr_output = _ml_state["ocr"].predict(img)
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"OCR gagal: {type(exc).__name__}"
-        ) from exc
-        
-    texts, scores = extract_text(ocr_output)
-    raw_text = "\n".join(texts)
-    ocr_confidence = float(np.mean(scores) * 100) if scores else 0.0
-    
-    # Extract ingredients using LexiconMatcher
-    extracted_ingredients = _ml_state["matcher"].extract(raw_text)
-    
-    # 4. ML Classification using model.joblib
-    text_for_clf = ", ".join(extracted_ingredients)
-    scores_array = predict_scores(_ml_state["clf"], [text_for_clf])[0]
-    
-    skin_type_map = {
-        "Normal": "Normal",
-        "Kering": "Kering",
-        "Sensitif": "Sensitif",
-        "Berminyak": "Berminyak_Berjerawat"
-    }
-    user_label = skin_type_map.get(current_user.skin_type.value, "Normal")
-    labels = _ml_state["labels_config"]["labels"]
-    
-    try:
-        label_idx = labels.index(user_label)
-        user_score = float(scores_array[label_idx])
-    except (ValueError, IndexError):
-        user_score = 0.5
-        
-    threshold = _ml_state["labels_config"]["thresholds"].get(user_label, 0.5)
-    is_suitable = user_score >= threshold
-    
-    ml_result = "Cocok" if is_suitable else "Tidak Cocok"
-    ml_code = 0 if is_suitable else 1
-    confidence = round(user_score * 100, 1)
-    
-    explanation = f"Produk ini {'cocok' if is_suitable else 'kurang cocok'} untuk kulit {current_user.skin_type.value} Anda berdasarkan analisis bahan aktif."
-    
-    ingredients_analysis = analyze_ingredients(
-        extracted_ingredients,
-        current_user.skin_type.value,
-        _ml_state["ingredient_rules"],
-    )
-    warnings = [] if is_suitable else ["Komposisi bahan kurang selaras dengan tipe kulit Anda."]
-    warnings += build_warnings(ingredients_analysis["risky"])
 
-    risky_names = [item["name"] for item in ingredients_analysis["risky"]]
-    if is_suitable and risky_names:
-        recommendations = (
-            "Produk ini cocok untuk tipe kulit Anda, tetapi ada bahan yang perlu "
-            f"diperhatikan ({', '.join(risky_names[:3])}). Uji dulu di area kecil."
-        )
-    elif is_suitable:
-        recommendations = "Produk ini aman digunakan"
-    else:
-        recommendations = "Disarankan konsultasi atau pilih produk lain yang lebih sesuai."
+    with open(filepath, "wb") as handle:
+        handle.write(contents)
 
-    classification_details = {
-        "explanation": explanation,
-        "ingredients_analysis": ingredients_analysis,
-        "warnings": warnings,
-        "recommendations": recommendations
-    }
-
-    # 5. Save to database
     new_scan = Scan(
         user_id=current_user.id,
         image_path=image_path,
-        ocr_raw_text=raw_text,
-        ocr_confidence=ocr_confidence,
-        classification_result=ml_result,
-        classification_code=ml_code,
-        confidence=confidence,
-        classification_details=classification_details,
+        status="processing",
         product_name=normalized_product_name,
     )
-    
     db.add(new_scan)
     db.commit()
     db.refresh(new_scan)
-    
-    # 6. Return result
+
+    _executor.submit(_run_scan_job, new_scan.id, current_user.skin_type.value)
+
     return {
-        "status": "success",
+        "status": "processing",
+        "message": "Gambar diterima. Analisis sedang berjalan.",
         "data": {
             "scan_id": new_scan.id,
             "user_id": current_user.id,
+            "status": "processing",
             "timestamp": new_scan.created_at.isoformat(),
             "image_url": f"/{image_path}",
             "product_name": new_scan.product_name,
-            "ocr_result": {
-                "raw_text": raw_text,
-                "confidence": ocr_confidence,
-                "ingredients_detected": len(extracted_ingredients)
-            },
-            "classification": {
-                "result": ml_result,
-                "result_code": ml_code,
-                "confidence": confidence,
-                "explanation": explanation,
-                "ingredients_analysis": ingredients_analysis,
-                "warnings": warnings,
-                "recommendations": classification_details["recommendations"]
-            }
-        }
+        },
     }
 
 @router.post("/from-product/{product_id}", response_model=ScanResponse, status_code=200)
@@ -390,8 +440,14 @@ def analyze_catalog_product(
             detail="Komposisi produk belum tersedia untuk dianalisis",
         )
 
-    _ensure_classifier_initialized()
-    ingredients = _ml_state["matcher"].extract(product.ingredients_text)
+    if not ml_runtime.is_ready():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=ml_runtime.unavailable_message(),
+        )
+
+    models = ml_runtime.get_models()
+    ingredients = models.matcher.extract(product.ingredients_text)
     if not ingredients:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -399,6 +455,7 @@ def analyze_catalog_product(
         )
 
     classification = _classify_ingredients(
+        models,
         current_user,
         ingredients,
         catalog=True,
@@ -414,6 +471,7 @@ def analyze_catalog_product(
         classification_code=classification["result_code"],
         confidence=classification["confidence"],
         classification_details=details,
+        status="ready",
     )
     db.add(scan)
     db.commit()
@@ -448,17 +506,20 @@ def analyze_catalog_product(
 @router.get("", response_model=ScanListResponse)
 def get_scans(
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
+    """Riwayat scan milik pengguna, terbaru lebih dulu.
+
+    Scan yang masih diproses disembunyikan agar riwayat tidak menampilkan
+    entri tanpa hasil.
     """
-    Get scan history for current user
-    - Sorted by newest first
-    """
-    
     scans = (
         db.query(Scan)
         .options(joinedload(Scan.review), joinedload(Scan.product))
-        .filter(Scan.user_id == current_user.id)
+        .filter(
+            Scan.user_id == current_user.id,
+            or_(Scan.status.is_(None), Scan.status != "processing"),
+        )
         .order_by(Scan.created_at.desc())
         .all()
     )
@@ -481,25 +542,18 @@ def get_scans(
                     or (scan.product.name if scan.product else None)
                     or f"Hasil pindai #{scan.id}",
                     "brand": scan.product.brand if scan.product else None,
+                    "status": scan.status or "ready",
                     "result": scan.classification_result,
                     "confidence": scan.confidence,
-                    "has_review": False,  # Future: check dari review table
+                    "has_review": scan.review is not None,
                     "is_saved": scan.id in saved_ids,
-                    "thumbnail_url": (
-                        scan.product.image_url
-                        if scan.product and scan.product.image_url
-                        else f"/{scan.image_path}"
-                        if scan.image_path
-                        else None
-                    ),
+                    "thumbnail_url": _scan_image_url(scan),
                     "source": "catalog" if scan.product_id else "scan",
                 }
                 for scan in scans
             ],
-            "pagination": {
-                "total_items": len(scans)
-            }
-        }
+            "pagination": {"total_items": len(scans)},
+        },
     }
 
 @router.put("/{scan_id}/review")
@@ -597,31 +651,31 @@ def delete_scan_review(
 def get_scan_detail(
     scan_id: int,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
-    """
-    Get scan detail by ID
-    - Only accessible by owner
-    """
-    
+    """Detail satu scan. `status` menentukan apakah hasil sudah tersedia."""
     scan = (
         db.query(Scan)
         .options(joinedload(Scan.product))
         .filter(Scan.id == scan_id, Scan.user_id == current_user.id)
         .first()
     )
-    
+
     if not scan:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Scan tidak ditemukan"
+            detail="Scan tidak ditemukan",
         )
 
+    scan_status = scan.status or "ready"
     classification_details = scan.classification_details or {}
 
     is_saved = (
         db.query(SavedProduct.id)
-        .filter(SavedProduct.user_id == current_user.id, SavedProduct.scan_id == scan.id)
+        .filter(
+            SavedProduct.user_id == current_user.id,
+            SavedProduct.scan_id == scan.id,
+        )
         .first()
         is not None
     )
@@ -631,14 +685,10 @@ def get_scan_detail(
         "data": {
             "scan_id": scan.id,
             "user_id": scan.user_id,
+            "status": scan_status,
+            "error": scan.error_message if scan_status == "failed" else None,
             "timestamp": scan.created_at.isoformat(),
-            "image_url": (
-                scan.product.image_url
-                if scan.product and scan.product.image_url
-                else f"/{scan.image_path}"
-                if scan.image_path
-                else None
-            ),
+            "image_url": _scan_image_url(scan),
             "product_name": scan.product_name
             or (scan.product.name if scan.product else None)
             or f"Hasil pindai #{scan.id}",
@@ -647,15 +697,15 @@ def get_scan_detail(
             "is_saved": is_saved,
             "ocr_result": {
                 "raw_text": scan.ocr_raw_text,
-                "confidence": scan.ocr_confidence
+                "confidence": scan.ocr_confidence,
             },
             "classification": {
                 "result": scan.classification_result,
                 "result_code": scan.classification_code,
                 "confidence": scan.confidence,
-                **classification_details
-            }
-        }
+                **classification_details,
+            },
+        },
     }
 
 @router.patch("/{scan_id}", response_model=ScanResponse)
@@ -663,21 +713,18 @@ def update_scan_product_name(
     scan_id: int,
     payload: ScanNameUpdate,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
-    """
-    Beri atau ubah nama produk pada scan milik sendiri
-    - Nama bebas, boleh sama antar scan
-    """
+    """Beri atau ubah nama produk pada scan milik sendiri."""
     scan = db.query(Scan).filter(
         Scan.id == scan_id,
-        Scan.user_id == current_user.id
+        Scan.user_id == current_user.id,
     ).first()
 
     if not scan:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Scan tidak ditemukan"
+            detail="Scan tidak ditemukan",
         )
 
     scan.product_name = payload.product_name
@@ -689,6 +736,6 @@ def update_scan_product_name(
         "message": "Nama produk diperbarui",
         "data": {
             "scan_id": scan.id,
-            "product_name": scan.product_name
-        }
+            "product_name": scan.product_name,
+        },
     }

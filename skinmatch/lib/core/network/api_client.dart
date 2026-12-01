@@ -22,6 +22,15 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
+/// Analisis di server belum selesai. Bukan kegagalan: pemanggil cukup mencoba
+/// lagi beberapa saat kemudian.
+class ScanProcessingException implements Exception {
+  const ScanProcessingException();
+
+  @override
+  String toString() => 'Analisis masih berjalan.';
+}
+
 final apiClientProvider = Provider<ApiClient>((ref) {
   final client = ApiClient();
   ref.onDispose(client.close);
@@ -583,6 +592,18 @@ class ApiClient {
       authenticated: true,
     );
     final data = _responseData(response);
+
+    // Analisis berjalan asinkron di server: `processing` berarti hasil belum
+    // ada, bukan error. Pemanggil (scanDetailProvider) akan mencoba lagi.
+    final scanStatus = data['status']?.toString();
+    if (scanStatus == 'processing') {
+      throw const ScanProcessingException();
+    }
+    if (scanStatus == 'failed') {
+      debugPrint('Analisis scan $scanId gagal: ${data['error']}');
+      throw const ApiException('Analisis gambar gagal. Silakan pindai ulang.');
+    }
+
     final rawClassification = data['classification'];
     if (rawClassification is! Map<String, dynamic>) {
       throw const ApiException('Data klasifikasi pada hasil scan tidak valid.');
@@ -703,14 +724,41 @@ final scanHistoryProvider = FutureProvider<List<ProductHistoryItem>>((ref) {
   return ref.watch(apiClientProvider).getScanHistory();
 });
 
+/// Polling hasil scan.
+///
+/// `POST /api/scans` membalas sebelum OCR selesai, jadi provider ini menunggu
+/// sampai server menyatakan hasil siap. Selama menunggu, provider tetap berada
+/// di state `loading` sehingga layar hasil cukup menampilkan indikator proses
+/// tanpa perlu timer sendiri.
+final scanDetailProvider =
+    FutureProvider.autoDispose.family<ScanAnalysisResult, String>(
+  (ref, scanId) async {
+    final client = ref.watch(apiClientProvider);
+
+    var disposed = false;
+    ref.onDispose(() => disposed = true);
+
+    const interval = Duration(milliseconds: 800);
+    // ~60 detik: cukup untuk OCR pada perangkat lambat, tetapi tidak
+    // menggantung selamanya bila worker gagal tanpa memperbarui status.
+    const maxAttempts = 75;
+
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+      if (disposed) throw const ScanProcessingException();
+      try {
+        return await client.getScanDetail(scanId);
+      } on ScanProcessingException {
+        if (attempt + 1 >= maxAttempts) break;
+        await Future<void>.delayed(interval);
+      }
+    }
+
+    throw const ApiException(
+      'Analisis memakan waktu terlalu lama. Silakan coba lagi.',
+    );
+  },
+);
 final savedProductsProvider =
     FutureProvider.autoDispose<List<SavedProductItem>>((ref) {
       return ref.watch(apiClientProvider).getSavedProducts();
     });
-
-final scanDetailProvider = FutureProvider.family<ScanAnalysisResult, String>((
-  ref,
-  scanId,
-) {
-  return ref.watch(apiClientProvider).getScanDetail(scanId);
-});

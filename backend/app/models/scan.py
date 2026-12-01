@@ -9,8 +9,19 @@ class Scan(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     product_id = Column(Integer, ForeignKey("products.id"), nullable=True)
-    product_name = Column(String(150), nullable=True)  # nama bebas dari user, boleh sama
+    # Nullable: scan dari katalog tidak punya gambar unggahan.
     image_path = Column(String(255), nullable=True)
+
+    # Status analisis: "processing" | "ready" | "failed"
+    status = Column(
+        String(20),
+        nullable=False,
+        default="ready",
+        server_default="ready",
+    )
+    error_message = Column(Text, nullable=True)
+
+    product_name = Column(String(150), nullable=True)  # nama bebas dari user, boleh sama
     
     # OCR results
     ocr_raw_text = Column(Text, nullable=True)

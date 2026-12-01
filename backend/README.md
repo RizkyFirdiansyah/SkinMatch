@@ -113,18 +113,22 @@ Buat/update semua tabel dengan Alembic:
 Output `alembic current` yang benar di branch `devel` terbaru:
 
 ```
-20261127_scan_product_name (head)
+20261128_merge_catalog (head)
 ```
+
+Kalau muncul `Multiple head revisions are present`, jalankan `alembic heads` lalu
+`alembic merge -m "merge heads" <rev1> <rev2>`.
 
 **Jangan** memakai `Base.metadata.create_all()` — tabel jadi tidak punya riwayat migrasi dan Alembic akan error di kemudian hari.
 
 Setiap kali habis `git pull` dan ada file baru di `alembic/versions/`, ulangi `alembic upgrade head`.
 
 ### Scans
-- `POST /api/scans` - Upload & analyze product image (require auth)
+- `POST /api/scans` - Upload gambar; analisis berjalan di latar belakang, balasan **202** (require auth)
 - `POST /api/scans/from-product/{product_id}` - Analyze catalog ingredients with the same skin-type ML classifier, without OCR (require auth)
 - `GET /api/scans` - Get scan history (require auth)
-- `GET /api/scans/{scan_id}` - Get scan detail (require auth)
+- `GET /api/scans/{scan_id}` - Get scan detail, termasuk `status` analisis (require auth)
+- `PATCH /api/scans/{scan_id}` - Beri/ubah `product_name` (require auth)
 - `PUT /api/scans/{scan_id}/review` - Create or update a review for a scan (require auth)
 - `DELETE /api/scans/{scan_id}/review` - Delete a review for a scan (require auth)
 
@@ -163,9 +167,36 @@ lalu samakan penanda versinya:
 
 - `--host 0.0.0.0` **wajib** kalau aplikasi mau diakses dari HP fisik. Dengan `127.0.0.1`, HP tidak bisa connect.
 - Swagger UI: <http://localhost:8000/docs>
-- Health check: <http://localhost:8000/health> → `{"status":"healthy","database":"connected"}`
-- Scan pertama lambat (1–3 menit) karena memuat model OCR + klasifikasi. Scan berikutnya cepat. Ini normal, bukan hang.
+- Health check: <http://localhost:8000/health> → `{"status":"healthy","database":"connected","model_ready":true}`
+- Model OCR dimuat **saat startup** di thread latar. Selama belum siap, `/health` melaporkan `model_ready: false` dan `POST /api/scans` membalas **503** cepat alih-alih menggantung.
+- Jalankan **satu** worker Uvicorn: setiap proses memuat model sendiri (~500 MB RAM).
+- `--reload` memuat ulang model setiap kode backend berubah. Saat mengukur performa, jalankan tanpa `--reload`.
 - Model OCR diunduh saat pertama kali dipakai — butuh internet sekali saja.
+
+### Analisis scan berjalan asinkron
+
+`POST /api/scans` hanya menyimpan gambar, membuat baris `scans` dengan
+`status = "processing"`, lalu membalas `202` seketika. OCR berjalan di worker
+thread terpisah.
+
+```json
+{
+  "status": "processing",
+  "message": "Gambar diterima. Analisis sedang berjalan.",
+  "data": { "scan_id": 12, "status": "processing" }
+}
+```
+
+Klien memantau hasil lewat `GET /api/scans/12` sampai `status` berubah menjadi
+`ready` (atau `failed`, dengan `error` berisi pesan kegagalan). Scan berstatus
+`processing` tidak muncul di riwayat.
+
+Sisi pendek gambar dibatasi `OCR_MAX_SHORT_SIDE = 1080` sebelum OCR, sehingga
+foto galeri 4000x3000 tidak lagi memakan waktu deteksi berlebih.
+
+Scan yang tertinggal `processing` saat server restart otomatis ditandai
+`failed` agar klien tidak mem-poll selamanya.
+
 
 ---
 
@@ -261,9 +292,12 @@ curl.exe -X PUT http://localhost:8000/api/profile `
   -H "Authorization: Bearer TOKEN" -H "Content-Type: application/json" `
   -d '{\"skin_type\":\"Sensitif\"}'
 
-# 3. Upload gambar komposisi
+# 3. Upload gambar komposisi -> balasan 202 + scan_id
 curl.exe -X POST http://localhost:8000/api/scans `
   -H "Authorization: Bearer TOKEN" -F "image=@produk.jpg"
+
+# 3b. Poll sampai status jadi "ready"
+curl.exe http://localhost:8000/api/scans/1 -H "Authorization: Bearer TOKEN"
 
 # 4. Beri nama produk pada scan tersebut
 curl.exe -X PATCH http://localhost:8000/api/scans/1 `
@@ -287,7 +321,7 @@ curl.exe http://localhost:8000/api/saved-products -H "Authorization: Bearer TOKE
 | POST | `/api/auth/login` | — | Login |
 | GET | `/api/profile` | ✅ | Profil + tipe kulit |
 | PUT | `/api/profile` | ✅ | Update `skin_type`, opsional `age_range`, `biological_sex` |
-| POST | `/api/scans` | ✅ | Upload + analisis gambar (multipart, field `image`, maks 2 MB) |
+| POST | `/api/scans` | ✅ | Upload gambar (multipart, field `image`, maks 2 MB); analisis asinkron, balasan **202** |
 | GET | `/api/scans` | ✅ | Riwayat scan |
 | GET | `/api/scans/{scan_id}` | ✅ | Detail scan |
 | PATCH | `/api/scans/{scan_id}` | ✅ | Beri/ubah `product_name` (1–150 karakter) |
@@ -353,7 +387,8 @@ $env:SKINMATCH_TEST_URL = "http://127.0.0.1:8011"
 | `Data too long for column 'version_num'` | DB lama `VARCHAR(32)` | lihat bagian 5 |
 | `Multiple head revisions are present` | dua migration bercabang | `alembic heads`, lalu `alembic merge` atau samakan `down_revision` |
 | `[Errno 10048] address already in use` | port 8000 dipakai | `netstat -ano \| findstr :8000` lalu `taskkill /PID <pid> /F` |
-| Scan pertama lama / timeout | model OCR + klasifikasi dimuat | tunggu 1–3 menit, jangan kirim ulang |
+| Scan balas `503 model belum siap` | model OCR masih dimuat saat startup | tunggu sampai `/health` → `model_ready: true` |
+| Scan tertahan di `processing` | server restart saat scan berjalan | scan otomatis ditandai `failed` saat startup berikutnya; kirim ulang |
 | `400 Ukuran file terlalu besar` | gambar > 2 MB | kompres dulu; aplikasi sudah kompres otomatis |
 | HP tidak bisa connect, emulator bisa | `--host 127.0.0.1` atau firewall | jalankan `--host 0.0.0.0`, izinkan port 8000 |
 | `401 Token tidak valid atau sudah expired` | token kedaluwarsa (30 hari) / `SECRET_KEY` berubah | login ulang |

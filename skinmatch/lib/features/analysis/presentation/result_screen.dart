@@ -84,10 +84,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     final result = ref.watch(scanDetailProvider(widget.scanId));
     return result.when(
       data: (value) => _buildResult(context, value),
-      loading: () => Scaffold(
-        backgroundColor: AppColors.backgroundSoft,
-        body: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () => const _AnalyzingView(),
       error: (error, _) => Scaffold(
         backgroundColor: AppColors.backgroundSoft,
         appBar: AppBar(
@@ -104,7 +101,9 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  error.toString(),
+                  error is ScanProcessingException
+                      ? 'Analisis masih berjalan. Silakan tunggu sebentar.'
+                      : error.toString(),
                   textAlign: TextAlign.center,
                   style: AppTypography.bodyMedium.copyWith(
                     color: AppColors.textSecondary,
@@ -275,6 +274,75 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ── Analyzing View ───────────────────────────────────────────────────────────
+
+/// Ditampilkan selama backend menyelesaikan OCR.
+///
+/// `POST /api/scans` sudah membalas sebelum analisis selesai, jadi layar ini
+/// muncul segera setelah kamera. Tanpa penjelasan, pengguna bisa mengira
+/// aplikasi menggantung.
+class _AnalyzingView extends StatelessWidget {
+  const _AnalyzingView();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.backgroundSoft,
+      appBar: AppBar(
+        title: const Text('Hasil Pindai'),
+        leading: IconButton(
+          icon: const Icon(LucideIcons.arrow_left),
+          onPressed: () => context.pop(),
+        ),
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+            decoration: BoxDecoration(
+              color: AppColors.cardSurface,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: AppColors.cardShadow,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: CircularProgressIndicator(
+                    color: AppColors.primarySage,
+                    strokeWidth: 3,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  'Menganalisis komposisi INCI...',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.headingSmall.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'AI Vision OCR sedang membaca teks pada label. '
+                  'Proses ini biasanya hanya butuh beberapa detik.',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

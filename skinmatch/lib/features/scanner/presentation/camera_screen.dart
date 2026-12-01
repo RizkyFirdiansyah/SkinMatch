@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/widgets/shared_widgets.dart';
 import '../application/scanner_controller.dart';
@@ -121,6 +122,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     // Keep camera initialized while result route is open. Scanner preview
     // remains mounted, and next scan avoids a full camera startup cycle.
     await context.push(AppRoutes.analysisPath(scanId));
+    // Hasil scan baru tersedia setelah analisis selesai; segarkan riwayat
+    // ketika pengguna kembali ke layar pemindai.
+    if (mounted) ref.invalidate(scanHistoryProvider);
   }
 
   Future<void> _handleTorch() async {

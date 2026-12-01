@@ -5,11 +5,13 @@ import 'package:flutter/foundation.dart';
 /// Batas ukuran file yang diterima backend (`POST /api/scans`).
 const int kMaxUploadBytes = 2 * 1024 * 1024;
 
-/// Sisi pendek gambar setelah dikompresi.
+/// Sisi pendek maksimum gambar yang dikirim ke backend.
 ///
-/// Untuk foto 4:3, hasilnya sekitar 1920x1440 px — cukup tajam untuk OCR
-/// tetapi tetap jauh di bawah batas 2 MB.
-const int kDefaultImageShortSide = 1440;
+/// Backend memakai batas yang sama sebelum OCR, jadi foto kamera (1080x1920)
+/// tidak diperkecil dua kali. Nilai ini terutama memotong foto galeri yang
+/// bisa 4000x3000: teks INCI tetap terbaca, tetapi jumlah piksel yang diproses
+/// turun drastis sehingga OCR jauh lebih cepat.
+const int kDefaultImageShortSide = 1080;
 
 /// Tahapan layar pemindai.
 enum ScannerStage {
@@ -38,6 +40,7 @@ enum ScannerErrorCode {
   compressionFailed,
   imageTooLarge,
   analysisFailed,
+  analysisUnavailable,
   unknown,
 }
 
@@ -69,6 +72,8 @@ class ScannerFailure implements Exception {
         return 'Ukuran gambar terlalu besar. Silakan ambil ulang foto.';
       case ScannerErrorCode.analysisFailed:
         return 'Gagal menganalisis gambar. Silakan coba lagi.';
+      case ScannerErrorCode.analysisUnavailable:
+        return 'Model analisis masih disiapkan di server. Coba lagi sebentar lagi.';
       case ScannerErrorCode.unknown:
         return 'Terjadi kesalahan. Silakan coba lagi.';
     }
