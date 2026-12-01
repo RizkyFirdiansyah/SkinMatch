@@ -17,6 +17,7 @@ enum ScannerStage {
   ready,
   capturing,
   compressing,
+  naming,
   analyzing,
   permissionDenied,
   permissionPermanentlyDenied,
@@ -84,13 +85,22 @@ class CapturedScan {
     required this.file,
     required this.byteSize,
     required this.source,
+    this.productName,
   });
 
   final File file;
   final int byteSize;
   final ScanSource source;
+  final String? productName;
 
   bool get isWithinUploadLimit => byteSize <= kMaxUploadBytes;
+
+  CapturedScan copyWith({String? productName}) => CapturedScan(
+    file: file,
+    byteSize: byteSize,
+    source: source,
+    productName: productName ?? this.productName,
+  );
 }
 
 /// Hasil satu aksi scan: sukses (dengan `scanId`) atau gagal.

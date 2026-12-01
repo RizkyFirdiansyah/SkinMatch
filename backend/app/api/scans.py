@@ -1,4 +1,12 @@
-from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    UploadFile,
+    status,
+)
 from sqlalchemy.orm import Session, joinedload
 from app.database import get_db
 from app.api.deps import get_current_user
@@ -178,6 +186,7 @@ ALLOWED_IMAGE_TYPES = {
 @router.post("", response_model=ScanResponse, status_code=200)
 async def create_scan(
     image: UploadFile = File(..., description="Product label image (max 2MB)"),
+    product_name: str | None = Form(default=None),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -193,6 +202,13 @@ async def create_scan(
     6. Return result
     """
     
+    normalized_product_name = " ".join((product_name or "").split()) or None
+    if normalized_product_name and len(normalized_product_name) > 150:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Nama produk maksimal 150 karakter.",
+        )
+
     # 1. Validate file size (max 2MB)
     contents = await image.read()
     file_size = len(contents)
@@ -273,7 +289,8 @@ async def create_scan(
         classification_result=ml_result,
         classification_code=ml_code,
         confidence=confidence,
-        classification_details=classification_details
+        classification_details=classification_details,
+        product_name=normalized_product_name,
     )
     
     db.add(new_scan)

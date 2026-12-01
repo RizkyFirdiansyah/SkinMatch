@@ -358,7 +358,15 @@ class ApiClient {
     return _responseData(response);
   }
 
-  Future<Map<String, dynamic>> uploadScan(XFile image) async {
+  Future<Map<String, dynamic>> uploadScan(
+    XFile image, {
+    String? productName,
+  }) async {
+    final normalizedProductName = productName?.trim();
+    if (normalizedProductName != null && normalizedProductName.length > 150) {
+      throw const ApiException('Nama produk maksimal 150 karakter.');
+    }
+
     final bytes = await image.readAsBytes();
     if (bytes.length > 2 * 1024 * 1024) {
       throw const ApiException('Ukuran gambar terlalu besar. Maksimal 2MB.');
@@ -375,6 +383,9 @@ class ApiClient {
           contentType: contentType,
         ),
       );
+    if (normalizedProductName != null && normalizedProductName.isNotEmpty) {
+      request.fields['product_name'] = normalizedProductName;
+    }
     try {
       final streamed = await _client
           .send(request)

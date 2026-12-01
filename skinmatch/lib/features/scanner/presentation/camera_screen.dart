@@ -81,13 +81,27 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   }
 
   Future<void> _handleCapture() async {
-    final outcome = await _controller.capture();
+    final outcome = await _controller.capture(
+      requestProductName: _showProductNamePrompt,
+    );
     await _handleOutcome(outcome);
   }
 
   Future<void> _handleGallery() async {
-    final outcome = await _controller.pickFromGallery();
+    final outcome = await _controller.pickFromGallery(
+      requestProductName: _showProductNamePrompt,
+    );
     await _handleOutcome(outcome);
+  }
+
+  Future<String?> _showProductNamePrompt() async {
+    if (!mounted) return null;
+    return showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => const _ProductNamePromptSheet(),
+    );
   }
 
   Future<void> _handleOutcome(ScanOutcome? outcome) async {
@@ -209,6 +223,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       case ScannerStage.ready:
       case ScannerStage.capturing:
       case ScannerStage.compressing:
+      case ScannerStage.naming:
       case ScannerStage.analyzing:
         return _buildPreviewCard(child: _buildLivePreview(stage));
     }
@@ -285,7 +300,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
             ],
           ),
         ),
-        if (stage != ScannerStage.ready)
+        if (stage != ScannerStage.ready && stage != ScannerStage.naming)
           Positioned.fill(
             child: ColoredBox(
               color: Colors.black.withValues(alpha: 0.62),
@@ -459,6 +474,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     final processing =
         stage == ScannerStage.capturing ||
         stage == ScannerStage.compressing ||
+        stage == ScannerStage.naming ||
         stage == ScannerStage.analyzing;
 
     return Row(
@@ -486,6 +502,105 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
               _showMessage(context.tr('Input komposisi manual segera hadir.')),
         ),
       ],
+    );
+  }
+}
+
+class _ProductNamePromptSheet extends StatefulWidget {
+  const _ProductNamePromptSheet();
+
+  @override
+  State<_ProductNamePromptSheet> createState() =>
+      _ProductNamePromptSheetState();
+}
+
+class _ProductNamePromptSheetState extends State<_ProductNamePromptSheet> {
+  final _nameController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.textTertiary.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              context.tr('Nama produk apa yang baru saja dipindai?'),
+              style: AppTypography.headingMedium.copyWith(
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              context.tr(
+                'Tambahkan nama agar mudah ditemukan di riwayat. Kamu juga bisa melewatinya.',
+              ),
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 18),
+            TextField(
+              key: const Key('scanner-product-name-field'),
+              controller: _nameController,
+              autofocus: true,
+              maxLength: 150,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                labelText: context.tr('Nama produk'),
+                hintText: context.tr('Contoh: Hydrating Serum'),
+                prefixIcon: const Icon(Icons.sell_outlined),
+                counterText: '',
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextButton(
+                    key: const Key('scanner-skip-product-name'),
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(context.tr('Lewati')),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: FilledButton.icon(
+                    key: const Key('scanner-continue-analysis'),
+                    onPressed: () {
+                      final name = _nameController.text.trim();
+                      Navigator.pop(context, name.isEmpty ? null : name);
+                    },
+                    icon: const Icon(Icons.auto_awesome_outlined),
+                    label: Text(context.tr('Lanjutkan Analisis')),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

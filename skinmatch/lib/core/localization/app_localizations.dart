@@ -163,6 +163,13 @@ class AppLocalizations {
     'Pindai Lain': 'Scan Another',
     'Ketik Manual': 'Enter Manually',
     'Pindai Komposisi': 'Scan Ingredients',
+    'Nama produk apa yang baru saja dipindai?':
+        'What product did you just scan?',
+    'Tambahkan nama agar mudah ditemukan di riwayat. Kamu juga bisa melewatinya.':
+        'Add a name to find it easily in your history, or skip this step.',
+    'Nama produk': 'Product name',
+    'Contoh: Hydrating Serum': 'Example: Hydrating Serum',
+    'Lanjutkan Analisis': 'Continue Analysis',
     'Tips memindai': 'Scanning tips',
     'Terjadi kesalahan.': 'Something went wrong.',
     'Tidak dapat membuka galeri.': 'Could not open gallery.',
@@ -197,7 +204,6 @@ class AppLocalizations {
     'Baca hasilnya': 'Review the results',
     'Lihat apakah produk Cocok atau Tidak Cocok, serta bahan kunci dan bahan yang perlu diwaspadai. Simpan produk ke riwayat untuk membandingkannya nanti.': 'See whether a product is suitable, and review key ingredients and cautions. Save scans to compare them later.',
     'Tutup tutorial': 'Close tutorial',
-    'Lewati': 'Skip',
     'Lanjut': 'Next',
     'Lupa Kata Sandi?': 'Forgot Password?',
     'Fitur reset kata sandi belum tersedia di server.':
