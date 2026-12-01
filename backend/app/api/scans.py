@@ -7,6 +7,7 @@ from app.models.product import Product
 from app.models.review import Review, VerdictEnum
 from app.models.scan import Scan
 from app.models.saved_product import SavedProduct
+from app.schemas.review import ScanReviewRequest
 from app.schemas.scan import ScanResponse, ScanListResponse, ScanNameUpdate
 import os
 import uuid
@@ -400,6 +401,7 @@ def get_scans(
         .filter(Scan.user_id == current_user.id)
         .order_by(Scan.created_at.desc())
         .all()
+    )
 
     saved_ids = {
         row.scan_id
@@ -407,7 +409,6 @@ def get_scans(
             SavedProduct.user_id == current_user.id
         ).all()
     }
-    )
 
     return {
         "status": "success",
@@ -416,13 +417,22 @@ def get_scans(
                 {
                     "scan_id": scan.id,
                     "timestamp": scan.created_at.isoformat(),
-                    "product_name": scan.product_name or f"Hasil pindai #{scan.id}",
-                    "brand": None,
+                    "product_name": scan.product_name
+                    or (scan.product.name if scan.product else None)
+                    or f"Hasil pindai #{scan.id}",
+                    "brand": scan.product.brand if scan.product else None,
                     "result": scan.classification_result,
                     "confidence": scan.confidence,
                     "has_review": False,  # Future: check dari review table
                     "is_saved": scan.id in saved_ids,
-                    "thumbnail_url": f"/{scan.image_path}"
+                    "thumbnail_url": (
+                        scan.product.image_url
+                        if scan.product and scan.product.image_url
+                        else f"/{scan.image_path}"
+                        if scan.image_path
+                        else None
+                    ),
+                    "source": "catalog" if scan.product_id else "scan",
                 }
                 for scan in scans
             ],
@@ -562,8 +572,18 @@ def get_scan_detail(
             "scan_id": scan.id,
             "user_id": scan.user_id,
             "timestamp": scan.created_at.isoformat(),
-            "image_url": f"/{scan.image_path}",
-            "product_name": scan.product_name,
+            "image_url": (
+                scan.product.image_url
+                if scan.product and scan.product.image_url
+                else f"/{scan.image_path}"
+                if scan.image_path
+                else None
+            ),
+            "product_name": scan.product_name
+            or (scan.product.name if scan.product else None)
+            or f"Hasil pindai #{scan.id}",
+            "brand": scan.product.brand if scan.product else None,
+            "source": "catalog" if scan.product_id else "scan",
             "is_saved": is_saved,
             "ocr_result": {
                 "raw_text": scan.ocr_raw_text,

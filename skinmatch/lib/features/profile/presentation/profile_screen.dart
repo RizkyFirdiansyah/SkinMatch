@@ -21,6 +21,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileOverviewProvider);
     final history = ref.watch(scanHistoryProvider);
+    final savedProducts = ref.watch(savedProductsProvider);
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSoft,
@@ -41,6 +42,7 @@ class ProfileScreen extends ConsumerWidget {
                 ref,
                 data,
                 history.asData?.value.length,
+                savedProducts.asData?.value.length,
               ),
               loading: () => const Padding(
                 padding: EdgeInsets.symmetric(vertical: 48),
@@ -66,6 +68,7 @@ class ProfileScreen extends ConsumerWidget {
     WidgetRef ref,
     Map<String, dynamic> profile,
     int? scanCount,
+    int? savedCount,
   ) {
     final name = profile['name']?.toString().trim() ?? '';
     final skinType = profile['skin_type']?.toString() ?? '';
@@ -114,11 +117,9 @@ class ProfileScreen extends ConsumerWidget {
             _ProfileMenuRow(
               icon: Icons.bookmark_border_rounded,
               title: context.tr('Disimpan'),
-              subtitle: context.tr('Penyimpanan produk belum tersedia'),
-              onTap: () => _showMessage(
-                context,
-                context.tr('Fitur produk tersimpan belum tersedia.'),
-              ),
+              subtitle: context.tr('Daftar produk yang Anda simpan'),
+              count: savedCount?.toString(),
+              onTap: () => context.push(AppRoutes.savedProducts),
             ),
           ],
         ),
@@ -194,7 +195,9 @@ class ProfileScreen extends ConsumerWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(context.tr('Konfirmasi keluar')),
-        content: Text(context.tr('Apakah Anda yakin ingin keluar dari akun ini?')),
+        content: Text(
+          context.tr('Apakah Anda yakin ingin keluar dari akun ini?'),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -402,11 +405,7 @@ class _ProfileMenuCard extends StatelessWidget {
           for (var index = 0; index < children.length; index++) ...[
             children[index],
             if (index < children.length - 1)
-              Divider(
-                height: 1,
-                indent: 52,
-                color: AppColors.borderMuted,
-              ),
+              Divider(height: 1, indent: 52, color: AppColors.borderMuted),
           ],
         ],
       ),

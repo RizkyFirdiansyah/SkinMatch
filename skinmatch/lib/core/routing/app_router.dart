@@ -12,6 +12,7 @@ import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/profile/presentation/preferences_screen.dart';
 import '../../features/profile/presentation/privacy_data_screen.dart';
 import '../../features/profile/presentation/help_about_screen.dart';
+import '../../features/profile/presentation/saved_products_screen.dart';
 import '../../features/analysis/presentation/result_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/product_search/presentation/product_search_screen.dart';
@@ -30,6 +31,7 @@ abstract class AppRoutes {
   static const String preferences = '/preferences';
   static const String privacyData = '/privacy-data';
   static const String helpAbout = '/help-about';
+  static const String savedProducts = '/saved-products';
   static const String shell = '/';
   static const String home = '/home';
   static const String scan = '/scan';
@@ -82,6 +84,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.helpAbout,
         pageBuilder: (context, state) =>
             _fadeTransition(state, const HelpAboutScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.savedProducts,
+        pageBuilder: (context, state) =>
+            _fadeTransition(state, const SavedProductsScreen()),
       ),
 
       // Main Shell — with Bottom Navigation Bar

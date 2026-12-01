@@ -26,7 +26,7 @@ class ResultScreen extends ConsumerStatefulWidget {
 class _ResultScreenState extends ConsumerState<ResultScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  bool _saved = false;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -38,6 +38,45 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   void dispose() {
     _tabController.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleSaved(ScanAnalysisResult result, bool isSaved) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      final api = ref.read(apiClientProvider);
+      if (isSaved) {
+        await api.removeSavedProduct(result.scanId);
+      } else {
+        await api.saveProduct(result.scanId);
+      }
+      if (!mounted) return;
+      ref.invalidate(savedProductsProvider);
+      ref.invalidate(scanHistoryProvider);
+      ref.invalidate(scanDetailProvider(result.scanId));
+      await ref.read(scanDetailProvider(result.scanId).future);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              context.tr(
+                isSaved
+                    ? 'Produk dihapus dari simpanan.'
+                    : 'Produk berhasil disimpan.',
+              ),
+            ),
+          ),
+        );
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error.message)));
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   @override
@@ -86,6 +125,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   }
 
   Widget _buildResult(BuildContext context, ScanAnalysisResult result) {
+    final isSaved = result.isSaved;
     final heroIngredients = result.ingredients
         .where((i) => i.category == IngredientSafetyCategory.hero)
         .toList();
@@ -193,7 +233,9 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                       ),
                       label: Text(
                         context.tr(
-                          result.fromCatalog ? 'Cari Produk Lain' : 'Pindai Lain',
+                          result.fromCatalog
+                              ? 'Cari Produk Lain'
+                              : 'Pindai Lain',
                         ),
                       ),
                     ),
@@ -201,19 +243,28 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                   const SizedBox(width: 12),
                   Expanded(
                     child: ElevatedButton.icon(
-                      onPressed: () => setState(() => _saved = !_saved),
+                      key: const Key('analysis-save-product-button'),
+                      onPressed: _isSaving
+                          ? null
+                          : () => _toggleSaved(result, isSaved),
                       icon: Icon(
-                        _saved ? LucideIcons.heart : LucideIcons.heart_off,
+                        isSaved ? LucideIcons.heart : LucideIcons.heart_off,
                         size: 16,
                       ),
                       label: Text(
-                        context.tr(_saved ? 'Tersimpan' : 'Simpan'),
+                        context.tr(
+                          _isSaving
+                              ? 'Menyimpan...'
+                              : isSaved
+                              ? 'Tersimpan'
+                              : 'Simpan',
+                        ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _saved
+                        backgroundColor: isSaved
                             ? AppColors.statusSafeBg
                             : AppColors.primarySage,
-                        foregroundColor: _saved
+                        foregroundColor: isSaved
                             ? AppColors.primaryAccent
                             : AppColors.textOnDark,
                       ),

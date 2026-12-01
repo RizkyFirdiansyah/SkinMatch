@@ -64,6 +64,16 @@ class AppLocalizations {
         'Choose the skin type that best describes your skin.',
     'AKTIVITAS': 'ACTIVITY',
     'PENGATURAN': 'SETTINGS',
+    'Daftar produk yang Anda simpan': 'Your saved products',
+    'Produk tersimpan': 'Saved Products',
+    'Belum ada produk tersimpan': 'No saved products yet',
+    'Simpan produk dari hasil analisis untuk melihatnya di sini.':
+        'Save a product from its analysis to see it here.',
+    'Produk tersimpan tidak dapat dimuat': 'Could not load saved products',
+    'Produk berhasil disimpan.': 'Product saved.',
+    'Produk dihapus dari simpanan.': 'Product removed from saved items.',
+    'Menyimpan...': 'Saving...',
+    'Merek belum tersedia': 'Brand unavailable',
     'Sesi Anda berakhir. Silakan masuk kembali.':
         'Your session has expired. Please sign in again.',
     'Profil tidak dapat dimuat': 'Could not load profile',
@@ -224,9 +234,6 @@ class AppLocalizations {
     'Lihat produk yang dipindai': 'View your scanned products',
     'produk dipindai': 'products scanned',
     'Disimpan': 'Saved',
-    'Penyimpanan produk belum tersedia': 'Saved products are not available yet',
-    'Fitur produk tersimpan belum tersedia.':
-        'Saved products are not available yet.',
     'Akun': 'Account',
     'Email akun dan profil kulit': 'Account email and skin profile',
     'Preferensi': 'Preferences',
@@ -238,8 +245,7 @@ class AppLocalizations {
     'Kebijakan & Data': 'POLICY & DATA',
     'Kebijakan privasi': 'Privacy policy',
     'Cara kami mengelola datamu': 'How we handle your data',
-    'SkinMatch menyimpan data profil kulit, riwayat pemindaian, dan ulasan pada akun Anda. Data profil digunakan untuk menyesuaikan analisis, sementara riwayat dan ulasan ditampilkan kembali di aplikasi. Penghapusan seluruh riwayat atau akun belum didukung.':
-        'SkinMatch stores your skin profile, scan history, and reviews with your account. Profile data is used to tailor analysis, while history and reviews are shown in the app. Deleting all history or your account is not supported yet.',
+    'SkinMatch menyimpan data profil kulit, riwayat pemindaian, dan ulasan pada akun Anda. Data profil digunakan untuk menyesuaikan analisis, sementara riwayat dan ulasan ditampilkan kembali di aplikasi. Penghapusan seluruh riwayat atau akun belum didukung.': 'SkinMatch stores your skin profile, scan history, and reviews with your account. Profile data is used to tailor analysis, while history and reviews are shown in the app. Deleting all history or your account is not supported yet.',
     'Hapus riwayat scan': 'Delete scan history',
     'Memuat riwayat scan...': 'Loading scan history...',
     'Riwayat scan tidak dapat dimuat': 'Could not load scan history',
@@ -247,13 +253,11 @@ class AppLocalizations {
         'Deleting all scan history is not supported yet. No data was deleted.',
     'Zona berbahaya': 'DANGER ZONE',
     'Hapus akun': 'Delete account',
-    'Penghapusan akun, profil, riwayat, dan ulasan secara permanen belum tersedia di aplikasi.':
-        'Permanent deletion of your account, profile, history, and reviews is not available in the app yet.',
+    'Penghapusan akun, profil, riwayat, dan ulasan secara permanen belum tersedia di aplikasi.': 'Permanent deletion of your account, profile, history, and reviews is not available in the app yet.',
     'Hapus Akun Saya': 'Delete My Account',
     'Penghapusan akun dan data belum tersedia di aplikasi. Tidak ada data yang dihapus.':
         'Account and data deletion is not supported yet. No data was deleted.',
-    'Profil kulit dan riwayat pemindaian ditautkan ke akun untuk mendukung analisis dan akses riwayat.':
-        'Your skin profile and scan history are linked to your account to support analysis and let you access your history.',
+    'Profil kulit dan riwayat pemindaian ditautkan ke akun untuk mendukung analisis dan akses riwayat.': 'Your skin profile and scan history are linked to your account to support analysis and let you access your history.',
     'Bantuan & Tentang': 'Help & About',
     'Bantuan, panduan, dan informasi aplikasi':
         'Help, guides, and app information',
@@ -261,8 +265,7 @@ class AppLocalizations {
     'Tentang': 'ABOUT',
     'Cara kerja skor': 'How the score works',
     'Bagaimana kecocokan dihitung': 'How suitability is calculated',
-    'Model menilai formula produk berdasarkan tipe kulit pada profil Anda. Skor model dibandingkan dengan batas penilaian untuk menentukan hasil Cocok atau Tidak Cocok. Skor bukan diagnosis medis atau jaminan keamanan. Produk katalog dinilai sebagai formula secara keseluruhan, bukan penilaian keamanan setiap bahan secara terpisah.':
-        'The model evaluates the product formula using the skin type in your profile. Its score is compared with a threshold to determine whether the product is Suitable or Not Suitable. The score is not a medical diagnosis or a safety guarantee. Catalog products are evaluated as a formula, not for the safety of each ingredient individually.',
+    'Model menilai formula produk berdasarkan tipe kulit pada profil Anda. Skor model dibandingkan dengan batas penilaian untuk menentukan hasil Cocok atau Tidak Cocok. Skor bukan diagnosis medis atau jaminan keamanan. Produk katalog dinilai sebagai formula secara keseluruhan, bukan penilaian keamanan setiap bahan secara terpisah.': 'The model evaluates the product formula using the skin type in your profile. Its score is compared with a threshold to determine whether the product is Suitable or Not Suitable. The score is not a medical diagnosis or a safety guarantee. Catalog products are evaluated as a formula, not for the safety of each ingredient individually.',
     'FAQ': 'FAQ',
     'Pertanyaan yang sering diajukan': 'Frequently asked questions',
     'Tutorial penggunaan': 'How to use',
@@ -277,39 +280,29 @@ class AppLocalizations {
     'Harap baca ketentuan penting berikut sebelum menggunakan SkinMatch.':
         'Please read these important terms before using SkinMatch.',
     '1. Penggunaan layanan': '1. Use of the service',
-    'SkinMatch memberikan panduan kecocokan produk berdasarkan komposisi yang tersedia dan profil kulit Anda. Dengan menggunakan aplikasi, Anda setuju menggunakan informasi ini sebagai panduan, bukan sebagai satu-satunya dasar keputusan.':
-        'SkinMatch provides product suitability guidance based on available ingredient information and your skin profile. By using the app, you agree to use this information as guidance, not as the sole basis for a decision.',
+    'SkinMatch memberikan panduan kecocokan produk berdasarkan komposisi yang tersedia dan profil kulit Anda. Dengan menggunakan aplikasi, Anda setuju menggunakan informasi ini sebagai panduan, bukan sebagai satu-satunya dasar keputusan.': 'SkinMatch provides product suitability guidance based on available ingredient information and your skin profile. By using the app, you agree to use this information as guidance, not as the sole basis for a decision.',
     '2. Bukan saran medis': '2. Not medical advice',
-    'Hasil analisis bukan diagnosis, resep, atau jaminan keamanan produk. SkinMatch tidak menggantikan pemeriksaan maupun saran dokter atau tenaga kesehatan.':
-        'Analysis results are not a diagnosis, prescription, or guarantee of product safety. SkinMatch does not replace an examination or advice from a doctor or healthcare professional.',
+    'Hasil analisis bukan diagnosis, resep, atau jaminan keamanan produk. SkinMatch tidak menggantikan pemeriksaan maupun saran dokter atau tenaga kesehatan.': 'Analysis results are not a diagnosis, prescription, or guarantee of product safety. SkinMatch does not replace an examination or advice from a doctor or healthcare professional.',
     '3. Akurasi informasi': '3. Information accuracy',
-    'Hasil dapat tidak lengkap atau keliru karena kualitas foto, pembacaan teks, data katalog, atau keterbatasan model. Periksa kembali daftar bahan pada kemasan produk.':
-        'Results may be incomplete or incorrect due to photo quality, text recognition, catalog data, or model limitations. Always check the ingredient list on the product packaging.',
+    'Hasil dapat tidak lengkap atau keliru karena kualitas foto, pembacaan teks, data katalog, atau keterbatasan model. Periksa kembali daftar bahan pada kemasan produk.': 'Results may be incomplete or incorrect due to photo quality, text recognition, catalog data, or model limitations. Always check the ingredient list on the product packaging.',
     '4. Profil dan akun': '4. Profile and account',
-    'Anda bertanggung jawab menjaga keamanan akun dan memastikan informasi profil kulit yang diberikan tetap akurat. Pengelolaan data dijelaskan pada halaman Privasi & Data.':
-        'You are responsible for keeping your account secure and ensuring your skin profile information is accurate. Data handling is described on the Privacy & Data page.',
+    'Anda bertanggung jawab menjaga keamanan akun dan memastikan informasi profil kulit yang diberikan tetap akurat. Pengelolaan data dijelaskan pada halaman Privasi & Data.': 'You are responsible for keeping your account secure and ensuring your skin profile information is accurate. Data handling is described on the Privacy & Data page.',
     '5. Keputusan penggunaan produk': '5. Product-use decisions',
-    'Keputusan untuk membeli atau menggunakan produk tetap berada pada Anda. Lakukan uji tempel bila diperlukan, hentikan penggunaan jika timbul reaksi, dan konsultasikan masalah serius kepada dokter kulit.':
-        'You are responsible for deciding whether to buy or use a product. Patch test when appropriate, stop use if a reaction occurs, and consult a dermatologist about serious concerns.',
+    'Keputusan untuk membeli atau menggunakan produk tetap berada pada Anda. Lakukan uji tempel bila diperlukan, hentikan penggunaan jika timbul reaksi, dan konsultasikan masalah serius kepada dokter kulit.': 'You are responsible for deciding whether to buy or use a product. Patch test when appropriate, stop use if a reaction occurs, and consult a dermatologist about serious concerns.',
     '6. Ketersediaan layanan': '6. Service availability',
-    'Fitur dan layanan dapat berubah atau tidak tersedia sementara. SkinMatch tidak menjamin hasil analisis selalu tersedia atau sesuai untuk setiap kondisi kulit.':
-        'Features and services may change or be temporarily unavailable. SkinMatch does not guarantee that analysis results will always be available or suitable for every skin condition.',
+    'Fitur dan layanan dapat berubah atau tidak tersedia sementara. SkinMatch tidak menjamin hasil analisis selalu tersedia atau sesuai untuk setiap kondisi kulit.': 'Features and services may change or be temporarily unavailable. SkinMatch does not guarantee that analysis results will always be available or suitable for every skin condition.',
     'Versi aplikasi': 'App version',
     'Catatan penting': 'Important note',
-    'SkinMatch memberi panduan berdasarkan komposisi produk, bukan diagnosis medis. Untuk masalah kulit yang berat atau alergi, konsultasikan ke dokter kulit.':
-        'SkinMatch provides guidance based on product ingredients, not a medical diagnosis. Consult a dermatologist about serious skin concerns or allergies.',
+    'SkinMatch memberi panduan berdasarkan komposisi produk, bukan diagnosis medis. Untuk masalah kulit yang berat atau alergi, konsultasikan ke dokter kulit.': 'SkinMatch provides guidance based on product ingredients, not a medical diagnosis. Consult a dermatologist about serious skin concerns or allergies.',
     'Apakah hasil analisis merupakan diagnosis medis?':
         'Is the analysis a medical diagnosis?',
-    'Tidak. Hasil hanya panduan kecocokan komposisi dan tidak menggantikan konsultasi dokter kulit.':
-        'No. The result is only ingredient suitability guidance and does not replace a dermatologist consultation.',
+    'Tidak. Hasil hanya panduan kecocokan komposisi dan tidak menggantikan konsultasi dokter kulit.': 'No. The result is only ingredient suitability guidance and does not replace a dermatologist consultation.',
     'Mengapa hasilnya mengikuti tipe kulit saya?':
         'Why does the result depend on my skin type?',
-    'Tipe kulit yang tersimpan di profil digunakan sebagai acuan model saat menilai kecocokan formula.':
-        'The skin type saved in your profile is used by the model when evaluating formula suitability.',
+    'Tipe kulit yang tersimpan di profil digunakan sebagai acuan model saat menilai kecocokan formula.': 'The skin type saved in your profile is used by the model when evaluating formula suitability.',
     'Apakah produk katalog dinilai per bahan?':
         'Are catalog products evaluated ingredient by ingredient?',
-    'Tidak. Produk katalog dinilai berdasarkan formula secara keseluruhan, bukan keamanan setiap bahan secara terpisah.':
-        'No. Catalog products are evaluated as a whole formula, not for the safety of each ingredient individually.',
+    'Tidak. Produk katalog dinilai berdasarkan formula secara keseluruhan, bukan keamanan setiap bahan secara terpisah.': 'No. Catalog products are evaluated as a whole formula, not for the safety of each ingredient individually.',
     'Bagaimana agar hasil pindai lebih akurat?':
         'How can I get a more accurate scan?',
     'Pastikan tulisan daftar bahan terlihat jelas, tidak terlipat, dan mendapat pencahayaan yang cukup.':

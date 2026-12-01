@@ -190,6 +190,7 @@ class ScanAnalysisResult {
     required this.ingredients,
     required this.routineRecommendation,
     this.fromCatalog = false,
+    this.isSaved = false,
     this.volume,
     this.imageUrl,
     this.keyWarning,
@@ -208,6 +209,7 @@ class ScanAnalysisResult {
   final String? keyWarning;
   final String routineRecommendation;
   final bool fromCatalog;
+  final bool isSaved;
   final List<IngredientItem> ingredients;
 }
 

@@ -9,6 +9,7 @@ import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../shared/models/product_catalog_models.dart';
+import '../../shared/models/saved_product_models.dart';
 import '../../shared/models/skinmatch_models.dart';
 
 class ApiException implements Exception {
@@ -52,12 +53,16 @@ class ApiClient {
   final FlutterSecureStorage _storage;
   final String baseUrl;
 
-  Uri _uri(String path) => Uri.parse('${baseUrl.replaceFirst(RegExp(r'/$'), '')}$path');
+  Uri _uri(String path) =>
+      Uri.parse('${baseUrl.replaceFirst(RegExp(r'/$'), '')}$path');
 
   Future<String> _authToken() async {
     final token = await _storage.read(key: _tokenKey);
     if (token == null || token.isEmpty) {
-      throw const ApiException('Sesi berakhir. Silakan masuk kembali.', statusCode: 401);
+      throw const ApiException(
+        'Sesi berakhir. Silakan masuk kembali.',
+        statusCode: 401,
+      );
     }
     return token;
   }
@@ -113,14 +118,13 @@ class ApiClient {
   }) async {
     final headers = await _headers(authenticated: authenticated);
     if (body != null) headers['Content-Type'] = 'application/json';
-    final request = http.Request(method, _uri(path))
-      ..headers.addAll(headers);
+    final request = http.Request(method, _uri(path))..headers.addAll(headers);
     if (body != null) request.body = jsonEncode(body);
 
     try {
-      final streamed = await _client.send(request).timeout(
-        const Duration(seconds: 30),
-      );
+      final streamed = await _client
+          .send(request)
+          .timeout(const Duration(seconds: 30));
       final response = await http.Response.fromStream(streamed);
       return _decodeResponse(response);
     } on http.ClientException {
@@ -222,14 +226,15 @@ class ApiClient {
       if (filters.excludeIngredients.isNotEmpty)
         'exclude_ingredients': filters.excludeIngredients.join(','),
     };
-    final uri = _uri('/api/search/products').replace(
-      queryParameters: queryParameters,
-    );
+    final uri = _uri('/api/search/products')
+        .replace(queryParameters: queryParameters);
     final data = _responseData(await _getJson(uri));
     final rawProducts = data['products'];
     final rawPagination = data['pagination'];
     if (rawProducts is! List || rawPagination is! Map<String, dynamic>) {
-      throw const ApiException('Hasil pencarian produk dari server tidak valid.');
+      throw const ApiException(
+        'Hasil pencarian produk dari server tidak valid.',
+      );
     }
 
     final products = rawProducts.map((rawProduct) {
@@ -288,21 +293,24 @@ class ApiClient {
     final data = _responseData(await _request('GET', '/api/search/categories'));
     final rawCategories = data['categories'];
     if (rawCategories is! List) {
-      throw const ApiException('Daftar kategori produk dari server tidak valid.');
+      throw const ApiException(
+        'Daftar kategori produk dari server tidak valid.',
+      );
     }
     return rawCategories.map((rawCategory) {
       if (rawCategory is! Map<String, dynamic>) {
-        throw const ApiException('Data kategori produk dari server tidak valid.');
+        throw const ApiException(
+          'Data kategori produk dari server tidak valid.',
+        );
       }
       final name = rawCategory['name'];
       final slug = rawCategory['slug'];
       if (name is! String || slug is! String) {
-        throw const ApiException('Data kategori produk dari server tidak valid.');
+        throw const ApiException(
+          'Data kategori produk dari server tidak valid.',
+        );
       }
-      return ProductCategoryOption(
-        name: name,
-        slug: slug,
-      );
+      return ProductCategoryOption(name: name, slug: slug);
     }).toList();
   }
 
@@ -368,9 +376,9 @@ class ApiClient {
         ),
       );
     try {
-      final streamed = await _client.send(request).timeout(
-        const Duration(seconds: 60),
-      );
+      final streamed = await _client
+          .send(request)
+          .timeout(const Duration(seconds: 60));
       final response = await http.Response.fromStream(streamed);
       return _responseData(_decodeResponse(response));
     } on http.ClientException {
@@ -423,12 +431,66 @@ class ApiClient {
     }).toList();
   }
 
-  Future<void> deleteScanReview({required String scanId}) async {
-    await _request(
-      'DELETE',
-      '/api/scans/$scanId/review',
+  Future<List<SavedProductItem>> getSavedProducts() async {
+    final response = await _request(
+      'GET',
+      '/api/saved-products',
       authenticated: true,
     );
+    final products = _responseData(response)['saved_products'];
+    if (products is! List) {
+      throw const ApiException(
+        'Daftar produk tersimpan dari server tidak valid.',
+      );
+    }
+
+    return products.map((product) {
+      if (product is! Map<String, dynamic>) {
+        throw const ApiException(
+          'Data produk tersimpan dari server tidak valid.',
+        );
+      }
+      final scanId = product['scan_id'];
+      final productName = product['product_name'];
+      final brand = product['brand'];
+      final result = product['result'];
+      final timestamp = product['timestamp'];
+      final thumbnailUrl = product['thumbnail_url'];
+      if (scanId is! num ||
+          productName is! String ||
+          (brand != null && brand is! String) ||
+          (result != null && result is! String) ||
+          (timestamp != null && timestamp is! String) ||
+          (thumbnailUrl != null && thumbnailUrl is! String)) {
+        throw const ApiException(
+          'Data produk tersimpan dari server tidak valid.',
+        );
+      }
+      return SavedProductItem(
+        scanId: scanId.toInt().toString(),
+        productName: productName,
+        brand: brand is String ? brand : null,
+        result: result is String ? result : null,
+        timestamp: timestamp is String ? _formatTimestamp(timestamp) : null,
+        imageUrl: _absoluteUrl(thumbnailUrl is String ? thumbnailUrl : null),
+      );
+    }).toList();
+  }
+
+  Future<void> saveProduct(String scanId) async {
+    await _request('POST', '/api/saved-products/$scanId', authenticated: true);
+  }
+
+  Future<void> removeSavedProduct(String scanId) async {
+    await _request(
+      'DELETE',
+      '/api/saved-products/$scanId',
+      authenticated: true,
+    );
+  }
+
+  Future<void> deleteScanReview({required String scanId}) async {
+    await _request('DELETE', '/api/scans/$scanId/review', authenticated: true);
   }
 
   ProductHistoryItem _historyItem(Map<String, dynamic> scan) {
@@ -470,6 +532,7 @@ class ApiClient {
       routineRecommendation: result.label,
       ingredients: const [],
       fromCatalog: scan['source'] == 'catalog',
+      isSaved: scan['is_saved'] == true,
     );
     return ProductHistoryItem(
       historyId: id,
@@ -587,6 +650,7 @@ class ApiClient {
           'Hasil klasifikasi: ${result.label}.',
       ingredients: ingredients,
       fromCatalog: data['source'] == 'catalog',
+      isSaved: data['is_saved'] == true,
     );
   }
 
@@ -628,7 +692,14 @@ final scanHistoryProvider = FutureProvider<List<ProductHistoryItem>>((ref) {
   return ref.watch(apiClientProvider).getScanHistory();
 });
 
-final scanDetailProvider =
-    FutureProvider.family<ScanAnalysisResult, String>((ref, scanId) {
-      return ref.watch(apiClientProvider).getScanDetail(scanId);
+final savedProductsProvider =
+    FutureProvider.autoDispose<List<SavedProductItem>>((ref) {
+      return ref.watch(apiClientProvider).getSavedProducts();
     });
+
+final scanDetailProvider = FutureProvider.family<ScanAnalysisResult, String>((
+  ref,
+  scanId,
+) {
+  return ref.watch(apiClientProvider).getScanDetail(scanId);
+});
