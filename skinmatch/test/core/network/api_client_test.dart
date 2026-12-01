@@ -104,7 +104,7 @@ void main() {
     final result = await client.getScanDetail('7');
 
     expect(result.scanId, '7');
-    expect(result.matchScore, 88);
+    expect(result.verdict.label, 'Cocok');
     expect(result.ingredients.single.inciName, 'Aqua');
     expect(result.keyWarning, isNull);
   });
@@ -133,7 +133,7 @@ void main() {
 
     final result = await container.read(scanDetailProvider('7').future);
 
-    expect(result.matchScore, 88);
+    expect(result.verdict.label, 'Cocok');
     expect(calls, 3);
   });
 }

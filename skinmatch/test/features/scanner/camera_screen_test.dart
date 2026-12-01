@@ -87,6 +87,12 @@ Future<void> _pumpNavigation(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 50));
 }
 
+Future<void> _skipProductNamePrompt(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('scanner-skip-product-name')));
+  await tester.pump();
+}
+
 void main() {
   setUpAll(() {
     // Jangan coba mengunduh font saat test berjalan.
@@ -163,27 +169,55 @@ void main() {
     await setup.pump(tester);
 
     await tester.tap(find.byKey(const Key('scanner-capture-button')));
+    await _skipProductNamePrompt(tester);
     await _pumpNavigation(tester);
 
     expect(setup.camera.captureCalls, 1);
     expect(setup.compressor.prepareCalls, 1);
     expect(setup.analysis.submitCalls, 1);
+    expect(setup.analysis.lastScan?.productName, isNull);
     expect(find.text('RESULT:test-scan-001'), findsOneWidget);
   });
 
-  testWidgets('tap capture dua kali tidak memicu dua pengambilan foto',
-      (tester) async {
+  testWidgets('nama produk diisi setelah foto dan diteruskan ke analisis', (
+    tester,
+  ) async {
+    final setup = _Setup();
+    await setup.pump(tester);
+
+    await tester.tap(find.byKey(const Key('scanner-capture-button')));
+    await tester.pumpAndSettle();
+
+    expect(setup.camera.captureCalls, 1);
+    expect(setup.analysis.submitCalls, 0);
+    expect(find.byKey(const Key('scanner-product-name-field')), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('scanner-product-name-field')),
+      '  Hydrating Serum  ',
+    );
+    await tester.tap(find.byKey(const Key('scanner-continue-analysis')));
+    await _pumpNavigation(tester);
+
+    expect(setup.analysis.lastScan?.productName, 'Hydrating Serum');
+    expect(find.text('RESULT:test-scan-001'), findsOneWidget);
+  });
+
+  testWidgets('capture menunggu pilihan nama sebelum mengirim satu scan', (
+    tester,
+  ) async {
     final setup = _Setup();
     final gate = Completer<void>();
     setup.analysis.gate = gate;
     await setup.pump(tester);
 
     await tester.tap(find.byKey(const Key('scanner-capture-button')));
-    await tester.tap(find.byKey(const Key('scanner-capture-button')));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(setup.camera.captureCalls, 1);
+    expect(setup.analysis.submitCalls, 0);
 
+    await _skipProductNamePrompt(tester);
     gate.complete();
     await _pumpNavigation(tester);
 
@@ -197,6 +231,7 @@ void main() {
     await setup.pump(tester);
 
     await tester.tap(find.byKey(const Key('scanner-gallery-button')));
+    await _skipProductNamePrompt(tester);
     await _pumpNavigation(tester);
 
     expect(setup.gallery.pickCalls, 1);

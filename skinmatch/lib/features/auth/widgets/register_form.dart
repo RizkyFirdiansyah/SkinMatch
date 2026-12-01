@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/validators.dart';
@@ -144,7 +145,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
 
     final int s = _strength(_password);
     const labels = ['Lemah', 'Lemah', 'Sedang', 'Baik', 'Kuat'];
-    const colors = [
+    final colors = [
       AuthColors.danger,
       AuthColors.danger,
       AuthColors.strengthMedium,
@@ -175,7 +176,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
           ),
           const SizedBox(width: 10),
           Text(
-            labels[s],
+            context.tr(labels[s]),
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -215,7 +216,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
               ),
             ),
             const SizedBox(width: 8),
-            const Expanded(
+            Expanded(
               child: Padding(
                 padding: EdgeInsets.only(top: 3),
                 child: Text.rich(
@@ -226,23 +227,23 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
                       color: AuthColors.textGrey,
                     ),
                     children: [
-                      TextSpan(text: 'Saya menyetujui '),
+                      TextSpan(text: context.tr('Saya menyetujui ')),
                       TextSpan(
-                        text: 'Ketentuan Layanan',
+                        text: context.tr('Ketentuan Layanan'),
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: AuthColors.textDark,
                         ),
                       ),
-                      TextSpan(text: ' & '),
+                      TextSpan(text: context.tr(' & ')),
                       TextSpan(
-                        text: 'Kebijakan Privasi Data Medis Kulit',
+                        text: context.tr('Kebijakan Privasi Data Medis Kulit'),
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: AuthColors.textDark,
                         ),
                       ),
-                      TextSpan(text: ' SkinMatch.'),
+                      TextSpan(text: context.tr(' SkinMatch.')),
                     ],
                   ),
                 ),
@@ -251,10 +252,10 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
           ],
         ),
         if (_agreeError)
-          const Padding(
-            padding: EdgeInsets.only(left: 32, top: 4),
+          Padding(
+            padding: const EdgeInsets.only(left: 32, top: 4),
             child: Text(
-              'Anda harus menyetujui terlebih dahulu',
+              context.tr('Anda harus menyetujui terlebih dahulu'),
               style: TextStyle(fontSize: 11, color: AuthColors.danger),
             ),
           ),

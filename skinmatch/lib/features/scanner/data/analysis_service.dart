@@ -20,7 +20,10 @@ class ApiAnalysisService implements AnalysisService {
   @override
   Future<String> submit(CapturedScan scan) async {
     try {
-      final result = await _apiClient.uploadScan(XFile(scan.file.path));
+      final result = await _apiClient.uploadScan(
+        XFile(scan.file.path),
+        productName: scan.productName,
+      );
       final scanId = result['scan_id'];
       if (scanId is int && scanId > 0) return scanId.toString();
       throw const ScannerFailure(

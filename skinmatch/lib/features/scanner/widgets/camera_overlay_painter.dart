@@ -49,7 +49,7 @@ class CameraOverlayPainter extends CustomPainter {
 
     // Garis bantu horizontal tipis di tengah frame.
     final scanLinePaint = Paint()
-      ..color = AppColors.primarySage.withValues(alpha: 0.5)
+      ..color = AppColors.primaryAccent.withValues(alpha: 0.5)
       ..strokeWidth = 1.5;
     canvas.drawLine(
       Offset(rect.left, rect.center.dy),
@@ -58,7 +58,7 @@ class CameraOverlayPainter extends CustomPainter {
     );
 
     final cornerPaint = Paint()
-      ..color = AppColors.primarySage
+      ..color = AppColors.primaryAccent
       ..strokeWidth = 3
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;

@@ -33,7 +33,7 @@ def update_profile(
     db: Session = Depends(get_db)
 ):
     """
-    Update user skin type
+    Update user name and skin profile
     - Mandatory setelah register
     - Bisa diubah kapan saja
     """
@@ -48,6 +48,14 @@ def update_profile(
         )
     
     # Update user
+    if request.name is not None:
+        name = request.name.strip()
+        if not name:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Nama tidak boleh kosong",
+            )
+        current_user.name = name
     current_user.skin_type = SkinTypeEnum(request.skin_type)
     if request.age_range is not None:
         current_user.age_range = request.age_range

@@ -19,15 +19,27 @@ from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import numpy as np
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    UploadFile,
+    status,
+)
 from sqlalchemy import or_
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import get_current_user
 from app.database import SessionLocal, get_db
+from app.models.product import Product
+from app.models.review import Review, VerdictEnum
+from app.models.saved_product import SavedProduct
 from app.models.scan import Scan
 from app.models.user import User
-from app.schemas.scan import ScanListResponse, ScanResponse
+from app.schemas.review import ScanReviewRequest
+from app.schemas.scan import ScanListResponse, ScanNameUpdate, ScanResponse
 from app.skinmatch_ml import runtime as ml_runtime
 from app.skinmatch_ml.classify.model import predict_scores
 from app.skinmatch_ml.ocr.engine import extract_text
@@ -62,9 +74,7 @@ SKIN_TYPE_LABELS = {
 # hanya membuat semuanya lebih lambat dan mengunci server.
 _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="scan-ocr")
 
-
 # ── Helper gambar ────────────────────────────────────────────────────────────
-
 
 def _resize_for_ocr(image: np.ndarray) -> np.ndarray:
     """Batasi sisi pendek gambar agar biaya OCR tetap wajar."""
@@ -80,9 +90,97 @@ def _resize_for_ocr(image: np.ndarray) -> np.ndarray:
         interpolation=cv2.INTER_AREA,
     )
 
+def _scan_image_url(scan: Scan) -> str | None:
+    if scan.product and scan.product.image_url:
+        return scan.product.image_url
+    if scan.image_path:
+        return f"/{scan.image_path}"
+    return None
+
+# ── Klasifikasi ──────────────────────────────────────────────────────────────
+
+def _classify_ingredients(
+    models,
+    current_user: User,
+    ingredients: list[str],
+    *,
+    catalog: bool = False,
+):
+    scores_array = predict_scores(
+        models.clf, [", ".join(ingredients)]
+    )[0]
+
+    user_label = SKIN_TYPE_LABELS.get(current_user.skin_type.value, "Normal")
+    labels = models.labels["labels"]
+
+    try:
+        user_score = float(scores_array[labels.index(user_label)])
+    except (ValueError, IndexError):
+        user_score = 0.5
+
+    threshold = models.labels["thresholds"].get(user_label, 0.5)
+    is_suitable = user_score >= threshold
+    result = "Cocok" if is_suitable else "Tidak Cocok"
+    result_code = 0 if is_suitable else 1
+    explanation = (
+        f"Produk ini {'cocok' if is_suitable else 'kurang cocok'} untuk kulit "
+        f"{current_user.skin_type.value} Anda berdasarkan analisis bahan aktif."
+    )
+    ingredient_items = [
+        {
+            "name": ingredient,
+            "function": (
+                "Nama bahan dari komposisi katalog; model menilai kecocokan "
+                "formula secara keseluruhan."
+                if catalog
+                else "Active / Ingredient"
+            ),
+            "risk_level": "unknown" if catalog else "safe",
+        }
+        for ingredient in ingredients
+    ]
+    ingredients_analysis = (
+        {"safe": [], "risky": [], "unknown": ingredient_items}
+        if catalog
+        else {"safe": ingredient_items, "risky": [], "unknown": []}
+    )
+    warnings = [] if is_suitable else [
+        "Komposisi bahan kurang selaras dengan tipe kulit Anda."
+    ]
+    if catalog:
+        warnings.append(
+            "Analisis menggunakan bahan yang dikenali dari data katalog; "
+            "hasil ini bukan penilaian keamanan tiap bahan."
+        )
+
+    if catalog:
+        recommendations = (
+            f"Hasil model menunjukkan formula ini cocok dengan kulit "
+            f"{current_user.skin_type.value}."
+            if is_suitable
+            else "Hasil model menunjukkan formula ini kurang cocok dengan "
+            f"kulit {current_user.skin_type.value}."
+        )
+    else:
+        recommendations = (
+            "Produk ini aman digunakan"
+            if is_suitable
+            else "Disarankan konsultasi atau pilih produk lain yang lebih sesuai."
+        )
+    details = {
+        "explanation": explanation,
+        "ingredients_analysis": ingredients_analysis,
+        "warnings": warnings,
+        "recommendations": recommendations,
+    }
+    return {
+        "result": result,
+        "result_code": result_code,
+        "confidence": round(user_score * 100, 1),
+        "details": details,
+    }
 
 # ── Pipeline analisis ────────────────────────────────────────────────────────
-
 
 def _analyze_image(image_path: str, skin_type_value: str) -> dict:
     """Jalankan OCR + lexicon + klasifikasi. Dipanggil dari worker thread."""
@@ -165,7 +263,6 @@ def _analyze_image(image_path: str, skin_type_value: str) -> dict:
         "classify_seconds": classify_seconds,
     }
 
-
 def _run_scan_job(scan_id: int, skin_type_value: str) -> None:
     """Worker: analisis gambar lalu simpan hasilnya ke baris `Scan`."""
     db = SessionLocal()
@@ -208,7 +305,6 @@ def _run_scan_job(scan_id: int, skin_type_value: str) -> None:
     finally:
         db.close()
 
-
 def fail_stale_scans() -> None:
     """Tandai scan yang tertinggal `processing` setelah server restart.
 
@@ -234,17 +330,23 @@ def fail_stale_scans() -> None:
     finally:
         db.close()
 
-
 # ── Endpoint ─────────────────────────────────────────────────────────────────
-
 
 @router.post("", response_model=ScanResponse, status_code=status.HTTP_202_ACCEPTED)
 async def create_scan(
     image: UploadFile = File(..., description="Product label image (max 2MB)"),
+    product_name: str | None = Form(default=None),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     """Terima gambar, buat baris scan, jalankan analisis di latar belakang."""
+    normalized_product_name = " ".join((product_name or "").split()) or None
+    if normalized_product_name and len(normalized_product_name) > 150:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Nama produk maksimal 150 karakter.",
+        )
+
     contents = await image.read()
 
     if image.content_type not in ALLOWED_IMAGE_TYPES:
@@ -293,6 +395,7 @@ async def create_scan(
         user_id=current_user.id,
         image_path=image_path,
         status="processing",
+        product_name=normalized_product_name,
     )
     db.add(new_scan)
     db.commit()
@@ -309,9 +412,96 @@ async def create_scan(
             "status": "processing",
             "timestamp": new_scan.created_at.isoformat(),
             "image_url": f"/{image_path}",
+            "product_name": new_scan.product_name,
         },
     }
 
+@router.post("/from-product/{product_id}", response_model=ScanResponse, status_code=200)
+def analyze_catalog_product(
+    product_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not current_user.profile_completed or not current_user.skin_type:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Silakan setup profil kulit Anda terlebih dahulu",
+        )
+
+    product = db.query(Product).filter(Product.id == product_id).first()
+    if product is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Produk tidak ditemukan",
+        )
+    if not product.ingredients_text or not product.ingredients_text.strip():
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Komposisi produk belum tersedia untuk dianalisis",
+        )
+
+    if not ml_runtime.is_ready():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=ml_runtime.unavailable_message(),
+        )
+
+    models = ml_runtime.get_models()
+    ingredients = models.matcher.extract(product.ingredients_text)
+    if not ingredients:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Bahan produk tidak dikenali oleh model analisis",
+        )
+
+    classification = _classify_ingredients(
+        models,
+        current_user,
+        ingredients,
+        catalog=True,
+    )
+    details = classification["details"]
+    scan = Scan(
+        user_id=current_user.id,
+        product_id=product.id,
+        image_path=None,
+        ocr_raw_text=product.ingredients_text,
+        ocr_confidence=None,
+        classification_result=classification["result"],
+        classification_code=classification["result_code"],
+        confidence=classification["confidence"],
+        classification_details=details,
+        status="ready",
+    )
+    db.add(scan)
+    db.commit()
+    db.refresh(scan)
+
+    return {
+        "status": "success",
+        "data": {
+            "scan_id": scan.id,
+            "user_id": current_user.id,
+            "timestamp": scan.created_at.isoformat(),
+            "source": "catalog",
+            "product_id": product.id,
+            "product_name": product.name,
+            "brand": product.brand,
+            "image_url": product.image_url,
+            "ingredients_text": product.ingredients_text,
+            "ocr_result": {
+                "raw_text": product.ingredients_text,
+                "confidence": None,
+                "ingredients_detected": len(ingredients),
+            },
+            "classification": {
+                "result": classification["result"],
+                "result_code": classification["result_code"],
+                "confidence": classification["confidence"],
+                **details,
+            },
+        },
+    }
 
 @router.get("", response_model=ScanListResponse)
 def get_scans(
@@ -325,6 +515,7 @@ def get_scans(
     """
     scans = (
         db.query(Scan)
+        .options(joinedload(Scan.review), joinedload(Scan.product))
         .filter(
             Scan.user_id == current_user.id,
             or_(Scan.status.is_(None), Scan.status != "processing"),
@@ -333,6 +524,13 @@ def get_scans(
         .all()
     )
 
+    saved_ids = {
+        row.scan_id
+        for row in db.query(SavedProduct.scan_id).filter(
+            SavedProduct.user_id == current_user.id
+        ).all()
+    }
+
     return {
         "status": "success",
         "data": {
@@ -340,13 +538,17 @@ def get_scans(
                 {
                     "scan_id": scan.id,
                     "timestamp": scan.created_at.isoformat(),
-                    "product_name": "Unknown Product",  # Future: dari product catalog
-                    "brand": None,
+                    "product_name": scan.product_name
+                    or (scan.product.name if scan.product else None)
+                    or f"Hasil pindai #{scan.id}",
+                    "brand": scan.product.brand if scan.product else None,
                     "status": scan.status or "ready",
                     "result": scan.classification_result,
                     "confidence": scan.confidence,
-                    "has_review": False,  # Future: dari review table
-                    "thumbnail_url": f"/{scan.image_path}",
+                    "has_review": scan.review is not None,
+                    "is_saved": scan.id in saved_ids,
+                    "thumbnail_url": _scan_image_url(scan),
+                    "source": "catalog" if scan.product_id else "scan",
                 }
                 for scan in scans
             ],
@@ -354,6 +556,96 @@ def get_scans(
         },
     }
 
+@router.put("/{scan_id}/review")
+def save_scan_review(
+    scan_id: int,
+    review_data: ScanReviewRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    scan = (
+        db.query(Scan)
+        .filter(Scan.id == scan_id, Scan.user_id == current_user.id)
+        .with_for_update()
+        .first()
+    )
+    if not scan:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Scan tidak ditemukan",
+        )
+
+    review = db.query(Review).filter(Review.scan_id == scan.id).first()
+    verdict = (
+        VerdictEnum.COCOK
+        if review_data.verdict == VerdictEnum.COCOK.value
+        else VerdictEnum.TIDAK_COCOK
+    )
+    comment = review_data.comment.strip() if review_data.comment else None
+    if review is None:
+        review = Review(
+            user_id=current_user.id,
+            product_id=scan.product_id,
+            scan_id=scan.id,
+            rating=review_data.rating,
+            verdict=verdict,
+            comment=comment or None,
+        )
+        db.add(review)
+    else:
+        review.rating = review_data.rating
+        review.verdict = verdict
+        review.comment = comment or None
+
+    db.commit()
+    db.refresh(review)
+
+    return {
+        "status": "success",
+        "data": {
+            "scan_id": scan.id,
+            "review_id": review.id,
+            "rating": review.rating,
+            "verdict": review.verdict.value,
+            "comment": review.comment,
+            "reviewed_at": review.created_at.isoformat(),
+        },
+    }
+
+@router.delete("/{scan_id}/review")
+def delete_scan_review(
+    scan_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    scan = (
+        db.query(Scan)
+        .filter(Scan.id == scan_id, Scan.user_id == current_user.id)
+        .with_for_update()
+        .first()
+    )
+    if not scan:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Scan tidak ditemukan",
+        )
+
+    review = db.query(Review).filter(Review.scan_id == scan.id).first()
+    if review is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Ulasan tidak ditemukan",
+        )
+
+    db.delete(review)
+    db.commit()
+    return {
+        "status": "success",
+        "data": {
+            "scan_id": scan.id,
+            "deleted": True,
+        },
+    }
 
 @router.get("/{scan_id}", response_model=ScanResponse)
 def get_scan_detail(
@@ -364,6 +656,7 @@ def get_scan_detail(
     """Detail satu scan. `status` menentukan apakah hasil sudah tersedia."""
     scan = (
         db.query(Scan)
+        .options(joinedload(Scan.product))
         .filter(Scan.id == scan_id, Scan.user_id == current_user.id)
         .first()
     )
@@ -377,6 +670,16 @@ def get_scan_detail(
     scan_status = scan.status or "ready"
     classification_details = scan.classification_details or {}
 
+    is_saved = (
+        db.query(SavedProduct.id)
+        .filter(
+            SavedProduct.user_id == current_user.id,
+            SavedProduct.scan_id == scan.id,
+        )
+        .first()
+        is not None
+    )
+
     return {
         "status": "success",
         "data": {
@@ -385,7 +688,13 @@ def get_scan_detail(
             "status": scan_status,
             "error": scan.error_message if scan_status == "failed" else None,
             "timestamp": scan.created_at.isoformat(),
-            "image_url": f"/{scan.image_path}",
+            "image_url": _scan_image_url(scan),
+            "product_name": scan.product_name
+            or (scan.product.name if scan.product else None)
+            or f"Hasil pindai #{scan.id}",
+            "brand": scan.product.brand if scan.product else None,
+            "source": "catalog" if scan.product_id else "scan",
+            "is_saved": is_saved,
             "ocr_result": {
                 "raw_text": scan.ocr_raw_text,
                 "confidence": scan.ocr_confidence,
@@ -396,5 +705,37 @@ def get_scan_detail(
                 "confidence": scan.confidence,
                 **classification_details,
             },
+        },
+    }
+
+@router.patch("/{scan_id}", response_model=ScanResponse)
+def update_scan_product_name(
+    scan_id: int,
+    payload: ScanNameUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Beri atau ubah nama produk pada scan milik sendiri."""
+    scan = db.query(Scan).filter(
+        Scan.id == scan_id,
+        Scan.user_id == current_user.id,
+    ).first()
+
+    if not scan:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Scan tidak ditemukan",
+        )
+
+    scan.product_name = payload.product_name
+    db.commit()
+    db.refresh(scan)
+
+    return {
+        "status": "success",
+        "message": "Nama produk diperbarui",
+        "data": {
+            "scan_id": scan.id,
+            "product_name": scan.product_name,
         },
     }

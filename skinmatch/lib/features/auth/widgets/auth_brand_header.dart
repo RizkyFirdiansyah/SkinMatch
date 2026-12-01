@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../theme/auth_style.dart';
 
 /// Bagian atas layar login: logo, lencana, nama, dan deskripsi.
@@ -24,7 +25,7 @@ class AuthBrandHeader extends StatelessWidget {
               ),
             ],
           ),
-          child: const Icon(Icons.eco, size: 38, color: AuthColors.primary),
+          child: Icon(Icons.eco, size: 38, color: AuthColors.primary),
         ),
         const SizedBox(height: 14),
         Container(
@@ -34,13 +35,13 @@ class AuthBrandHeader extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AuthColors.border),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.circle, size: 7, color: AuthColors.primary),
               SizedBox(width: 6),
               Text(
-                'DERMATOLOGIST VERIFIED AI',
+                context.tr('DERMATOLOGIST VERIFIED AI'),
                 style: TextStyle(
                   fontSize: 9,
                   fontWeight: FontWeight.w700,
@@ -52,8 +53,8 @@ class AuthBrandHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        const Text(
-          'SkinMatch',
+        Text(
+          context.tr('SkinMatch'),
           style: TextStyle(
             fontSize: 34,
             fontWeight: FontWeight.w800,
@@ -62,8 +63,10 @@ class AuthBrandHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
-          'Personalisasi Analisis Keamanan Skincare\nBerbasis AI & OCR',
+        Text(
+          context.tr(
+            'Personalisasi Analisis Keamanan Skincare\nBerbasis AI & OCR',
+          ),
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 12,
