@@ -358,7 +358,7 @@ class ApiClient {
     }
   }
 
-  Future<Map<String, dynamic>> updateProfile({
+  Future<Map<String, dynamic>> completeProfileSetup({
     required String name,
     required String skinType,
     required String ageRange,
@@ -374,6 +374,18 @@ class ApiClient {
         'age_range': ageRange,
         'biological_sex': biologicalSex,
       },
+    );
+    return _responseData(response);
+  }
+
+  Future<Map<String, dynamic>> updateSkinType({
+    required String skinType,
+  }) async {
+    final response = await _request(
+      'PUT',
+      '/api/profile',
+      authenticated: true,
+      body: {'skin_type': skinType},
     );
     return _responseData(response);
   }

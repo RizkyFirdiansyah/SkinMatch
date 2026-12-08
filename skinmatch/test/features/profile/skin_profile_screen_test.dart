@@ -1,67 +1,34 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:skinmatch/core/network/api_client.dart';
 import 'package:skinmatch/core/routing/app_router.dart';
 import 'package:skinmatch/features/profile/presentation/skin_profile_screen.dart';
 
 void main() {
-  test('profile update request includes the trimmed name', () async {
-    FlutterSecureStorage.setMockInitialValues({
-      'skinmatch_access_token': 'test-token',
-    });
-    final requests = <http.Request>[];
-    final apiClient = ApiClient(
-      client: MockClient((request) async {
-        requests.add(request);
-        return http.Response(
-          jsonEncode({'status': 'success', 'data': <String, dynamic>{}}),
-          200,
-        );
-      }),
-      storage: const FlutterSecureStorage(),
-      baseUrl: 'http://localhost:8000',
-    );
-    addTearDown(apiClient.close);
-
-    await apiClient.updateProfile(
-      name: '  Nadia Putri  ',
-      skinType: 'kering',
-      ageRange: '18-24',
-      biologicalSex: 'female',
-    );
-
-    expect(requests, hasLength(1));
-    expect(requests.single.url.path, '/api/profile');
-    expect(requests.single.method, 'PUT');
-    expect(jsonDecode(requests.single.body), {
-      'name': 'Nadia Putri',
-      'skin_type': 'kering',
-      'age_range': '18-24',
-      'biological_sex': 'female',
-    });
-  });
-
-  testWidgets('name can be edited and is saved with the skin profile', (
+  testWidgets('initial setup collects demographics before the questionnaire', (
     tester,
   ) async {
-    final apiClient = _ProfileApiClient();
+    final apiClient = _ProfileSetupApiClient();
     final router = GoRouter(
-      initialLocation: AppRoutes.editProfile,
+      initialLocation: AppRoutes.profileSetup,
       routes: [
         GoRoute(
-          path: AppRoutes.editProfile,
+          path: AppRoutes.profileSetup,
           builder: (_, _) => const SkinProfileScreen(),
         ),
         GoRoute(
-          path: AppRoutes.profile,
-          builder: (_, _) => const Scaffold(body: Text('Profile home')),
+          path: AppRoutes.profileSetupQuestionnaire,
+          builder: (_, state) {
+            final details = state.extra as Map<String, String>;
+            return Scaffold(
+              body: Text(
+                '${details['name']} · ${details['age_range']} · '
+                '${details['biological_sex']}',
+              ),
+            );
+          },
         ),
       ],
     );
@@ -76,40 +43,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final nameField = find.byKey(const Key('profile-name-field'));
-    expect(tester.widget<TextField>(nameField).readOnly, isFalse);
-    await tester.enterText(nameField, '  Nadia Putri  ');
+    expect(find.text('Tipe Kulit Biologis'), findsNothing);
+    await tester.tap(find.text('18-24'));
+    await tester.tap(find.text('Pria'));
     await tester.pumpAndSettle();
-    expect(find.text('Nadia Putri'), findsOneWidget);
-
-    await tester.tap(find.text('Simpan Perubahan'));
+    await tester.tap(find.text('Lanjut ke Kuesioner'));
     await tester.pumpAndSettle();
 
-    expect(apiClient.savedName, 'Nadia Putri');
-    expect(find.text('Profile home'), findsOneWidget);
+    expect(find.text('Nadia Putri · 18-24 · MALE'), findsOneWidget);
   });
 }
 
-class _ProfileApiClient extends ApiClient {
-  String? savedName;
-
+class _ProfileSetupApiClient extends ApiClient {
   @override
   Future<Map<String, dynamic>> getProfile() async => {
     'user_id': 1,
-    'name': 'Raihan Daffa',
-    'age_range': '18-24',
-    'biological_sex': 'male',
-    'skin_type': 'kering',
+    'name': 'Nadia Putri',
   };
-
-  @override
-  Future<Map<String, dynamic>> updateProfile({
-    required String name,
-    required String skinType,
-    required String ageRange,
-    required String biologicalSex,
-  }) async {
-    savedName = name;
-    return {'status': 'success'};
-  }
 }

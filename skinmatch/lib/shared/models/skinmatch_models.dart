@@ -4,10 +4,26 @@
 // ── Skin Profile ──────────────────────────────────────────────────────────────
 
 enum BiologicalSkinType {
-  normal('normal', 'Normal', 'Sebum Seimbang, hidrasi optimum 70–85%'),
-  dry('kering', 'Kering', 'Defisit lipid, rentan bersisik & kencang'),
-  oily('berminyak', 'Berminyak', 'Hiper-sebum, kilap dalam 2 jam, pori besar'),
-  sensitive('sensitif', 'Sensitif', 'Epidermis tipis, mudah memerah & perih');
+  normal(
+    'NORMAL',
+    'Normal',
+    'Terasa nyaman, tidak terlalu kering atau berminyak.',
+  ),
+  dry(
+    'DRY',
+    'Kering',
+    'Sering terasa kering atau tertarik, kadang tampak bersisik.',
+  ),
+  oily(
+    'OILY',
+    'Berminyak',
+    'Wajah cepat mengilap, terutama di dahi, hidung, dan dagu.',
+  ),
+  sensitive(
+    'SENSITIVE',
+    'Sensitif',
+    'Mudah merah, gatal, atau perih saat terkena produk tertentu.',
+  );
 
   const BiologicalSkinType(this.code, this.label, this.description);
   final String code;

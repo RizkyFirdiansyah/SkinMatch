@@ -98,7 +98,9 @@ class ProfileScreen extends ConsumerWidget {
           name: name.isEmpty ? context.tr('Pengguna SkinMatch') : name,
           identityLine: identityLine,
           skinType: skinType,
-          onEdit: () => context.go(AppRoutes.editProfile),
+          onRetakeQuestionnaire: () =>
+              context.go(AppRoutes.profileQuestionnaire),
+          onOpenDetails: () => context.go(AppRoutes.profileDetails),
         ),
         const SizedBox(height: 18),
         _ProfileSectionLabel(title: context.tr('AKTIVITAS')),
@@ -130,12 +132,6 @@ class ProfileScreen extends ConsumerWidget {
         const SizedBox(height: 8),
         _ProfileMenuCard(
           children: [
-            _ProfileMenuRow(
-              icon: Icons.person_outline_rounded,
-              title: context.tr('Akun'),
-              subtitle: context.tr('Email akun dan profil kulit'),
-              onTap: () => context.go(AppRoutes.editProfile),
-            ),
             _ProfileMenuRow(
               icon: Icons.tune_rounded,
               title: context.tr('Preferensi'),
@@ -242,13 +238,15 @@ class _ProfileIdentityCard extends StatelessWidget {
     required this.name,
     required this.identityLine,
     required this.skinType,
-    required this.onEdit,
+    required this.onRetakeQuestionnaire,
+    required this.onOpenDetails,
   });
 
   final String name;
   final String identityLine;
   final String skinType;
-  final VoidCallback onEdit;
+  final VoidCallback onRetakeQuestionnaire;
+  final VoidCallback onOpenDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -269,86 +267,99 @@ class _ProfileIdentityCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.primaryAccent.withValues(alpha: 0.55),
-                    width: 2,
-                  ),
-                ),
-                child: CircleAvatar(
-                  backgroundColor: AppColors.statusSafeBg,
-                  child: Text(
-                    initials.isEmpty ? 'U' : initials,
-                    style: AppTypography.headingMedium.copyWith(
-                      color: AppColors.primaryAccent,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.labelLarge.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w700,
+          InkWell(
+            key: const Key('profile-identity-details'),
+            onTap: onOpenDetails,
+            borderRadius: BorderRadius.circular(14),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.primaryAccent.withValues(alpha: 0.55),
+                        width: 2,
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      identityLine,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
-                        fontSize: 10,
+                    child: CircleAvatar(
+                      backgroundColor: AppColors.statusSafeBg,
+                      child: Text(
+                        initials.isEmpty ? 'U' : initials,
+                        style: AppTypography.headingMedium.copyWith(
+                          color: AppColors.primaryAccent,
+                        ),
                       ),
                     ),
-                    if (skinType.isNotEmpty) ...[
-                      const SizedBox(height: 5),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.statusSafeBg,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          '${context.tr('Kulit')} ${context.tr(skinType)}',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.primaryAccent,
-                            fontSize: 9,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.labelLarge.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                      ),
-                    ],
-                  ],
-                ),
+                        const SizedBox(height: 3),
+                        Text(
+                          identityLine,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textSecondary,
+                            fontSize: 10,
+                          ),
+                        ),
+                        if (skinType.isNotEmpty) ...[
+                          const SizedBox(height: 5),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.statusSafeBg,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              '${context.tr('Kulit')} ${context.tr(skinType)}',
+                              style: AppTypography.labelSmall.copyWith(
+                                color: AppColors.primaryAccent,
+                                fontSize: 9,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.textTertiary,
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             height: 40,
             child: OutlinedButton.icon(
-              onPressed: onEdit,
-              icon: const Icon(Icons.edit_outlined, size: 16),
-              label: Text(context.tr('Edit Profil')),
+              onPressed: onRetakeQuestionnaire,
+              icon: const Icon(Icons.refresh_rounded, size: 16),
+              label: Text(context.tr('Ulangi Kuesioner')),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primaryAccent,
                 side: BorderSide(color: AppColors.primaryAccent),

@@ -35,11 +35,12 @@ void main() {
     expect(find.text('Lihat semua'), findsOneWidget);
     expect(find.text('Cari Produk'), findsOneWidget);
     expect(find.text('Belum ada hasil pindai'), findsOneWidget);
+    expect(find.text('Ulangi Kuesioner'), findsOneWidget);
 
     await tester.tap(find.byType(CircleAvatar));
     await tester.pumpAndSettle();
     expect(find.text('Siti'), findsOneWidget);
-    expect(find.text('Edit Profil'), findsOneWidget);
+    expect(find.text('Profil'), findsOneWidget);
     expect(find.text('Keluar'), findsOneWidget);
     expect(find.text('Pengaturan'), findsNothing);
   });

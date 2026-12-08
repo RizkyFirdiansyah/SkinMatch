@@ -153,8 +153,8 @@ class _HomeHeader extends ConsumerWidget {
           ),
           onSelected: (action) async {
             switch (action) {
-              case _ProfileMenuAction.editProfile:
-                context.go(AppRoutes.editProfile);
+              case _ProfileMenuAction.profile:
+                context.go(AppRoutes.profile);
               case _ProfileMenuAction.logout:
                 await _logout(context, ref);
             }
@@ -198,10 +198,10 @@ class _HomeHeader extends ConsumerWidget {
             ),
             const PopupMenuDivider(),
             PopupMenuItem<_ProfileMenuAction>(
-              value: _ProfileMenuAction.editProfile,
+              value: _ProfileMenuAction.profile,
               child: _ProfileMenuLabel(
-                icon: Icons.edit_outlined,
-                label: context.tr('Edit Profil'),
+                icon: Icons.person_outline_rounded,
+                label: context.tr('Profil'),
               ),
             ),
             const PopupMenuDivider(),
@@ -254,7 +254,7 @@ class _HomeHeader extends ConsumerWidget {
   }
 }
 
-enum _ProfileMenuAction { editProfile, logout }
+enum _ProfileMenuAction { profile, logout }
 
 class _ProfileMenuLabel extends StatelessWidget {
   const _ProfileMenuLabel({
@@ -409,8 +409,8 @@ class _ProfileSummary extends StatelessWidget {
             ),
           ),
           TextButton(
-            onPressed: () => context.go(AppRoutes.editProfile),
-            child: Text(context.tr('Ubah')),
+            onPressed: () => context.go(AppRoutes.profileQuestionnaire),
+            child: Text(context.tr('Ulangi Kuesioner')),
           ),
         ],
       ),
