@@ -53,13 +53,16 @@ def analyze_ingredients(
     risky: list[dict[str, Any]] = []
 
     for name in ingredients:
+        # Beberapa kanonik lexicon hasil scrape berawalan "+" (mis. "+fragrance");
+        # buang hanya untuk tampilan, pencarian aturan tetap pakai nama asli.
+        display = name.strip().lstrip("+").strip() or name
         rule = rules.get(name.strip().lower())
         if rule and _applies(rule, skin_type):
             function = rule.get("function") or DEFAULT_SAFE_FUNCTION
             note = rule.get("risk_note") or ""
             risky.append(
                 {
-                    "name": name,
+                    "name": display,
                     "function": f"{function}{RISKY_SEPARATOR}{note}".strip(RISKY_SEPARATOR),
                     "risk_level": "risky",
                     "risk_skin_types": list(rule.get("risk_skin_types") or []),
@@ -71,7 +74,7 @@ def analyze_ingredients(
 
         safe.append(
             {
-                "name": name,
+                "name": display,
                 "function": (rule or {}).get("function") or DEFAULT_SAFE_FUNCTION,
                 "risk_level": "safe",
             }

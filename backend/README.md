@@ -75,6 +75,7 @@ DATABASE_URL=mysql+pymysql://root:PASSWORD_KAMU@localhost:3306/skinmatch
 SECRET_KEY=hasil-generate-di-bawah
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_DAYS=30
+ALLOWED_ORIGINS=*
 ```
 
 Generate `SECRET_KEY`:
@@ -86,6 +87,7 @@ python -c "import secrets; print(secrets.token_hex(32))"
 - Kalau password MySQL mengandung `@`, `:`, atau `/`, encode dulu (contoh `@` → `%40`).
 - `.env` **tidak boleh** di-commit — sudah masuk `.gitignore`.
 - Tanpa `.env`, server gagal start dengan `ValidationError: DATABASE_URL Field required`.
+- `ALLOWED_ORIGINS` menerima daftar origin dipisah koma (`http://localhost:3000,https://app.example.com`). `*` = semua origin; saat wildcard, credentials CORS otomatis dimatikan karena browser menolak kombinasinya.
 
 ---
 
@@ -122,6 +124,16 @@ Kalau muncul `Multiple head revisions are present`, jalankan `alembic heads` lal
 **Jangan** memakai `Base.metadata.create_all()` — tabel jadi tidak punya riwayat migrasi dan Alembic akan error di kemudian hari.
 
 Setiap kali habis `git pull` dan ada file baru di `alembic/versions/`, ulangi `alembic upgrade head`.
+
+Database kosong sekarang bisa disiapkan penuh dari nol: `20261201_baseline_users_scans` membuat tabel `users` dan `scans` lebih dulu, dan `alembic/env.py` membuat `alembic_version` dengan `VARCHAR(64)` agar revision ID panjang tidak gagal.
+
+Isi katalog produk (100 baris dari `data/products.csv`):
+
+```powershell
+.\.venv\Scripts\python.exe -m app.import_products
+```
+
+Kategori yang belum ada dibuat otomatis dari kolom `category` di CSV. Jalankan lagi dengan `--update` kalau CSV berubah.
 
 ### Scans
 - `POST /api/scans` - Upload gambar; analisis berjalan di latar belakang, balasan **202** (require auth)

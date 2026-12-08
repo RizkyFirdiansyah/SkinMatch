@@ -11,8 +11,9 @@ __pycache__/
 .env
 .env.local
 
-# Uploads
-uploads/
+# Uploads: foto produk ikut repo, unggahan pengguna tidak
+uploads/*
+!uploads/products/
 
 # IDE
 .vscode/

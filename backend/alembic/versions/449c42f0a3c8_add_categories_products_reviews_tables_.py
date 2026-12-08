@@ -13,7 +13,8 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = '449c42f0a3c8'
-down_revision: Union[str, Sequence[str], None] = None
+# `users` dan `scans` sekarang dibuat oleh migration baseline (20261201).
+down_revision: Union[str, Sequence[str], None] = '20261201_baseline_users_scans'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

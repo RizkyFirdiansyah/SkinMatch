@@ -14,12 +14,13 @@ dibersihkan otomatis.
 from __future__ import annotations
 
 import logging
-import os
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
+from pathlib import Path
 
+import os
 import cv2
 import numpy as np
 from fastapi import (
@@ -35,6 +36,7 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import get_current_user
+from app import paths
 from app.database import SessionLocal, get_db
 from app.models.product import Product
 from app.models.review import Review, VerdictEnum
@@ -47,6 +49,7 @@ from app.skinmatch_ml import runtime as ml_runtime
 from app.skinmatch_ml.classify.model import predict_scores
 from app.skinmatch_ml.ocr.engine import extract_text
 from app.skinmatch_ml.text.validate import check_ingredient_list
+from app.skinmatch_ml.text.ingredient_safety import analyze_ingredients, build_warnings
 
 logger = logging.getLogger(__name__)
 
@@ -132,31 +135,16 @@ def _classify_ingredients(
         f"Produk ini {'cocok' if is_suitable else 'kurang cocok'} untuk kulit "
         f"{current_user.skin_type.value} Anda berdasarkan analisis bahan aktif."
     )
-    ingredient_items = [
-        {
-            "name": ingredient,
-            "function": (
-                "Nama bahan dari komposisi katalog; model menilai kecocokan "
-                "formula secara keseluruhan."
-                if catalog
-                else "Active / Ingredient"
-            ),
-            "risk_level": "unknown" if catalog else "safe",
-        }
-        for ingredient in ingredients
-    ]
-    ingredients_analysis = (
-        {"safe": [], "risky": [], "unknown": ingredient_items}
-        if catalog
-        else {"safe": ingredient_items, "risky": [], "unknown": []}
+    ingredients_analysis = analyze_ingredients(
+        ingredients, current_user.skin_type.value, models.rules
     )
     warnings = [] if is_suitable else [
         "Komposisi bahan kurang selaras dengan tipe kulit Anda."
     ]
+    warnings.extend(build_warnings(ingredients_analysis["risky"]))
     if catalog:
         warnings.append(
-            "Analisis menggunakan bahan yang dikenali dari data katalog; "
-            "hasil ini bukan penilaian keamanan tiap bahan."
+            "Analisis memakai komposisi bahan dari data katalog produk."
         )
 
     if catalog:
@@ -192,7 +180,10 @@ def _analyze_image(image_path: str, skin_type_value: str) -> dict:
     """Jalankan OCR + lexicon + klasifikasi. Dipanggil dari worker thread."""
     models = ml_runtime.get_models()
 
-    image = cv2.imread(image_path, cv2.IMREAD_COLOR)
+    image_file = Path(image_path)
+    if not image_file.is_absolute():
+        image_file = paths.BASE_DIR / image_file
+    image = cv2.imread(str(image_file), cv2.IMREAD_COLOR)
     if image is None:
         raise ValueError("gambar tidak dapat dibaca")
     image = _resize_for_ocr(image)
@@ -253,23 +244,19 @@ def _analyze_image(image_path: str, skin_type_value: str) -> dict:
         f"{skin_type_value} Anda berdasarkan analisis bahan aktif."
     )
 
-    safe_list = [
-        {"name": ing, "function": "Active / Ingredient", "risk_level": "safe"}
-        for ing in extracted_ingredients
-    ]
+    ingredients_analysis = analyze_ingredients(
+        extracted_ingredients, skin_type_value, models.rules
+    )
     warnings = (
         []
         if is_suitable
         else ["Komposisi bahan kurang selaras dengan tipe kulit Anda."]
     )
+    warnings.extend(build_warnings(ingredients_analysis["risky"]))
 
     classification_details = {
         "explanation": explanation,
-        "ingredients_analysis": {
-            "safe": safe_list,
-            "risky": [],
-            "unknown": [],
-        },
+        "ingredients_analysis": ingredients_analysis,
         "warnings": warnings,
         "recommendations": (
             "Produk ini aman digunakan"
@@ -499,11 +486,11 @@ async def create_scan(
         else image.content_type.split("/")[-1]
     )
     filename = f"{uuid.uuid4()}.{extension}"
-    upload_dir = "uploads/scans"
-    os.makedirs(upload_dir, exist_ok=True)
-    filepath = os.path.join(upload_dir, filename)
-    # Simpan sebagai path URL (forward slash) agar konsisten lintas OS
-    image_path = f"{upload_dir}/{filename}"
+    upload_dir = paths.SCAN_IMAGE_DIR
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    filepath = upload_dir / filename
+    # Kolom DB menyimpan path URL (forward slash) agar konsisten lintas OS.
+    image_path = f"uploads/scans/{filename}"
 
     with open(filepath, "wb") as handle:
         handle.write(contents)
@@ -627,14 +614,16 @@ def get_scans(
 ):
     """Riwayat scan milik pengguna, terbaru lebih dulu.
 
-    Scan yang masih diproses dan scan tanpa daftar bahan disembunyikan:
-    keduanya belum/tidak menghasilkan analisis yang layak ditampilkan.
+    Hanya scan foto pengguna yang ditampilkan. Analisis katalog (`product_id`
+    terisi) tetap tersimpan untuk fitur produk tersimpan, tetapi tidak masuk
+    riwayat scan. Scan yang masih diproses atau ditolak tanpa hasil disembunyikan.
     """
     scans = (
         db.query(Scan)
         .options(joinedload(Scan.review), joinedload(Scan.product))
         .filter(
             Scan.user_id == current_user.id,
+            Scan.product_id.is_(None),
             or_(
                 Scan.status.is_(None),
                 ~Scan.status.in_(["processing", "invalid"]),
