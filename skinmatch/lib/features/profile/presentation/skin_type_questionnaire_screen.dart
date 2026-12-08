@@ -79,13 +79,13 @@ class _SkinTypeQuestionnaireScreenState
     try {
       final api = ref.read(apiClientProvider);
       if (widget.returnToProfile) {
-        await api.updateSkinType(skinType: _result.label);
+        await api.updateSkinType(skinType: _result.label.toLowerCase());
       } else {
         await api.completeProfileSetup(
           name: widget.initialName!,
           ageRange: widget.initialAgeRange!,
           biologicalSex: widget.initialBiologicalSex!,
-          skinType: _result.label,
+          skinType: _result.label.toLowerCase(),
         );
       }
       if (mounted) {

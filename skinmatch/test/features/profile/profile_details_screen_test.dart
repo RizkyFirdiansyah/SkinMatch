@@ -12,8 +12,8 @@ void main() {
     'user_id': 42,
     'name': 'Nadia Putri',
     'age_range': '18-24',
-    'biological_sex': 'FEMALE',
-    'skin_type': 'Kering',
+    'biological_sex': 'female',
+    'skin_type': 'kering',
   };
 
   testWidgets('profile identity opens read-only profile details', (

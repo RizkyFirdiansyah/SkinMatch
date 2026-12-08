@@ -416,6 +416,8 @@ class AppLocalizations {
     'Sensitif': 'Sensitive',
     'Female': 'Female',
     'Male': 'Male',
+    'Wanita': 'Female',
+    'Pria': 'Male',
     'Kulit': 'Skin',
     'Beranda': 'Home',
     'Cari': 'Search',

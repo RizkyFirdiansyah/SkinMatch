@@ -5,22 +5,22 @@
 
 enum BiologicalSkinType {
   normal(
-    'NORMAL',
+    'normal',
     'Normal',
     'Terasa nyaman, tidak terlalu kering atau berminyak.',
   ),
   dry(
-    'DRY',
+    'kering',
     'Kering',
     'Sering terasa kering atau tertarik, kadang tampak bersisik.',
   ),
   oily(
-    'OILY',
+    'berminyak',
     'Berminyak',
     'Wajah cepat mengilap, terutama di dahi, hidung, dan dagu.',
   ),
   sensitive(
-    'SENSITIVE',
+    'sensitif',
     'Sensitif',
     'Mudah merah, gatal, atau perih saat terkena produk tertentu.',
   );
@@ -50,8 +50,8 @@ enum AgeRange {
 }
 
 enum BiologicalSex {
-  female('female', 'Female'),
-  male('male', 'Male');
+  female('female', 'Wanita'),
+  male('male', 'Pria');
 
   const BiologicalSex(this.code, this.label);
   final String code;

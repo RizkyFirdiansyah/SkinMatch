@@ -32,12 +32,12 @@ void main() {
       );
       addTearDown(apiClient.close);
 
-      await apiClient.updateSkinType(skinType: 'Sensitif');
+      await apiClient.updateSkinType(skinType: 'sensitif');
 
       expect(requests, hasLength(1));
       expect(requests.single.url.path, '/api/profile');
       expect(requests.single.method, 'PUT');
-      expect(jsonDecode(requests.single.body), {'skin_type': 'Sensitif'});
+      expect(jsonDecode(requests.single.body), {'skin_type': 'sensitif'});
     },
   );
 
@@ -62,15 +62,15 @@ void main() {
     await apiClient.completeProfileSetup(
       name: 'Nadia Putri',
       ageRange: '18-24',
-      biologicalSex: 'FEMALE',
-      skinType: 'Kering',
+      biologicalSex: 'female',
+      skinType: 'kering',
     );
 
     expect(jsonDecode(requests.single.body), {
       'name': 'Nadia Putri',
-      'skin_type': 'Kering',
+      'skin_type': 'kering',
       'age_range': '18-24',
-      'biological_sex': 'FEMALE',
+      'biological_sex': 'female',
     });
   });
 
@@ -128,7 +128,7 @@ void main() {
     await tester.tap(find.text('Simpan ke Profil'));
     await tester.pumpAndSettle();
 
-    expect(apiClient.savedSkinType, 'Berminyak');
+    expect(apiClient.savedSkinType, 'berminyak');
     expect(apiClient.completedSetup, isTrue);
     expect(find.text('Home screen'), findsOneWidget);
   });
@@ -182,7 +182,7 @@ void main() {
     await tester.tap(find.text('Simpan ke Profil'));
     await tester.pumpAndSettle();
 
-    expect(apiClient.savedSkinType, 'Normal');
+    expect(apiClient.savedSkinType, 'normal');
     expect(apiClient.completedSetup, isFalse);
     expect(find.text('Profile screen'), findsOneWidget);
   });

@@ -50,7 +50,7 @@ void main() {
     await tester.tap(find.text('Lanjut ke Kuesioner'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nadia Putri · 18-24 · MALE'), findsOneWidget);
+    expect(find.text('Nadia Putri · 18-24 · male'), findsOneWidget);
   });
 }
 

@@ -55,7 +55,7 @@ class _ProfileDetailsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sex = switch (profile['biological_sex']) {
+    final sex = switch (profile['biological_sex']?.toString().toUpperCase()) {
       'FEMALE' => 'Wanita',
       'MALE' => 'Pria',
       _ => '—',
@@ -66,7 +66,7 @@ class _ProfileDetailsContent extends StatelessWidget {
         : 'th';
     final skinType = profile['skin_type']?.toString() ?? '—';
     final skinTypes = BiologicalSkinType.values
-        .where((type) => type.label == skinType)
+        .where((type) => type.code == skinType)
         .toList();
 
     return ListView(
@@ -113,7 +113,7 @@ class _ProfileDetailsContent extends StatelessWidget {
           rows: [
             _ReadOnlyDetail(
               label: context.tr('Tipe Kulit'),
-              value: context.tr(skinType),
+              value: skinTypes.isEmpty ? '—' : context.tr(skinTypes.first.label),
             ),
           ],
           footer: skinTypes.isEmpty
