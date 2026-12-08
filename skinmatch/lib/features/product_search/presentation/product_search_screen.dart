@@ -510,7 +510,9 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
     if (_products.isEmpty) {
       return Center(
         child: Text(
-          context.tr('Produk tidak ditemukan. Coba ubah kata kunci atau filter.'),
+          context.tr(
+            'Produk tidak ditemukan. Coba ubah kata kunci atau filter.',
+          ),
           textAlign: TextAlign.center,
         ),
       );
@@ -671,10 +673,7 @@ class _ProductResultCard extends StatelessWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     else
-                      Icon(
-                        Icons.chevron_right,
-                        color: AppColors.primaryAccent,
-                      ),
+                      Icon(Icons.chevron_right, color: AppColors.primaryAccent),
                   ],
                 ),
                 if (visibleIngredients.isNotEmpty ||
@@ -705,25 +704,6 @@ class _ProductResultCard extends StatelessWidget {
                     ],
                   ),
                 ],
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Text(
-                      context.tr('Analisis dengan ML'),
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.primaryAccent,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Icon(
-                      Icons.auto_awesome,
-                      size: 15,
-                      color: AppColors.primaryAccent,
-                    ),
-                  ],
-                ),
               ],
             ),
           ),

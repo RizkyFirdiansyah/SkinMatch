@@ -38,13 +38,21 @@ class _LoginFormState extends ConsumerState<LoginForm> {
 
     setState(() => _isLoading = true);
     try {
-      final user = await ref.read(apiClientProvider).login(
+      final api = ref.read(apiClientProvider);
+      final user = await api.login(
         email: _idController.text.trim(),
         password: _passwordController.text,
       );
       if (!mounted) return;
+      final profile = user['profile_completed'] == true
+          ? await api.getProfile()
+          : user;
+      if (!mounted) return;
       context.go(
-        user['profile_completed'] == true
+        profile['profile_completed'] == true &&
+                profile['skin_type'] != null &&
+                profile['age_range'] != null &&
+                profile['biological_sex'] != null
             ? AppRoutes.home
             : AppRoutes.profileSetup,
       );
@@ -102,7 +110,10 @@ class _LoginFormState extends ConsumerState<LoginForm> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(context.tr('Ingat saya'), style: const TextStyle(fontSize: 12)),
+              Text(
+                context.tr('Ingat saya'),
+                style: const TextStyle(fontSize: 12),
+              ),
               const Spacer(),
               GestureDetector(
                 onTap: () => context.push(AppRoutes.forgotPassword),

@@ -19,11 +19,11 @@ class _Setup {
     FakeGalleryGateway? gallery,
     FakeAnalysisService? analysis,
     FakeSettingsLauncher? settings,
-  })  : camera = camera ?? FakeCameraGateway(),
-        compressor = compressor ?? FakeImageCompressor(),
-        gallery = gallery ?? FakeGalleryGateway(),
-        analysis = analysis ?? FakeAnalysisService(),
-        settings = settings ?? FakeSettingsLauncher();
+  }) : camera = camera ?? FakeCameraGateway(),
+       compressor = compressor ?? FakeImageCompressor(),
+       gallery = gallery ?? FakeGalleryGateway(),
+       analysis = analysis ?? FakeAnalysisService(),
+       settings = settings ?? FakeSettingsLauncher();
 
   final FakeCameraGateway camera;
   final FakeImageCompressor compressor;
@@ -34,28 +34,23 @@ class _Setup {
   late final GoRouter router = GoRouter(
     initialLocation: '/scan',
     routes: [
-      GoRoute(
-        path: '/scan',
-        builder: (context, state) => const CameraScreen(),
-      ),
+      GoRoute(path: '/scan', builder: (context, state) => const CameraScreen()),
       GoRoute(
         path: '/analysis/:id',
         builder: (context, state) => Scaffold(
-          body: Center(
-            child: Text('RESULT:${state.pathParameters['id']}'),
-          ),
+          body: Center(child: Text('RESULT:${state.pathParameters['id']}')),
         ),
       ),
     ],
   );
 
   List<Override> get overrides => [
-        cameraGatewayProvider.overrideWithValue(camera),
-        imageCompressorProvider.overrideWithValue(compressor),
-        galleryGatewayProvider.overrideWithValue(gallery),
-        analysisServiceProvider.overrideWithValue(analysis),
-        openAppSettingsProvider.overrideWithValue(settings.call),
-      ];
+    cameraGatewayProvider.overrideWithValue(camera),
+    imageCompressorProvider.overrideWithValue(compressor),
+    galleryGatewayProvider.overrideWithValue(gallery),
+    analysisServiceProvider.overrideWithValue(analysis),
+    openAppSettingsProvider.overrideWithValue(settings.call),
+  ];
 
   Future<void> pump(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -99,8 +94,9 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('menampilkan panduan dan galeri saat izin kamera ditolak',
-      (tester) async {
+  testWidgets('menampilkan panduan dan galeri saat izin kamera ditolak', (
+    tester,
+  ) async {
     final setup = _Setup(
       camera: FakeCameraGateway(
         initializeFailure: const ScannerFailure(
@@ -121,8 +117,9 @@ void main() {
     expect(find.text('Izin kamera diperlukan'), findsOneWidget);
   });
 
-  testWidgets('izin ditolak permanen membuka pengaturan aplikasi',
-      (tester) async {
+  testWidgets('izin ditolak permanen membuka pengaturan aplikasi', (
+    tester,
+  ) async {
     final setup = _Setup(
       camera: FakeCameraGateway(
         initializeFailure: const ScannerFailure(
@@ -163,8 +160,9 @@ void main() {
     expect(setup.camera.initializeCalls, 1);
   });
 
-  testWidgets('capture memproses gambar lalu membuka halaman hasil',
-      (tester) async {
+  testWidgets('capture memproses gambar lalu membuka halaman hasil', (
+    tester,
+  ) async {
     final setup = _Setup();
     await setup.pump(tester);
 
@@ -203,6 +201,21 @@ void main() {
     expect(find.text('RESULT:test-scan-001'), findsOneWidget);
   });
 
+  testWidgets('lanjutkan analisis menolak nama kosong', (tester) async {
+    final setup = _Setup();
+    await setup.pump(tester);
+
+    await tester.tap(find.byKey(const Key('scanner-capture-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('scanner-continue-analysis')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nama produk wajib diisi.'), findsOneWidget);
+    expect(find.byKey(const Key('scanner-product-name-field')), findsOneWidget);
+    expect(setup.analysis.submitCalls, 0);
+    expect(find.byIcon(Icons.auto_awesome_outlined), findsNothing);
+  });
+
   testWidgets('capture menunggu pilihan nama sebelum mengirim satu scan', (
     tester,
   ) async {
@@ -224,8 +237,9 @@ void main() {
     expect(find.text('RESULT:test-scan-001'), findsOneWidget);
   });
 
-  testWidgets('memilih gambar galeri memproses dan membuka hasil',
-      (tester) async {
+  testWidgets('memilih gambar galeri memproses dan membuka hasil', (
+    tester,
+  ) async {
     final setup = _Setup();
     setup.gallery.nextPath = 'gallery.jpg';
     await setup.pump(tester);
@@ -253,8 +267,9 @@ void main() {
     expect(find.byKey(const Key('fake-camera-preview')), findsOneWidget);
   });
 
-  testWidgets('kegagalan torch menampilkan snackbar dan tidak mengubah ikon',
-      (tester) async {
+  testWidgets('kegagalan torch menampilkan snackbar dan tidak mengubah ikon', (
+    tester,
+  ) async {
     final setup = _Setup();
     setup.camera.torchFailure = const ScannerFailure(
       ScannerErrorCode.torchUnavailable,
