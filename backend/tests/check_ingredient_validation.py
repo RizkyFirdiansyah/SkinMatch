@@ -63,6 +63,21 @@ CASES = [
         "not_inci",
         0,
     ),
+    (
+        "kandungan pemasaran sebelum daftar bahan",
+        "Diperkaya kandungan ekstrak Japanese Mugwort untuk melindungi kulit. "
+        "Ingredients: Aqua, Glycerin, Niacinamide, Panthenol",
+        95.0,
+        None,
+        4,
+    ),
+    (
+        "penanda salah baca OCR",
+        "Ingredlents: Aqua, Glycerin, Niacinamide",
+        95.0,
+        None,
+        3,
+    ),
 ]
 
 

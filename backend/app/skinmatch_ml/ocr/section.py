@@ -24,10 +24,15 @@ import re
 
 # Penanda awal blok komposisi. "bahan" ditaruh paling akhir karena kata itu
 # sering muncul lebih awal dalam kalimat pemasaran berbahasa Indonesia.
+# `ingred[il]ents?` menampung salah baca OCR yang umum: "Ingredlents".
 MARKER_AWAL = re.compile(
-    r"\b(ingredients?|komposisi|composition|kandungan|bahan)\b",
+    r"\b(ingred[il]ents?|komposisi|composition|kandungan|bahan)\b",
     re.IGNORECASE,
 )
+
+# Penanda yang benar-benar menamai daftar bahan (bukan kata pemasaran).
+def _is_strong_marker(marker: str) -> bool:
+    return marker.startswith("ingred") or marker in {"komposisi", "composition"}
 
 # Penanda akhir: apa pun setelah ini bukan bagian daftar bahan.
 MARKER_AKHIR = re.compile(
@@ -51,10 +56,39 @@ MARKER_AKHIR = re.compile(
 )
 
 
+def _block_from(text: str, start: int) -> str:
+    """Ambil blok mulai `start` sampai penanda akhir berikutnya."""
+    sisa = text[start:]
+    akhir = MARKER_AKHIR.search(sisa, pos=1)
+    if akhir is not None:
+        sisa = sisa[: akhir.start()]
+    return sisa.strip(" ,;:-")
+
+
+def _block_score(block: str, marker: str) -> tuple[int, bool, int]:
+    """Pilih blok yang paling mirip daftar bahan.
+
+    Daftar INCI dipisah koma, sedangkan kalimat pemasaran hampir tidak punya
+    koma. Panjang blok jadi penentu terakhir saat koma sama-sama tidak ada.
+    """
+    return (block.count(","), _is_strong_marker(marker), len(block))
+
+
 def find_block_start(text: str) -> int | None:
-    """Indeks awal blok komposisi, atau None bila penanda tidak ditemukan."""
-    match = MARKER_AWAL.search(text)
-    return match.start() if match else None
+    """Indeks awal blok komposisi terbaik, atau None bila tidak ada penanda.
+
+    Kata seperti "kandungan" dan "bahan" juga muncul di kalimat pemasaran
+    sebelum daftar sebenarnya (mis. "Diperkaya kandungan ekstrak ..."), jadi
+    semua kemunculan penanda dinilai, bukan hanya yang pertama.
+    """
+    best_start = None
+    best_score = None
+    for match in MARKER_AWAL.finditer(text):
+        block = _block_from(text, match.start())
+        score = _block_score(block, match.group(0).lower())
+        if best_score is None or score > best_score:
+            best_start, best_score = match.start(), score
+    return best_start
 
 
 def extract_ingredients_block(text: str) -> tuple[str, bool]:
@@ -68,15 +102,9 @@ def extract_ingredients_block(text: str) -> tuple[str, bool]:
 
     start = find_block_start(text)
     if start is not None:
-        sisa = text[start:]
-        akhir = MARKER_AKHIR.search(sisa, pos=1)
-        if akhir is not None:
-            sisa = sisa[: akhir.start()]
-        return sisa.strip(" ,;:-"), True
+        return _block_from(text, start), True
 
     # Tanpa penanda awal: tetap potong ekornya bila ada. Untuk teks acuan
     # (anotasi manusia) ini tidak mengubah apa pun karena teksnya sudah bersih.
-    akhir = MARKER_AKHIR.search(text, pos=1)
-    if akhir is not None and akhir.start() > 0:
-        text = text[: akhir.start()]
-    return text.strip(" ,;:-"), False
+    block = _block_from(text, 0)
+    return block, False
