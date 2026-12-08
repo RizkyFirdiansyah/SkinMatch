@@ -136,4 +136,29 @@ void main() {
     expect(result.verdict.label, 'Cocok');
     expect(calls, 3);
   });
+
+  test('scanDetailProvider mencoba lagi setelah koneksi putus sesaat',
+      () async {
+    var calls = 0;
+    final client = buildClient((_) async {
+      calls++;
+      if (calls == 1) {
+        throw http.ClientException('koneksi terputus');
+      }
+      return jsonResponse(readyPayload());
+    });
+
+    final container = ProviderContainer(
+      overrides: [apiClientProvider.overrideWithValue(client)],
+    );
+    addTearDown(container.dispose);
+
+    final subscription = container.listen(scanDetailProvider('7'), (_, _) {});
+    addTearDown(subscription.close);
+
+    final result = await container.read(scanDetailProvider('7').future);
+
+    expect(result.verdict.label, 'Cocok');
+    expect(calls, 2);
+  });
 }

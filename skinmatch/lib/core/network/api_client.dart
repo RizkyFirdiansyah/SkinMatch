@@ -761,13 +761,25 @@ final scanDetailProvider =
     // ~60 detik: cukup untuk OCR pada perangkat lambat, tetapi tidak
     // menggantung selamanya bila worker gagal tanpa memperbarui status.
     const maxAttempts = 75;
+    // Koneksi HP bisa putus sesaat saat polling; jangan langsung menyerah.
+    const maxNetworkFailures = 3;
+    var networkFailures = 0;
 
     for (var attempt = 0; attempt < maxAttempts; attempt++) {
       if (disposed) throw const ScanProcessingException();
       try {
         return await client.getScanDetail(scanId);
       } on ScanProcessingException {
+        networkFailures = 0;
         if (attempt + 1 >= maxAttempts) break;
+        await Future<void>.delayed(interval);
+      } on ApiException catch (error) {
+        // statusCode null = gagal koneksi, bukan balasan HTTP dari server.
+        if (error.statusCode != null ||
+            networkFailures + 1 >= maxNetworkFailures) {
+          rethrow;
+        }
+        networkFailures++;
         await Future<void>.delayed(interval);
       }
     }
