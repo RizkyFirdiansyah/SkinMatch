@@ -39,7 +39,7 @@ def update_profile(
     """
     
     # Validate skin type
-    valid_types = ["Normal", "Kering", "Berminyak", "Sensitif"]
+    valid_types = ["normal", "kering", "berminyak", "sensitif"]
     if request.skin_type not in valid_types:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

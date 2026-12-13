@@ -5,10 +5,10 @@ from app.database import Base
 import enum
 
 class SkinTypeEnum(str, enum.Enum):
-    NORMAL = "Normal"
-    KERING = "Kering"
-    BERMINYAK = "Berminyak"
-    SENSITIF = "Sensitif"
+    NORMAL = "normal"
+    KERING = "kering"
+    BERMINYAK = "berminyak"
+    SENSITIF = "sensitif"
 
 class User(Base):
     __tablename__ = "users"

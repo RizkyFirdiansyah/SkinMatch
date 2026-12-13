@@ -63,14 +63,6 @@ ALLOWED_IMAGE_TYPES = {
 # recognisi jauh lebih cepat (foto galeri bisa 4000x3000).
 OCR_MAX_SHORT_SIDE = 1080
 
-# Pemetaan tipe kulit pengguna ke label model.
-SKIN_TYPE_LABELS = {
-    "Normal": "Normal",
-    "Kering": "Kering",
-    "Sensitif": "Sensitif",
-    "Berminyak": "Berminyak_Berjerawat",
-}
-
 # Satu worker saja: OCR memakai seluruh inti CPU, menjalankan beberapa sekaligus
 # hanya membuat semuanya lebih lambat dan mengunci server.
 _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="scan-ocr")
