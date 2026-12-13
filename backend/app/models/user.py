@@ -26,7 +26,13 @@ class User(Base):
     name = Column(String(100), nullable=False)
     email = Column(String(100), unique=True, index=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
-    skin_type = Column(Enum(SkinTypeEnum), nullable=True)
+    skin_type = Column(
+        Enum(
+            SkinTypeEnum,
+            values_callable=lambda enum_type: [member.value for member in enum_type],
+        ),
+        nullable=True,
+    )
     age_range = Column(String(10), nullable=True)
     biological_sex = Column(String(10), nullable=True)
     profile_completed = Column(Boolean, default=False)
