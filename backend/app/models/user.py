@@ -10,6 +10,15 @@ class SkinTypeEnum(str, enum.Enum):
     BERMINYAK = "berminyak"
     SENSITIF = "sensitif"
 
+    @classmethod
+    def _missing_(cls, value):
+        if isinstance(value, str):
+            val = value.strip().lower()
+            for member in cls:
+                if member.value == val:
+                    return member
+        return super()._missing_(value)
+
 class User(Base):
     __tablename__ = "users"
     
