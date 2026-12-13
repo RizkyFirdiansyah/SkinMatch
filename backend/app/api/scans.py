@@ -42,9 +42,8 @@ from app.models.user import User
 from app.schemas.review import ScanReviewRequest
 from app.schemas.scan import ScanListResponse, ScanNameUpdate, ScanResponse
 from app.skinmatch_ml import runtime as ml_runtime
-from app.skinmatch_ml.classify.model import predict_scores
+from app.skinmatch_ml.assess import assess, to_contract
 from app.skinmatch_ml.ocr.engine import extract_text
-from app.skinmatch_ml.text.ingredient_safety import analyze_ingredients, build_warnings
 
 logger = logging.getLogger(__name__)
 
@@ -108,64 +107,20 @@ def _classify_ingredients(
     *,
     catalog: bool = False,
 ):
-    scores_array = predict_scores(
-        models.clf, [", ".join(ingredients)]
-    )[0]
+    """Nilai kecocokan bahan untuk tipe kulit pengguna (pipeline unsupervised)."""
+    skin_type = current_user.skin_type.value
+    result = assess(ingredients, skin_type, models.rules, models.calibration)
+    contract = to_contract(result)
+    details = contract["details"]
 
-    user_label = SKIN_TYPE_LABELS.get(current_user.skin_type.value, "Normal")
-    labels = models.labels["labels"]
-
-    try:
-        user_score = float(scores_array[labels.index(user_label)])
-    except (ValueError, IndexError):
-        user_score = 0.5
-
-    threshold = models.labels["thresholds"].get(user_label, 0.5)
-    is_suitable = user_score >= threshold
-    result = "Cocok" if is_suitable else "Tidak Cocok"
-    result_code = 0 if is_suitable else 1
-    explanation = (
-        f"Produk ini {'cocok' if is_suitable else 'kurang cocok'} untuk kulit "
-        f"{current_user.skin_type.value} Anda berdasarkan analisis bahan aktif."
-    )
-    ingredients_analysis = analyze_ingredients(
-        ingredients, current_user.skin_type.value, models.rules
-    )
-    warnings = [] if is_suitable else [
-        "Komposisi bahan kurang selaras dengan tipe kulit Anda."
-    ]
-    warnings.extend(build_warnings(ingredients_analysis["risky"]))
     if catalog:
+        warnings = details.get("warnings", [])
         warnings.append(
             "Analisis memakai komposisi bahan dari data katalog produk."
         )
+        details["warnings"] = warnings
 
-    if catalog:
-        recommendations = (
-            f"Hasil model menunjukkan formula ini cocok dengan kulit "
-            f"{current_user.skin_type.value}."
-            if is_suitable
-            else "Hasil model menunjukkan formula ini kurang cocok dengan "
-            f"kulit {current_user.skin_type.value}."
-        )
-    else:
-        recommendations = (
-            "Produk ini aman digunakan"
-            if is_suitable
-            else "Disarankan konsultasi atau pilih produk lain yang lebih sesuai."
-        )
-    details = {
-        "explanation": explanation,
-        "ingredients_analysis": ingredients_analysis,
-        "warnings": warnings,
-        "recommendations": recommendations,
-    }
-    return {
-        "result": result,
-        "result_code": result_code,
-        "confidence": round(user_score * 100, 1),
-        "details": details,
-    }
+    return contract
 
 # ── Pipeline analisis ────────────────────────────────────────────────────────
 
@@ -192,59 +147,37 @@ def _analyze_image(image_path: str, skin_type_value: str) -> dict:
     extracted_ingredients = models.matcher.extract(raw_text)
 
     started = time.perf_counter()
-    scores_array = predict_scores(
-        models.clf, [", ".join(extracted_ingredients)]
-    )[0]
+    result = assess(
+        extracted_ingredients, skin_type_value,
+        models.rules, models.calibration,
+    )
     classify_seconds = round(time.perf_counter() - started, 3)
 
-    labels = models.labels["labels"]
-    user_label = SKIN_TYPE_LABELS.get(skin_type_value, "Normal")
+    # Jalur penolakan: bahan terbaca tapi terlalu sedikit dikenali tabel aturan.
+    if result["insufficient_evidence"]:
+        contract = to_contract(result)
+        return {
+            "rejected": True,
+            "reason": "insufficient_evidence",
+            "message": (
+                "Komposisi tidak cukup dikenali sistem. "
+                "Pindai ulang bagian daftar bahan dengan pencahayaan lebih baik."
+            ),
+            "raw_text": raw_text,
+            "ocr_confidence": ocr_confidence,
+            "ocr_seconds": ocr_seconds,
+            "classify_seconds": classify_seconds,
+            "classification_details": contract["details"],
+        }
 
-    try:
-        user_score = float(scores_array[labels.index(user_label)])
-    except (ValueError, IndexError):
-        user_score = 0.5
-
-    threshold = models.labels["thresholds"].get(user_label, 0.5)
-    is_suitable = user_score >= threshold
-
-    ml_result = "Cocok" if is_suitable else "Tidak Cocok"
-    ml_code = 0 if is_suitable else 1
-    confidence = round(user_score * 100, 1)
-
-    explanation = (
-        f"Produk ini {'cocok' if is_suitable else 'kurang cocok'} untuk kulit "
-        f"{skin_type_value} Anda berdasarkan analisis bahan aktif."
-    )
-
-    ingredients_analysis = analyze_ingredients(
-        extracted_ingredients, skin_type_value, models.rules
-    )
-    warnings = (
-        []
-        if is_suitable
-        else ["Komposisi bahan kurang selaras dengan tipe kulit Anda."]
-    )
-    warnings.extend(build_warnings(ingredients_analysis["risky"]))
-
-    classification_details = {
-        "explanation": explanation,
-        "ingredients_analysis": ingredients_analysis,
-        "warnings": warnings,
-        "recommendations": (
-            "Produk ini aman digunakan"
-            if is_suitable
-            else "Disarankan konsultasi atau pilih produk lain yang lebih sesuai."
-        ),
-    }
-
+    contract = to_contract(result)
     return {
         "raw_text": raw_text,
         "ocr_confidence": ocr_confidence,
-        "classification_result": ml_result,
-        "classification_code": ml_code,
-        "confidence": confidence,
-        "classification_details": classification_details,
+        "classification_result": contract["result"],
+        "classification_code": contract["result_code"],
+        "confidence": contract["confidence"],
+        "classification_details": contract["details"],
         "ocr_seconds": ocr_seconds,
         "classify_seconds": classify_seconds,
     }
