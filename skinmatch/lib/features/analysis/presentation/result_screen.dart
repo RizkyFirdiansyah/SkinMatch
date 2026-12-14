@@ -157,9 +157,24 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               // ── Product Hero SliverAppBar ────────────────────────────────
               _ProductHeroAppBar(result: result),
 
+              // Kartu kecocokan ikut alur scroll, bukan ditumpuk di dalam
+              // hero. Sebelumnya kartu ini diposisikan absolut di dasar hero
+              // sehingga menimpa tag saat nama produk panjang atau layar
+              // sempit. Digeser ke atas agar tetap terlihat menumpang tepi
+              // bawah gradien.
+              SliverToBoxAdapter(
+                child: Transform.translate(
+                  offset: const Offset(0, -40),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: _SuitabilityCard(result: result),
+                  ),
+                ),
+              ),
+
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 40, 20, 0),
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -376,7 +391,7 @@ class _ProductHeroAppBar extends StatelessWidget {
         : AppColors.statusDangerBg;
 
     return SliverAppBar(
-      expandedHeight: 316,
+      expandedHeight: 300,
       pinned: true,
       backgroundColor: AppColors.backgroundSoft,
       elevation: 0,
@@ -390,16 +405,20 @@ class _ProductHeroAppBar extends StatelessWidget {
       flexibleSpace: FlexibleSpaceBar(
         background: LayoutBuilder(
           builder: (context, constraints) {
-            final isExpanded = constraints.maxHeight > 280;
+            // Header hanya dirender saat ruang cukup. Saat app bar mengecil,
+            // konten disembunyikan agar tidak overflow di belakang toolbar.
+            final showHeader = constraints.maxHeight >= 250;
+            // Gradien memanjang hampir setinggi hero agar kartu kecocokan
+            // tetap tampak menumpang tepi bawahnya.
             final gradientHeight = constraints.maxHeight > 100
-                ? constraints.maxHeight - 100
+                ? constraints.maxHeight - 16
                 : constraints.maxHeight;
 
             return Stack(
               children: [
                 Positioned.fill(
                   child: ColoredBox(
-                    color: isExpanded
+                    color: showHeader
                         ? AppColors.backgroundSoft
                         : AppColors.primaryDark,
                   ),
@@ -419,108 +438,105 @@ class _ProductHeroAppBar extends StatelessWidget {
                     ),
                   ),
                 ),
-                SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 56, 20, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            ProductImage(
-                              imageUrl: result.imageUrl,
-                              width: 36,
-                              height: 36,
-                              borderRadius: BorderRadius.circular(10),
-                              backgroundColor: Colors.white.withValues(
-                                alpha: 0.12,
-                              ),
-                              foregroundColor: Colors.white,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                result.brand,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.badgeText.copyWith(
-                                  color: AppColors.primaryAccent,
+                if (showHeader)
+                  SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 56, 20, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              ProductImage(
+                                imageUrl: result.imageUrl,
+                                width: 36,
+                                height: 36,
+                                borderRadius: BorderRadius.circular(10),
+                                backgroundColor: Colors.white.withValues(
+                                  alpha: 0.12,
                                 ),
+                                foregroundColor: Colors.white,
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              result.timestamp,
-                              style: AppTypography.bodySmall.copyWith(
-                                color: Colors.white54,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          result.productName,
-                          style: AppTypography.headingMedium.copyWith(
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.statusSafeBg.withValues(
-                                  alpha: 0.1,
-                                ),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: AppColors.statusSafe.withValues(
-                                    alpha: 0.5,
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  result.brand,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.badgeText.copyWith(
+                                    color: AppColors.primaryAccent,
                                   ),
                                 ),
                               ),
-                              child: Text(
-                                result.fromCatalog
-                                    ? context.tr('Komposisi Katalog')
-                                    : context.tr('INCI Terverifikasi'),
-                                style: AppTypography.badgeText.copyWith(
-                                  color: AppColors.primaryAccent,
+                              const SizedBox(width: 8),
+                              Text(
+                                result.timestamp,
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: Colors.white54,
                                 ),
                               ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            result.productName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.headingMedium.copyWith(
+                              color: Colors.white,
                             ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: statusBg.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                context.tr(result.verdict.label).toUpperCase(),
-                                style: AppTypography.badgeText.copyWith(
-                                  color: statusColor,
+                          ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.statusSafeBg.withValues(
+                                    alpha: 0.1,
+                                  ),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: AppColors.statusSafe.withValues(
+                                      alpha: 0.5,
+                                    ),
+                                  ),
+                                ),
+                                child: Text(
+                                  result.fromCatalog
+                                      ? context.tr('Komposisi Katalog')
+                                      : context.tr('INCI Terverifikasi'),
+                                  style: AppTypography.badgeText.copyWith(
+                                    color: AppColors.primaryAccent,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: statusBg.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  context.tr(result.verdict.label).toUpperCase(),
+                                  style: AppTypography.badgeText.copyWith(
+                                    color: statusColor,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ),
-                if (isExpanded)
-                  Positioned(
-                    left: 20,
-                    right: 20,
-                    bottom: 0,
-                    child: _SuitabilityCard(result: result),
                   ),
               ],
             );
@@ -557,6 +573,7 @@ class _SuitabilityCard extends StatelessWidget {
         children: [
           Text(
             result.verdict.label,
+            key: const Key('analysis-suitability-title'),
             style: AppTypography.displayLarge.copyWith(
               fontSize: 28,
               fontWeight: FontWeight.w800,

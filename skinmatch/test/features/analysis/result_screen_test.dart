@@ -25,9 +25,49 @@ void main() {
     expect(apiClient.savedScanIds, ['42']);
     expect(find.text('Tersimpan'), findsOneWidget);
   });
+
+  testWidgets(
+    'kartu kecocokan tidak menimpa tag hero pada layar sempit',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final apiClient = _ResultApiClient(
+        productName:
+            'Avoskin Miraculous Refining Serum with Alpha Arbutin and '
+            'Niacinamide for Brightening',
+        fromCatalog: true,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [apiClientProvider.overrideWithValue(apiClient)],
+          child: const MaterialApp(home: ResultScreen(scanId: '42')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+
+      final tagRect = tester.getRect(find.text('Komposisi Katalog'));
+      final verdictTagRect = tester.getRect(find.text('COCOK'));
+      final cardTitleRect = tester.getRect(
+        find.byKey(const Key('analysis-suitability-title')),
+      );
+
+      expect(tagRect.bottom, lessThanOrEqualTo(cardTitleRect.top));
+      expect(verdictTagRect.bottom, lessThanOrEqualTo(cardTitleRect.top));
+    },
+  );
 }
 
 class _ResultApiClient extends ApiClient {
+  _ResultApiClient({this.productName = 'Daily Moisturizer', this.fromCatalog = false});
+
+  final String productName;
+  final bool fromCatalog;
   final savedScanIds = <String>[];
 
   @override
@@ -37,12 +77,13 @@ class _ResultApiClient extends ApiClient {
         userId: '1',
         timestamp: '01/12/2026 08:00',
         brand: 'Brand A',
-        productName: 'Daily Moisturizer',
+        productName: productName,
         verdict: SuitabilityVerdict.cocok,
         comedogenicScale: 'Belum tersedia',
         formulaPh: 'Belum tersedia',
         ingredients: const [],
         routineRecommendation: 'Cocok',
+        fromCatalog: fromCatalog,
         isSaved: savedScanIds.contains(scanId),
       );
 
