@@ -10,6 +10,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/models/product_catalog_models.dart';
+import '../../../shared/widgets/product_image.dart';
 import 'product_search_filter_sheet.dart';
 
 class ProductSearchScreen extends ConsumerStatefulWidget {
@@ -612,23 +613,14 @@ class _ProductResultCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Container(
+                    ProductImage(
+                      imageUrl: product.imageUrl,
                       width: 48,
                       height: 48,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.primarySageLight,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Text(
-                        product.brand.isEmpty
-                            ? '?'
-                            : product.brand[0].toUpperCase(),
-                        style: AppTypography.headingMedium.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      backgroundColor: AppColors.primarySageLight,
+                      foregroundColor: Colors.white,
+                      fallbackText: product.brand,
                     ),
                     const SizedBox(width: 12),
                     Expanded(

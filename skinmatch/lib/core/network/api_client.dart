@@ -727,7 +727,22 @@ class ApiClient {
   String? _absoluteUrl(String? path) {
     if (path == null || path.isEmpty) return null;
     final uri = Uri.tryParse(path);
-    if (uri?.hasScheme == true) return path;
+    if (uri?.hasScheme == true) {
+      // URL absolut yang tersimpan dengan host loopback (mis. hasil seeding di
+      // komputer pengembang) tidak terjangkau dari perangkat fisik. Arahkan
+      // ulang ke host backend yang sedang dipakai aplikasi.
+      const loopbackHosts = {'localhost', '127.0.0.1', '10.0.2.2'};
+      final base = Uri.parse(baseUrl);
+      if (loopbackHosts.contains(uri!.host) && uri.host != base.host) {
+        final normalized = uri.hasQuery
+            ? '${uri.path}?${uri.query}'
+            : uri.path;
+        return _uri(
+          normalized.startsWith('/') ? normalized : '/$normalized',
+        ).toString();
+      }
+      return path;
+    }
     return _uri(path.startsWith('/') ? path : '/$path').toString();
   }
 

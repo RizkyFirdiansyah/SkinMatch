@@ -59,6 +59,31 @@ void main() {
         },
       };
 
+  Map<String, dynamic> productSearchPayload(String imageUrl) => {
+        'success': true,
+        'message': 'Ditemukan 1 produk',
+        'data': {
+          'products': [
+            {
+              'id': 1,
+              'name': 'Serum',
+              'brand': 'Brand A',
+              'category': 'Serum',
+              'category_slug': 'serum',
+              'image_url': imageUrl,
+              'bpom_number': null,
+              'price': 50000,
+            },
+          ],
+          'pagination': {
+            'total': 1,
+            'limit': 10,
+            'offset': 0,
+            'has_more': false,
+          },
+        },
+      };
+
   test('getScanDetail melempar ScanProcessingException saat masih diproses',
       () async {
     final client = buildClient(
@@ -135,6 +160,57 @@ void main() {
 
     expect(result.verdict.label, 'Cocok');
     expect(calls, 3);
+  });
+
+  test('searchCatalogProducts menyelesaikan path gambar relatif ke base URL',
+      () async {
+    final client = buildClient(
+      (_) async => jsonResponse(
+        productSearchPayload('/uploads/products/a.jpg'),
+      ),
+    );
+
+    final page = await client.searchCatalogProducts();
+
+    expect(
+      page.products.single.imageUrl,
+      'http://localhost:8000/uploads/products/a.jpg',
+    );
+  });
+
+  test('searchCatalogProducts mengarahkan ulang URL loopback ke host backend',
+      () async {
+    final client = ApiClient(
+      client: MockClient(
+        (_) async => jsonResponse(
+          productSearchPayload('http://localhost:8000/uploads/products/a.jpg'),
+        ),
+      ),
+      baseUrl: 'http://192.168.1.10:8000',
+    );
+
+    final page = await client.searchCatalogProducts();
+
+    expect(
+      page.products.single.imageUrl,
+      'http://192.168.1.10:8000/uploads/products/a.jpg',
+    );
+  });
+
+  test('searchCatalogProducts mempertahankan URL absolut non-loopback',
+      () async {
+    final client = buildClient(
+      (_) async => jsonResponse(
+        productSearchPayload('https://cdn.example.com/products/a.jpg'),
+      ),
+    );
+
+    final page = await client.searchCatalogProducts();
+
+    expect(
+      page.products.single.imageUrl,
+      'https://cdn.example.com/products/a.jpg',
+    );
   });
 
   test('scanDetailProvider mencoba lagi setelah koneksi putus sesaat',

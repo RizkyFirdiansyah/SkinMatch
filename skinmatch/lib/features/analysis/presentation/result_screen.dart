@@ -9,6 +9,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/models/skinmatch_models.dart';
+import '../../../shared/widgets/product_image.dart';
 import '../widgets/ingredient_status_card.dart';
 
 // ── Result Screen ─────────────────────────────────────────────────────────────
@@ -426,13 +427,28 @@ class _ProductHeroAppBar extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Text(
-                              result.brand,
-                              style: AppTypography.badgeText.copyWith(
-                                color: AppColors.primaryAccent,
+                            ProductImage(
+                              imageUrl: result.imageUrl,
+                              width: 36,
+                              height: 36,
+                              borderRadius: BorderRadius.circular(10),
+                              backgroundColor: Colors.white.withValues(
+                                alpha: 0.12,
+                              ),
+                              foregroundColor: Colors.white,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                result.brand,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.badgeText.copyWith(
+                                  color: AppColors.primaryAccent,
+                                ),
                               ),
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 8),
                             Text(
                               result.timestamp,
                               style: AppTypography.bodySmall.copyWith(

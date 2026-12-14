@@ -9,6 +9,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/models/skinmatch_models.dart';
+import '../../../shared/widgets/product_image.dart';
 
 final homeProfileProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
   ref,
@@ -543,22 +544,14 @@ class _RecentScanTile extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              Container(
+              ProductImage(
+                imageUrl: item.scanResult.imageUrl,
                 width: 44,
                 height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.statusSafeBg,
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Text(
-                  item.scanResult.brand.isEmpty
-                      ? '?'
-                      : item.scanResult.brand[0].toUpperCase(),
-                  style: AppTypography.headingMedium.copyWith(
-                    color: AppColors.primaryAccent,
-                  ),
-                ),
+                borderRadius: BorderRadius.circular(13),
+                backgroundColor: AppColors.statusSafeBg,
+                foregroundColor: AppColors.primaryAccent,
+                fallbackText: item.scanResult.brand,
               ),
               const SizedBox(width: 12),
               Expanded(
