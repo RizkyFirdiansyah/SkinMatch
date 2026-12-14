@@ -51,6 +51,14 @@ class IngredientStatusCard extends StatelessWidget {
       IngredientSafetyCategory.unknown => 'BELUM DIKETAHUI',
     };
 
+    final functionDescription =
+        ingredient.category == IngredientSafetyCategory.unknown
+        ? context.tr(
+            'Informasi tentang bahan ini belum cukup untuk menilai pengaruhnya pada kulit. '
+            'Artinya, sistem belum dapat menyimpulkan apakah bahan ini aman atau berisiko.',
+          )
+        : ingredient.functionDescription;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -104,7 +112,7 @@ class IngredientStatusCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  ingredient.functionDescription,
+                  functionDescription,
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                   ),

@@ -484,6 +484,9 @@ class AppLocalizations {
     'Kunci': 'Key',
     'Perhatian': 'Caution',
     'BELUM DIKETAHUI': 'UNKNOWN',
+    'Informasi tentang bahan ini belum cukup untuk menilai pengaruhnya pada kulit. '
+            'Artinya, sistem belum dapat menyimpulkan apakah bahan ini aman atau berisiko.':
+        'There is not enough information to assess this ingredient’s effect on skin. The system cannot determine whether it is safe or risky.',
     'Komposisi bahan kurang selaras dengan tipe kulit Anda.':
         'The ingredient formula may not align with your skin type.',
     'Simpan': 'Save',

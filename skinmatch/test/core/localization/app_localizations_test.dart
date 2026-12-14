@@ -30,6 +30,17 @@ void main() {
       },
     );
 
+    test('translates unknown ingredient guidance', () {
+      const explanation =
+          'Informasi tentang bahan ini belum cukup untuk menilai pengaruhnya pada kulit. '
+          'Artinya, sistem belum dapat menyimpulkan apakah bahan ini aman atau berisiko.';
+
+      expect(
+        const AppLocalizations(Locale('en')).text(explanation),
+        'There is not enough information to assess this ingredient’s effect on skin. The system cannot determine whether it is safe or risky.',
+      );
+    });
+
     test('translates dynamic scan and review labels', () {
       const localizations = AppLocalizations(Locale('en'));
 
