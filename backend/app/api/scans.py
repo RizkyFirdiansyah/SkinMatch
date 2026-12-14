@@ -540,7 +540,8 @@ def get_scans(
 
     Hanya scan foto pengguna yang ditampilkan. Analisis katalog (`product_id`
     terisi) tetap tersimpan untuk fitur produk tersimpan, tetapi tidak masuk
-    riwayat scan. Scan yang masih diproses atau ditolak tanpa hasil disembunyikan.
+    riwayat scan. Scan yang belum punya verdict (processing, invalid, failed,
+    atau hasil klasifikasi kosong) disembunyikan.
     """
     scans = (
         db.query(Scan)
@@ -548,9 +549,10 @@ def get_scans(
         .filter(
             Scan.user_id == current_user.id,
             Scan.product_id.is_(None),
+            Scan.classification_result.is_not(None),
             or_(
                 Scan.status.is_(None),
-                ~Scan.status.in_(["processing", "invalid"]),
+                ~Scan.status.in_(["processing", "invalid", "failed"]),
             ),
         )
         .order_by(Scan.created_at.desc())
