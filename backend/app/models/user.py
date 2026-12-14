@@ -19,6 +19,11 @@ class SkinTypeEnum(str, enum.Enum):
                     return member
         return super()._missing_(value)
 
+
+def _enum_values(enum_cls):
+    """Simpan nilai enum (lowercase), bukan nama member (UPPERCASE)."""
+    return [member.value for member in enum_cls]
+
 class User(Base):
     __tablename__ = "users"
     
@@ -27,10 +32,7 @@ class User(Base):
     email = Column(String(100), unique=True, index=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
     skin_type = Column(
-        Enum(
-            SkinTypeEnum,
-            values_callable=lambda enum_type: [member.value for member in enum_type],
-        ),
+        Enum(SkinTypeEnum, values_callable=_enum_values, name="skintypeenum"),
         nullable=True,
     )
     age_range = Column(String(10), nullable=True)

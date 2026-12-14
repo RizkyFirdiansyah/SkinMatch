@@ -42,6 +42,22 @@ def _scan_of_user(scan_id: int, user: User, db: Session) -> Scan:
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Scan tidak ditemukan",
         )
+
+    # Hanya hasil analisis yang benar-benar selesai boleh disimpan. Scan
+    # tanpa daftar bahan tidak muncul di riwayat, jadi jangan bisa disimpan
+    # lewat pemanggilan API langsung.
+    scan_status = scan.status or "ready"
+    if scan_status != "ready":
+        detail = (
+            "Scan tanpa daftar bahan INCI tidak dapat disimpan."
+            if scan_status == "invalid"
+            else "Hasil analisis belum tersedia."
+        )
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=detail,
+        )
+
     return scan
 
 

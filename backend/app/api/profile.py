@@ -38,8 +38,8 @@ def update_profile(
     - Bisa diubah kapan saja
     """
     
-    # Validate skin type
-    valid_types = ["normal", "kering", "berminyak", "sensitif"]
+    # Validate skin type; enum values are canonical lowercase strings.
+    valid_types = [skin.value for skin in SkinTypeEnum]
     if request.skin_type not in valid_types:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

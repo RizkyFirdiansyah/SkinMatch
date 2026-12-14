@@ -31,12 +31,12 @@ def load_rules(path: str | Path) -> dict[str, dict[str, Any]]:
 
 
 def _applies(rule: dict[str, Any], skin_type: str | None) -> bool:
-    targets = rule.get("risk_skin_types") or []
+    targets = {str(target).strip().lower() for target in rule.get("risk_skin_types") or []}
     if not targets:
         return False
-    if RISK_ALL in targets:
+    if RISK_ALL.lower() in targets:
         return True
-    return skin_type in targets
+    return str(skin_type or "").strip().lower() in targets
 
 
 def analyze_ingredients(
