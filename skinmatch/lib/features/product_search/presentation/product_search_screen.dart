@@ -22,7 +22,7 @@ class ProductSearchScreen extends ConsumerStatefulWidget {
 }
 
 class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
-  static const int _pageSize = 30;
+  static const int _pageSize = 10;
   static const _searchModes = [
     ('all', 'Semua'),
     ('name', 'Nama'),
@@ -148,11 +148,14 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
         _products = append ? [..._products, ...page.products] : page.products;
         _total = page.total;
         _offset = page.offset + page.products.length;
-        _hasMore = page.hasMore;
+        // Halaman kosong tidak boleh dianggap masih ada lanjutan; kalau tidak,
+        // auto-load di bawah akan meminta halaman yang sama terus-menerus.
+        _hasMore = page.hasMore && page.products.isNotEmpty;
         _loading = false;
         _loadingMore = false;
         _error = null;
       });
+      _scheduleLoadNextPage();
     } on ApiException catch (error) {
       if (!mounted || generation != _searchGeneration) return;
       setState(() {
@@ -169,6 +172,16 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
       return;
     }
     unawaited(_fetchProducts(append: true));
+  }
+
+  /// Melanjutkan batch berikutnya bila daftar belum memenuhi layar. Tanpa ini,
+  /// hasil 10 item di layar besar tidak bisa discroll sehingga batch berikutnya
+  /// tidak pernah diminta.
+  void _scheduleLoadNextPage() {
+    if (!mounted || !_hasMore) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadNextPage();
+    });
   }
 
   void _setSearchMode(String mode) {

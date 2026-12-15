@@ -176,6 +176,7 @@ class AppLocalizations {
     'Produk tidak ditemukan. Coba ubah kata kunci atau filter.':
         'No products found. Try changing your search or filters.',
     'Muat produk lainnya': 'Load more products',
+    'Muat riwayat lainnya': 'Load more history',
     'Harga tidak tersedia': 'Price unavailable',
     'Analisis dengan ML': 'Analyze with ML',
     'Cari Produk Lain': 'Find Another Product',
