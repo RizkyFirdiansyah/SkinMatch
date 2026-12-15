@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -158,13 +159,14 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               // ── Product Hero SliverAppBar ────────────────────────────────
               _ProductHeroAppBar(result: result),
 
-              // Kartu kecocokan ikut alur scroll dan duduk tepat di tepi
-              // bawah hero. Tinggi hero dipangkas agar tidak ada ruang hijau
-              // kosong berlebih di bawah tag.
+              // Kartu kecocokan menumpuk setengah tinggi di atas tepi bawah
+              // hero hijau, tanpa meninggalkan celah di bawahnya.
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: _SuitabilityCard(result: result),
+                  child: _HalfOverlap(
+                    child: _SuitabilityCard(result: result),
+                  ),
                 ),
               ),
 
@@ -383,7 +385,7 @@ class _ProductHeroAppBar extends StatelessWidget {
     final statusBg = VerdictStyle.onDarkBackground(result.verdict);
 
     return SliverAppBar(
-      expandedHeight: 220,
+      expandedHeight: 300,
       pinned: true,
       backgroundColor: AppColors.backgroundSoft,
       elevation: 0,
@@ -534,6 +536,48 @@ class _ProductHeroAppBar extends StatelessWidget {
 }
 
 // ── Suitability Card ──────────────────────────────────────────────────────────
+
+/// Menggambar anak setengah tinggi di atas kotak layout-nya sendiri, sehingga
+/// kartu menumpuk 50% ke area sebelumnya tanpa meninggalkan celah di bawah.
+class _HalfOverlap extends SingleChildRenderObjectWidget {
+  const _HalfOverlap({required super.child});
+
+  @override
+  _RenderHalfOverlap createRenderObject(BuildContext context) =>
+      _RenderHalfOverlap();
+}
+
+class _RenderHalfOverlap extends RenderProxyBox {
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(constraints, parentUsesSize: true);
+    size = constraints.constrain(
+      Size(child.size.width, child.size.height / 2),
+    );
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final child = this.child;
+    if (child == null) return;
+    context.paintChild(child, offset + Offset(0, -child.size.height / 2));
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final child = this.child;
+    if (child == null) return false;
+    return child.hitTest(
+      result,
+      position: position + Offset(0, child.size.height / 2),
+    );
+  }
+}
 
 class _SuitabilityCard extends StatelessWidget {
   const _SuitabilityCard({required this.result});
