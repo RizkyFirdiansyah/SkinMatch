@@ -11,6 +11,8 @@ import 'package:skinmatch/main.dart';
 import 'package:skinmatch/shared/widgets/main_shell.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('dark theme foreground accents meet WCAG contrast on their surfaces', () {
     AppColors.configure(
       themeMode: ThemeMode.dark,
@@ -36,6 +38,119 @@ void main() {
       greaterThanOrEqualTo(4.5),
     );
     expect(AppColors.primaryDark, const Color(0xFF1F382B));
+  });
+
+  test('perubahan bahasa dan tema beruntun tidak saling menimpa', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await container.read(appPreferencesProvider.future);
+
+    final controller = container.read(appPreferencesProvider.notifier);
+    final languageChange = controller.setLanguage(AppLanguage.english);
+    final themeChange = controller.setThemeMode(ThemeMode.dark);
+    await Future.wait([languageChange, themeChange]);
+
+    final preferences = container.read(appPreferencesProvider).requireValue;
+    expect(preferences.language, AppLanguage.english);
+    expect(preferences.themeMode, ThemeMode.dark);
+  });
+
+  testWidgets('preferensi tersimpan dipakai sejak frame pertama', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    addTearDown(
+      () => AppColors.configure(
+        themeMode: ThemeMode.system,
+        platformBrightness: Brightness.light,
+      ),
+    );
+    final router = GoRouter(
+      initialLocation: '/probe',
+      routes: [
+        GoRoute(path: '/probe', builder: (_, _) => const _ThemeProbeScreen()),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    final container = ProviderContainer(
+      overrides: [
+        appRouterProvider.overrideWithValue(router),
+        appPreferencesProvider.overrideWith(
+          () => AppPreferencesController(
+            initial: const AppPreferences(themeMode: ThemeMode.dark),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const SkinMatchApp(),
+      ),
+    );
+
+    expect(container.read(appPreferencesProvider).isLoading, isFalse);
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+  });
+
+  testWidgets('tema baru ikut diterapkan pada halaman sebelumnya', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    AppColors.configure(
+      themeMode: ThemeMode.system,
+      platformBrightness: Brightness.light,
+    );
+    addTearDown(
+      () => AppColors.configure(
+        themeMode: ThemeMode.system,
+        platformBrightness: Brightness.light,
+      ),
+    );
+    final router = GoRouter(
+      initialLocation: '/probe',
+      routes: [
+        GoRoute(path: '/probe', builder: (_, _) => const _ThemeProbeScreen()),
+        GoRoute(path: '/prefs', builder: (_, _) => const PreferencesScreen()),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    final container = ProviderContainer(
+      overrides: [appRouterProvider.overrideWithValue(router)],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const SkinMatchApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    Color probeColor() => tester
+        .widget<Container>(find.byKey(const Key('theme-probe')))
+        .color!;
+
+    expect(probeColor(), const Color(0xFFFFFFFF));
+
+    router.push('/prefs');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gelap'));
+    await tester.pumpAndSettle();
+    expect(AppColors.cardSurface, isNot(const Color(0xFFFFFFFF)));
+
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(probeColor(), AppColors.cardSurface);
   });
 
   testWidgets('language and theme selections apply immediately', (
@@ -127,6 +242,20 @@ double _contrastRatio(Color foreground, Color background) {
       ? backgroundLuminance
       : foregroundLuminance;
   return (lighter + 0.05) / (darker + 0.05);
+}
+
+class _ThemeProbeScreen extends StatelessWidget {
+  const _ThemeProbeScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        key: const Key('theme-probe'),
+        color: AppColors.cardSurface,
+      ),
+    );
+  }
 }
 
 class _InteractiveProfileScreen extends StatefulWidget {
