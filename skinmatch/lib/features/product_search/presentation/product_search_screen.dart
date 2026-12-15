@@ -250,7 +250,7 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
       chips.add(
         _ActiveFilterChip(
           label:
-              '${_formatRupiah(_filters.minimumPrice ?? 0)}–${_formatRupiah(_filters.maximumPrice ?? 200000)}',
+              '${_formatRupiah(_filters.minimumPrice ?? 0)}–${_formatRupiah(_filters.maximumPrice ?? 250000)}',
           onDeleted: () =>
               _updateFilters(_filters.copyWith(priceEnabled: false)),
         ),

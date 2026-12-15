@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:skinmatch/core/network/api_client.dart';
+import 'package:skinmatch/shared/models/product_catalog_models.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -70,6 +71,7 @@ void main() {
               'brand': 'Brand A',
               'category': 'Serum',
               'category_slug': 'serum',
+              'ingredients': ['Aqua', 'Niacinamide'],
               'image_url': imageUrl,
               'bpom_number': null,
               'price': 50000,
@@ -211,6 +213,47 @@ void main() {
       page.products.single.imageUrl,
       'https://cdn.example.com/products/a.jpg',
     );
+  });
+
+  test('searchCatalogProducts mengirim parameter filter dan membaca ingredients',
+      () async {
+    http.Request? captured;
+    final client = buildClient((request) async {
+      captured = request;
+      return jsonResponse(productSearchPayload('/uploads/products/a.jpg'));
+    });
+
+    final page = await client.searchCatalogProducts(
+      keyword: '  serum ',
+      searchIn: 'ingredient',
+      filters: const ProductSearchFilters(
+        categories: {'serum'},
+        brands: {'Brand A'},
+        priceEnabled: true,
+        minimumPrice: 10000,
+        maximumPrice: 50000,
+        includeIngredients: ['Niacinamide'],
+        excludeIngredients: ['Parfum'],
+      ),
+      sortBy: 'price_desc',
+      limit: 30,
+      offset: 60,
+    );
+
+    expect(captured!.url.queryParameters, {
+      'search_in': 'ingredient',
+      'sort_by': 'price_desc',
+      'limit': '30',
+      'offset': '60',
+      'keyword': 'serum',
+      'categories': 'serum',
+      'brands': 'Brand A',
+      'min_price': '10000.0',
+      'max_price': '50000.0',
+      'include_ingredients': 'Niacinamide',
+      'exclude_ingredients': 'Parfum',
+    });
+    expect(page.products.single.ingredients, ['Aqua', 'Niacinamide']);
   });
 
   test('scanDetailProvider mencoba lagi setelah koneksi putus sesaat',

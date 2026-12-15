@@ -10,6 +10,12 @@ from app.models.category import Category
 router = APIRouter(prefix="/api/search", tags=["Search"])
 
 
+def _split_ingredients(value: Optional[str]) -> list[str]:
+    if not value:
+        return []
+    return [part.strip() for part in value.split(",") if part.strip()]
+
+
 @router.get("/products")
 def search_products(
     brand: Optional[str] = Query(None, description="Filter by brand (partial match)"),
@@ -80,7 +86,7 @@ def search_products(
         query = query.filter(Product.brand.in_(selected_brands))
 
     # Search by keyword in selected product fields
-    if keyword:
+    if keyword and keyword.strip():
         term = f"%{keyword.strip()}%"
         if search_in == "name":
             query = query.filter(Product.name.ilike(term))
@@ -101,7 +107,14 @@ def search_products(
         query = query.filter(Product.ingredients_text.ilike(f"%{ingredient}%"))
 
     for ingredient in split_values(exclude_ingredients):
-        query = query.filter(~Product.ingredients_text.ilike(f"%{ingredient}%"))
+        # Produk tanpa data bahan tetap lolos filter "tanpa bahan" karena
+        # memang tidak mengandung bahan yang dihindari.
+        query = query.filter(
+            or_(
+                Product.ingredients_text.is_(None),
+                ~Product.ingredients_text.ilike(f"%{ingredient}%"),
+            )
+        )
 
     if min_price is not None:
         query = query.filter(Product.price >= min_price)
@@ -112,9 +125,17 @@ def search_products(
     total = query.count()
 
     if sort_by == "price_asc":
-        query = query.order_by(Product.price.asc(), Product.name.asc())
+        query = query.order_by(
+            Product.price.is_(None),
+            Product.price.asc(),
+            Product.name.asc(),
+        )
     elif sort_by == "price_desc":
-        query = query.order_by(Product.price.desc(), Product.name.asc())
+        query = query.order_by(
+            Product.price.is_(None),
+            Product.price.desc(),
+            Product.name.asc(),
+        )
     else:
         query = query.order_by(Product.name.asc())
 
@@ -130,6 +151,7 @@ def search_products(
             "brand": p.brand,
             "category": p.category.name,
             "category_slug": p.category.slug,
+            "ingredients": _split_ingredients(p.ingredients_text),
             "image_url": p.image_url,
             "bpom_number": p.bpom_number,
             "price": float(p.price) if p.price else None,
@@ -175,7 +197,7 @@ def get_product_detail(
             "category": product.category.name,
             "category_slug": product.category.slug,
             "description": product.description,
-            "ingredients": product.ingredients_text.split(", ") if product.ingredients_text else [],
+            "ingredients": _split_ingredients(product.ingredients_text),
             "image_url": product.image_url,
             "bpom_number": product.bpom_number,
             "price": float(product.price) if product.price else None,

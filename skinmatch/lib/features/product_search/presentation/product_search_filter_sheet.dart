@@ -23,7 +23,7 @@ class ProductSearchFilterSheet extends StatefulWidget {
 }
 
 class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
-  static const double _maximumPrice = 200000;
+  static const double _maximumPrice = 250000;
 
   late Set<String> _selectedCategories;
   late Set<String> _selectedBrands;
@@ -147,7 +147,7 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
                   child: SizedBox(
                     width: double.infinity,
                     child: FilledButton(
-                      onPressed: () => Navigator.of(context).pop(_filters),
+                      onPressed: _apply,
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.primarySage,
                         foregroundColor: Colors.white,
@@ -238,7 +238,7 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
           values: _priceRange,
           min: 0,
           max: _maximumPrice,
-          divisions: 20,
+          divisions: 25,
           labels: RangeLabels(
             _formatRupiah(_priceRange.start),
             _formatRupiah(_priceRange.end),
@@ -362,15 +362,28 @@ class _ProductSearchFilterSheetState extends State<ProductSearchFilterSheet> {
     TextEditingController controller,
     List<String> values,
   ) {
+    setState(() => _commitPendingIngredient(controller, values));
+  }
+
+  void _commitPendingIngredient(
+    TextEditingController controller,
+    List<String> values,
+  ) {
     final value = controller.text.trim();
     if (value.isEmpty ||
         values.any((existing) => existing.toLowerCase() == value.toLowerCase())) {
       return;
     }
-    setState(() {
-      values.add(value);
-      controller.clear();
-    });
+    values.add(value);
+    controller.clear();
+  }
+
+  void _apply() {
+    // Teks yang sudah diketik tetapi belum ditambahkan dengan tombol "+" atau
+    // Enter tetap dipakai saat pengguna langsung menekan "Tampilkan produk".
+    _commitPendingIngredient(_includeController, _includeIngredients);
+    _commitPendingIngredient(_excludeController, _excludeIngredients);
+    Navigator.of(context).pop(_filters);
   }
 
   ProductSearchFilters get _filters => ProductSearchFilters(
