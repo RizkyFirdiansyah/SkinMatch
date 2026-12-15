@@ -685,6 +685,17 @@ class ApiClient {
       band: classification['band']?.toString(),
     );
     final warnings = classification['warnings'];
+    final visibleWarnings = warnings is List
+        ? warnings
+              .map((w) => w.toString())
+              .where(
+                (w) =>
+                    w.isNotEmpty &&
+                    w !=
+                        'Analisis memakai komposisi bahan dari data katalog produk.',
+              )
+              .toList()
+        : const <String>[];
     return ScanAnalysisResult(
       scanId: data['scan_id']?.toString() ?? scanId,
       userId: data['user_id']?.toString() ?? '',
@@ -695,8 +706,8 @@ class ApiClient {
       verdict: result,
       comedogenicScale: 'Belum tersedia',
       formulaPh: 'Belum tersedia',
-      keyWarning: warnings is List && warnings.isNotEmpty
-          ? warnings.join(', ')
+      keyWarning: visibleWarnings.isNotEmpty
+          ? visibleWarnings.join(', ')
           : null,
       routineRecommendation:
           classification['recommendations']?.toString() ??

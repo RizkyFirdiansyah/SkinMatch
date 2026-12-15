@@ -158,24 +158,19 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               // ── Product Hero SliverAppBar ────────────────────────────────
               _ProductHeroAppBar(result: result),
 
-              // Kartu kecocokan ikut alur scroll, bukan ditumpuk di dalam
-              // hero. Sebelumnya kartu ini diposisikan absolut di dasar hero
-              // sehingga menimpa tag saat nama produk panjang atau layar
-              // sempit. Digeser ke atas agar tetap terlihat menumpang tepi
-              // bawah gradien.
+              // Kartu kecocokan ikut alur scroll dan duduk tepat di tepi
+              // bawah hero. Tinggi hero dipangkas agar tidak ada ruang hijau
+              // kosong berlebih di bawah tag.
               SliverToBoxAdapter(
-                child: Transform.translate(
-                  offset: const Offset(0, -40),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: _SuitabilityCard(result: result),
-                  ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _SuitabilityCard(result: result),
                 ),
               ),
 
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -388,7 +383,7 @@ class _ProductHeroAppBar extends StatelessWidget {
     final statusBg = VerdictStyle.onDarkBackground(result.verdict);
 
     return SliverAppBar(
-      expandedHeight: 300,
+      expandedHeight: 220,
       pinned: true,
       backgroundColor: AppColors.backgroundSoft,
       elevation: 0,
@@ -404,12 +399,7 @@ class _ProductHeroAppBar extends StatelessWidget {
           builder: (context, constraints) {
             // Header hanya dirender saat ruang cukup. Saat app bar mengecil,
             // konten disembunyikan agar tidak overflow di belakang toolbar.
-            final showHeader = constraints.maxHeight >= 250;
-            // Gradien memanjang hampir setinggi hero agar kartu kecocokan
-            // tetap tampak menumpang tepi bawahnya.
-            final gradientHeight = constraints.maxHeight > 100
-                ? constraints.maxHeight - 16
-                : constraints.maxHeight;
+            final showHeader = constraints.maxHeight >= 212;
 
             return Stack(
               children: [
@@ -420,11 +410,7 @@ class _ProductHeroAppBar extends StatelessWidget {
                         : AppColors.primaryDark,
                   ),
                 ),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: gradientHeight,
+                Positioned.fill(
                   child: Container(
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
@@ -438,7 +424,7 @@ class _ProductHeroAppBar extends StatelessWidget {
                 if (showHeader)
                   SafeArea(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 56, 20, 16),
+                      padding: const EdgeInsets.fromLTRB(20, 48, 20, 12),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

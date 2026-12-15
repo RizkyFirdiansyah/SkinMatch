@@ -137,6 +137,39 @@ void main() {
     expect(result.keyWarning, isNull);
   });
 
+  test('getScanDetail membuang disclaimer katalog dari peringatan', () async {
+    final payload = readyPayload();
+    final data = payload['data']! as Map<String, dynamic>;
+    final classification = data['classification']! as Map<String, dynamic>;
+    classification['warnings'] = [
+      'Analisis memakai komposisi bahan dari data katalog produk.',
+      'Bahan yang perlu diperhatikan untuk kulit berminyak: Niacinamide.',
+    ];
+    final client = buildClient((_) async => jsonResponse(payload));
+
+    final result = await client.getScanDetail('7');
+
+    expect(
+      result.keyWarning,
+      'Bahan yang perlu diperhatikan untuk kulit berminyak: Niacinamide.',
+    );
+  });
+
+  test('getScanDetail mengembalikan keyWarning null bila hanya disclaimer',
+      () async {
+    final payload = readyPayload();
+    final data = payload['data']! as Map<String, dynamic>;
+    final classification = data['classification']! as Map<String, dynamic>;
+    classification['warnings'] = [
+      'Analisis memakai komposisi bahan dari data katalog produk.',
+    ];
+    final client = buildClient((_) async => jsonResponse(payload));
+
+    final result = await client.getScanDetail('7');
+
+    expect(result.keyWarning, isNull);
+  });
+
   test('getScanDetail memakai band perlu_perhatian untuk label verdict',
       () async {
     final payload = readyPayload();
