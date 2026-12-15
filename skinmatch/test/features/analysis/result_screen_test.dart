@@ -81,6 +81,29 @@ void main() {
     expect(find.text('Perlu Perhatian'), findsOneWidget);
     expect(find.text('COCOK'), findsNothing);
   });
+
+  testWidgets('keterangan kecocokan tampil penuh tanpa dipotong', (
+    tester,
+  ) async {
+    const recommendation =
+        'Formula ini biasa saja untuk tipe kulit Anda: ada bahan yang '
+        'membantu, tetapi ada juga yang perlu diwaspadai. Pertimbangkan uji '
+        'di area kecil sebelum dipakai rutin.';
+    final apiClient = _ResultApiClient(routineRecommendation: recommendation);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [apiClientProvider.overrideWithValue(apiClient)],
+        child: const MaterialApp(home: ResultScreen(scanId: '42')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final text = tester.widget<Text>(find.text(recommendation));
+    expect(text.maxLines, isNull);
+    expect(text.overflow, isNot(TextOverflow.ellipsis));
+  });
 }
 
 class _ResultApiClient extends ApiClient {
@@ -88,11 +111,13 @@ class _ResultApiClient extends ApiClient {
     this.productName = 'Daily Moisturizer',
     this.fromCatalog = false,
     this.verdict = SuitabilityVerdict.cocok,
+    this.routineRecommendation = 'Cocok',
   });
 
   final String productName;
   final bool fromCatalog;
   final SuitabilityVerdict verdict;
+  final String routineRecommendation;
   final savedScanIds = <String>[];
 
   @override
@@ -107,7 +132,7 @@ class _ResultApiClient extends ApiClient {
         comedogenicScale: 'Belum tersedia',
         formulaPh: 'Belum tersedia',
         ingredients: const [],
-        routineRecommendation: 'Cocok',
+        routineRecommendation: routineRecommendation,
         fromCatalog: fromCatalog,
         isSaved: savedScanIds.contains(scanId),
       );

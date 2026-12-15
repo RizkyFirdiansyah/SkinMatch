@@ -585,9 +585,8 @@ class _SuitabilityCard extends StatelessWidget {
             result.routineRecommendation,
             style: AppTypography.bodyMedium.copyWith(
               color: AppColors.textSecondary,
+              height: 1.5,
             ),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
