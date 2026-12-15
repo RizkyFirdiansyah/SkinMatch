@@ -61,13 +61,38 @@ void main() {
       expect(verdictTagRect.bottom, lessThanOrEqualTo(cardTitleRect.top));
     },
   );
+
+  testWidgets('tag dan judul kartu mengikuti band perlu perhatian', (
+    tester,
+  ) async {
+    final apiClient = _ResultApiClient(
+      verdict: SuitabilityVerdict.perluPerhatian,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [apiClientProvider.overrideWithValue(apiClient)],
+        child: const MaterialApp(home: ResultScreen(scanId: '42')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('PERLU PERHATIAN'), findsOneWidget);
+    expect(find.text('Perlu Perhatian'), findsOneWidget);
+    expect(find.text('COCOK'), findsNothing);
+  });
 }
 
 class _ResultApiClient extends ApiClient {
-  _ResultApiClient({this.productName = 'Daily Moisturizer', this.fromCatalog = false});
+  _ResultApiClient({
+    this.productName = 'Daily Moisturizer',
+    this.fromCatalog = false,
+    this.verdict = SuitabilityVerdict.cocok,
+  });
 
   final String productName;
   final bool fromCatalog;
+  final SuitabilityVerdict verdict;
   final savedScanIds = <String>[];
 
   @override
@@ -78,7 +103,7 @@ class _ResultApiClient extends ApiClient {
         timestamp: '01/12/2026 08:00',
         brand: 'Brand A',
         productName: productName,
-        verdict: SuitabilityVerdict.cocok,
+        verdict: verdict,
         comedogenicScale: 'Belum tersedia',
         formulaPh: 'Belum tersedia',
         ingredients: const [],

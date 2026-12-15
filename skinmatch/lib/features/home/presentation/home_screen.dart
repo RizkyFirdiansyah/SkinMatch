@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/constants/verdict_style.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
@@ -590,11 +591,9 @@ class _RecentScanTile extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                item.scanResult.verdict.label,
+                context.tr(item.scanResult.verdict.label),
                 style: AppTypography.labelSmall.copyWith(
-                  color: item.scanResult.verdict.isSuitable
-                      ? AppColors.statusSafe
-                      : AppColors.statusDanger,
+                  color: VerdictStyle.foreground(item.scanResult.verdict),
                 ),
               ),
             ],

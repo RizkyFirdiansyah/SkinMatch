@@ -201,12 +201,16 @@ class IngredientItem {
 
 enum SuitabilityVerdict {
   cocok('Cocok'),
+  perluPerhatian('Perlu Perhatian'),
   tidakCocok('Tidak Cocok');
 
   const SuitabilityVerdict(this.label);
   final String label;
 
-  bool get isSuitable => this == SuitabilityVerdict.cocok;
+  /// Band "perlu perhatian" tetap dihitung cocok untuk filter riwayat agar
+  /// sesuai kontrak biner backend (`result: "cocok"`), tetapi label yang
+  /// ditampilkan mengikuti band threshold yang sebenarnya.
+  bool get isSuitable => this != SuitabilityVerdict.tidakCocok;
 }
 
 class ScanAnalysisResult {

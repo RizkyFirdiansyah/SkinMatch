@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:skinmatch/core/network/api_client.dart';
 import 'package:skinmatch/shared/models/product_catalog_models.dart';
+import 'package:skinmatch/shared/models/skinmatch_models.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -134,6 +135,21 @@ void main() {
     expect(result.verdict.label, 'Cocok');
     expect(result.ingredients.single.inciName, 'Aqua');
     expect(result.keyWarning, isNull);
+  });
+
+  test('getScanDetail memakai band perlu_perhatian untuk label verdict',
+      () async {
+    final payload = readyPayload();
+    final data = payload['data']! as Map<String, dynamic>;
+    final classification = data['classification']! as Map<String, dynamic>;
+    classification['band'] = 'perlu_perhatian';
+    final client = buildClient((_) async => jsonResponse(payload));
+
+    final result = await client.getScanDetail('7');
+
+    expect(result.verdict, SuitabilityVerdict.perluPerhatian);
+    expect(result.verdict.label, 'Perlu Perhatian');
+    expect(result.verdict.isSuitable, isTrue);
   });
 
   test('scanDetailProvider menunggu sampai server menyatakan siap', () async {

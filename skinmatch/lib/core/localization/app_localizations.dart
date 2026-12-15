@@ -506,6 +506,7 @@ class AppLocalizations {
         'More personalized skincare analysis',
     'Selesai': 'Done',
     'Tidak Cocok': 'Not Suitable',
+    'Perlu Perhatian': 'Needs Attention',
     'Cocok': 'Suitable',
     'LANGKAH': 'STEP',
     'DARI': 'OF',

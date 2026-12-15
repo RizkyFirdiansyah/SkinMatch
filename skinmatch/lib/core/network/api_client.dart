@@ -680,7 +680,10 @@ class ApiClient {
       );
     }
 
-    final result = _suitabilityVerdict(classification['result']);
+    final result = _suitabilityVerdict(
+      classification['result'],
+      band: classification['band']?.toString(),
+    );
     final warnings = classification['warnings'];
     return ScanAnalysisResult(
       scanId: data['scan_id']?.toString() ?? scanId,
@@ -705,8 +708,11 @@ class ApiClient {
     );
   }
 
-  SuitabilityVerdict _suitabilityVerdict(dynamic value) {
+  SuitabilityVerdict _suitabilityVerdict(dynamic value, {String? band}) {
+    final normalizedBand = band?.trim().toLowerCase();
     return switch (value?.toString().trim().toLowerCase()) {
+      'cocok' when normalizedBand == 'perlu_perhatian' =>
+        SuitabilityVerdict.perluPerhatian,
       'cocok' => SuitabilityVerdict.cocok,
       'tidak_cocok' || 'tidak cocok' => SuitabilityVerdict.tidakCocok,
       _ => throw const ApiException(

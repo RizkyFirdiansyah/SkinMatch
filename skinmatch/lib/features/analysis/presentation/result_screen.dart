@@ -5,6 +5,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/constants/verdict_style.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
@@ -383,12 +384,8 @@ class _ProductHeroAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = result.verdict.isSuitable
-        ? AppColors.statusSafe
-        : AppColors.statusDanger;
-    final statusBg = result.verdict.isSuitable
-        ? AppColors.statusSafeBg
-        : AppColors.statusDangerBg;
+    final statusColor = VerdictStyle.onDarkForeground(result.verdict);
+    final statusBg = VerdictStyle.onDarkBackground(result.verdict);
 
     return SliverAppBar(
       expandedHeight: 300,
@@ -522,8 +519,11 @@ class _ProductHeroAppBar extends StatelessWidget {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: statusBg.withValues(alpha: 0.1),
+                                  color: statusBg,
                                   borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: statusColor.withValues(alpha: 0.45),
+                                  ),
                                 ),
                                 child: Text(
                                   context.tr(result.verdict.label).toUpperCase(),
@@ -572,14 +572,12 @@ class _SuitabilityCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            result.verdict.label,
+            context.tr(result.verdict.label),
             key: const Key('analysis-suitability-title'),
             style: AppTypography.displayLarge.copyWith(
               fontSize: 28,
               fontWeight: FontWeight.w800,
-              color: result.verdict.isSuitable
-                  ? AppColors.statusSafe
-                  : AppColors.statusDanger,
+              color: VerdictStyle.foreground(result.verdict),
             ),
           ),
           const SizedBox(height: 6),
