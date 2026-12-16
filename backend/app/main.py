@@ -22,6 +22,7 @@ async def lifespan(_app: FastAPI):
     """
     ml_runtime.start_loading()
     scans.fail_stale_scans()
+    scans.purge_invalid_scans()
     yield
 
 

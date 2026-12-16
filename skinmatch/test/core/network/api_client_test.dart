@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:skinmatch/core/network/api_client.dart';
+import 'package:skinmatch/shared/models/product_catalog_models.dart';
+import 'package:skinmatch/shared/models/skinmatch_models.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -42,7 +44,7 @@ void main() {
           'image_url': '/uploads/scans/a.jpg',
           'ocr_result': {'raw_text': 'AQUA, GLYCERIN', 'confidence': 95.0},
           'classification': {
-            'result': 'Cocok',
+            'result': 'cocok',
             'result_code': 0,
             'confidence': 88.0,
             'explanation': 'Produk ini cocok.',
@@ -55,6 +57,32 @@ void main() {
             },
             'warnings': <Object>[],
             'recommendations': 'Produk ini aman digunakan',
+          },
+        },
+      };
+
+  Map<String, dynamic> productSearchPayload(String imageUrl) => {
+        'success': true,
+        'message': 'Ditemukan 1 produk',
+        'data': {
+          'products': [
+            {
+              'id': 1,
+              'name': 'Serum',
+              'brand': 'Brand A',
+              'category': 'Serum',
+              'category_slug': 'serum',
+              'ingredients': ['Aqua', 'Niacinamide'],
+              'image_url': imageUrl,
+              'bpom_number': null,
+              'price': 50000,
+            },
+          ],
+          'pagination': {
+            'total': 1,
+            'limit': 10,
+            'offset': 0,
+            'has_more': false,
           },
         },
       };
@@ -109,6 +137,54 @@ void main() {
     expect(result.keyWarning, isNull);
   });
 
+  test('getScanDetail membuang disclaimer katalog dari peringatan', () async {
+    final payload = readyPayload();
+    final data = payload['data']! as Map<String, dynamic>;
+    final classification = data['classification']! as Map<String, dynamic>;
+    classification['warnings'] = [
+      'Analisis memakai komposisi bahan dari data katalog produk.',
+      'Bahan yang perlu diperhatikan untuk kulit berminyak: Niacinamide.',
+    ];
+    final client = buildClient((_) async => jsonResponse(payload));
+
+    final result = await client.getScanDetail('7');
+
+    expect(
+      result.keyWarning,
+      'Bahan yang perlu diperhatikan untuk kulit berminyak: Niacinamide.',
+    );
+  });
+
+  test('getScanDetail mengembalikan keyWarning null bila hanya disclaimer',
+      () async {
+    final payload = readyPayload();
+    final data = payload['data']! as Map<String, dynamic>;
+    final classification = data['classification']! as Map<String, dynamic>;
+    classification['warnings'] = [
+      'Analisis memakai komposisi bahan dari data katalog produk.',
+    ];
+    final client = buildClient((_) async => jsonResponse(payload));
+
+    final result = await client.getScanDetail('7');
+
+    expect(result.keyWarning, isNull);
+  });
+
+  test('getScanDetail memakai band perlu_perhatian untuk label verdict',
+      () async {
+    final payload = readyPayload();
+    final data = payload['data']! as Map<String, dynamic>;
+    final classification = data['classification']! as Map<String, dynamic>;
+    classification['band'] = 'perlu_perhatian';
+    final client = buildClient((_) async => jsonResponse(payload));
+
+    final result = await client.getScanDetail('7');
+
+    expect(result.verdict, SuitabilityVerdict.perluPerhatian);
+    expect(result.verdict.label, 'Perlu Perhatian');
+    expect(result.verdict.isSuitable, isTrue);
+  });
+
   test('scanDetailProvider menunggu sampai server menyatakan siap', () async {
     var calls = 0;
     final client = buildClient((_) async {
@@ -135,5 +211,122 @@ void main() {
 
     expect(result.verdict.label, 'Cocok');
     expect(calls, 3);
+  });
+
+  test('searchCatalogProducts menyelesaikan path gambar relatif ke base URL',
+      () async {
+    final client = buildClient(
+      (_) async => jsonResponse(
+        productSearchPayload('/uploads/products/a.jpg'),
+      ),
+    );
+
+    final page = await client.searchCatalogProducts();
+
+    expect(
+      page.products.single.imageUrl,
+      'http://localhost:8000/uploads/products/a.jpg',
+    );
+  });
+
+  test('searchCatalogProducts mengarahkan ulang URL loopback ke host backend',
+      () async {
+    final client = ApiClient(
+      client: MockClient(
+        (_) async => jsonResponse(
+          productSearchPayload('http://localhost:8000/uploads/products/a.jpg'),
+        ),
+      ),
+      baseUrl: 'http://192.168.1.10:8000',
+    );
+
+    final page = await client.searchCatalogProducts();
+
+    expect(
+      page.products.single.imageUrl,
+      'http://192.168.1.10:8000/uploads/products/a.jpg',
+    );
+  });
+
+  test('searchCatalogProducts mempertahankan URL absolut non-loopback',
+      () async {
+    final client = buildClient(
+      (_) async => jsonResponse(
+        productSearchPayload('https://cdn.example.com/products/a.jpg'),
+      ),
+    );
+
+    final page = await client.searchCatalogProducts();
+
+    expect(
+      page.products.single.imageUrl,
+      'https://cdn.example.com/products/a.jpg',
+    );
+  });
+
+  test('searchCatalogProducts mengirim parameter filter dan membaca ingredients',
+      () async {
+    http.Request? captured;
+    final client = buildClient((request) async {
+      captured = request;
+      return jsonResponse(productSearchPayload('/uploads/products/a.jpg'));
+    });
+
+    final page = await client.searchCatalogProducts(
+      keyword: '  serum ',
+      searchIn: 'ingredient',
+      filters: const ProductSearchFilters(
+        categories: {'serum'},
+        brands: {'Brand A'},
+        priceEnabled: true,
+        minimumPrice: 10000,
+        maximumPrice: 50000,
+        includeIngredients: ['Niacinamide'],
+        excludeIngredients: ['Parfum'],
+      ),
+      sortBy: 'price_desc',
+      limit: 30,
+      offset: 60,
+    );
+
+    expect(captured!.url.queryParameters, {
+      'search_in': 'ingredient',
+      'sort_by': 'price_desc',
+      'limit': '30',
+      'offset': '60',
+      'keyword': 'serum',
+      'categories': 'serum',
+      'brands': 'Brand A',
+      'min_price': '10000.0',
+      'max_price': '50000.0',
+      'include_ingredients': 'Niacinamide',
+      'exclude_ingredients': 'Parfum',
+    });
+    expect(page.products.single.ingredients, ['Aqua', 'Niacinamide']);
+  });
+
+  test('scanDetailProvider mencoba lagi setelah koneksi putus sesaat',
+      () async {
+    var calls = 0;
+    final client = buildClient((_) async {
+      calls++;
+      if (calls == 1) {
+        throw http.ClientException('koneksi terputus');
+      }
+      return jsonResponse(readyPayload());
+    });
+
+    final container = ProviderContainer(
+      overrides: [apiClientProvider.overrideWithValue(client)],
+    );
+    addTearDown(container.dispose);
+
+    final subscription = container.listen(scanDetailProvider('7'), (_, _) {});
+    addTearDown(subscription.close);
+
+    final result = await container.read(scanDetailProvider('7').future);
+
+    expect(result.verdict.label, 'Cocok');
+    expect(calls, 2);
   });
 }

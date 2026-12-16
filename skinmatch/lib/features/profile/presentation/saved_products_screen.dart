@@ -8,6 +8,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/models/saved_product_models.dart';
+import '../../../shared/widgets/product_image.dart';
 
 class SavedProductsScreen extends ConsumerWidget {
   const SavedProductsScreen({super.key});
@@ -175,7 +176,7 @@ class _SavedProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resultColor = item.result == 'Cocok'
+    final resultColor = item.result?.trim().toLowerCase() == 'cocok'
         ? AppColors.statusSafe
         : AppColors.statusDanger;
 
@@ -189,10 +190,7 @@ class _SavedProductCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: _thumbnail(context),
-              ),
+              _thumbnail(context),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -256,24 +254,12 @@ class _SavedProductCard extends StatelessWidget {
   }
 
   Widget _thumbnail(BuildContext context) {
-    final imageUrl = item.imageUrl;
-    if (imageUrl == null) return _thumbnailPlaceholder();
-    return Image.network(
-      imageUrl,
+    return ProductImage(
+      imageUrl: item.imageUrl,
       width: 64,
       height: 64,
-      fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => _thumbnailPlaceholder(),
-    );
-  }
-
-  Widget _thumbnailPlaceholder() {
-    return Container(
-      width: 64,
-      height: 64,
-      color: AppColors.backgroundClean,
-      alignment: Alignment.center,
-      child: Icon(Icons.spa_outlined, color: AppColors.primaryAccent),
+      borderRadius: BorderRadius.circular(12),
+      fallbackIcon: Icons.spa_outlined,
     );
   }
 }

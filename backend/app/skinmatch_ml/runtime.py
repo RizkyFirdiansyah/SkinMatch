@@ -36,9 +36,8 @@ class MlModels:
 
     ocr: Any
     matcher: Any
-    clf: Any
-    labels: dict
     rules: dict
+    calibration: dict
 
 
 _lock = threading.Lock()
@@ -104,7 +103,7 @@ def load(force: bool = False) -> MlModels:
         _error = None
         started = time.perf_counter()
         try:
-            ocr, matcher, clf, labels, rules = _build_parts()
+            ocr, matcher, rules, calibration = _build_parts()
             _warmup_seconds = _warm_up(ocr)
         except Exception as exc:  # noqa: BLE001 - dicatat lalu diteruskan
             _error = f"{type(exc).__name__}: {exc}"
@@ -112,7 +111,7 @@ def load(force: bool = False) -> MlModels:
             raise
 
         _models = MlModels(
-            ocr=ocr, matcher=matcher, clf=clf, labels=labels, rules=rules
+            ocr=ocr, matcher=matcher, rules=rules, calibration=calibration
         )
         _load_seconds = round(time.perf_counter() - started, 2)
         logger.info(
@@ -150,42 +149,22 @@ def _load_quietly() -> None:
         pass
 
 
-def _build_parts() -> tuple[Any, Any, Any, dict, dict]:
+def _build_parts() -> tuple[Any, Any, dict, dict]:
     # Impor berat dilakukan di sini supaya `app.main` tetap ringan saat impor.
     from app.skinmatch_ml.ocr.engine import create_ocr
     from app.skinmatch_ml.text.extract import LexiconMatcher
-    from app.skinmatch_ml.text.ingredient_safety import load_rules
+    from app.skinmatch_ml.assess.evidence import load_rules
 
     ocr = create_ocr(tier=OCR_TIER)
     matcher = LexiconMatcher.from_files(
         LEXICON_DIR / "lexicon_v1.csv",
         LEXICON_DIR / "alias_v1.csv",
     )
-
-    # joblib menyimpan referensi modul `skinmatch_ml.*` (bukan `app.skinmatch_ml`),
-    # jadi alias ini wajib dipasang sebelum unpickle.
-    _register_joblib_modules()
-
-    import joblib
-
-    clf = joblib.load(MODEL_DIR / "model.joblib")
-    labels = json.loads((MODEL_DIR / "labels.json").read_text(encoding="utf-8"))
     rules = load_rules(DATA_DIR / "ingredient_rules.json")
-    return ocr, matcher, clf, labels, rules
-
-
-def _register_joblib_modules() -> None:
-    import app.skinmatch_ml
-    import app.skinmatch_ml.classify
-    import app.skinmatch_ml.classify.model
-    import app.skinmatch_ml.ocr
-    import app.skinmatch_ml.text
-
-    sys.modules["skinmatch_ml"] = app.skinmatch_ml
-    sys.modules["skinmatch_ml.classify"] = app.skinmatch_ml.classify
-    sys.modules["skinmatch_ml.classify.model"] = app.skinmatch_ml.classify.model
-    sys.modules["skinmatch_ml.text"] = app.skinmatch_ml.text
-    sys.modules["skinmatch_ml.ocr"] = app.skinmatch_ml.ocr
+    calibration = json.loads(
+        (DATA_DIR / "calibration.json").read_text(encoding="utf-8")
+    )
+    return ocr, matcher, rules, calibration
 
 
 def _warm_up(ocr: Any) -> float | None:
