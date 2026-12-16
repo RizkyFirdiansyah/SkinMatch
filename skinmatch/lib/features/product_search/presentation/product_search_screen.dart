@@ -10,6 +10,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/models/product_catalog_models.dart';
+import '../../../shared/widgets/product_image.dart';
 import 'product_search_filter_sheet.dart';
 
 class ProductSearchScreen extends ConsumerStatefulWidget {
@@ -21,7 +22,7 @@ class ProductSearchScreen extends ConsumerStatefulWidget {
 }
 
 class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
-  static const int _pageSize = 30;
+  static const int _pageSize = 10;
   static const _searchModes = [
     ('all', 'Semua'),
     ('name', 'Nama'),
@@ -147,11 +148,14 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
         _products = append ? [..._products, ...page.products] : page.products;
         _total = page.total;
         _offset = page.offset + page.products.length;
-        _hasMore = page.hasMore;
+        // Halaman kosong tidak boleh dianggap masih ada lanjutan; kalau tidak,
+        // auto-load di bawah akan meminta halaman yang sama terus-menerus.
+        _hasMore = page.hasMore && page.products.isNotEmpty;
         _loading = false;
         _loadingMore = false;
         _error = null;
       });
+      _scheduleLoadNextPage();
     } on ApiException catch (error) {
       if (!mounted || generation != _searchGeneration) return;
       setState(() {
@@ -168,6 +172,16 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
       return;
     }
     unawaited(_fetchProducts(append: true));
+  }
+
+  /// Melanjutkan batch berikutnya bila daftar belum memenuhi layar. Tanpa ini,
+  /// hasil 10 item di layar besar tidak bisa discroll sehingga batch berikutnya
+  /// tidak pernah diminta.
+  void _scheduleLoadNextPage() {
+    if (!mounted || !_hasMore) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadNextPage();
+    });
   }
 
   void _setSearchMode(String mode) {
@@ -249,7 +263,7 @@ class _ProductSearchScreenState extends ConsumerState<ProductSearchScreen> {
       chips.add(
         _ActiveFilterChip(
           label:
-              '${_formatRupiah(_filters.minimumPrice ?? 0)}–${_formatRupiah(_filters.maximumPrice ?? 200000)}',
+              '${_formatRupiah(_filters.minimumPrice ?? 0)}–${_formatRupiah(_filters.maximumPrice ?? 250000)}',
           onDeleted: () =>
               _updateFilters(_filters.copyWith(priceEnabled: false)),
         ),
@@ -612,23 +626,14 @@ class _ProductResultCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Container(
+                    ProductImage(
+                      imageUrl: product.imageUrl,
                       width: 48,
                       height: 48,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.primarySageLight,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Text(
-                        product.brand.isEmpty
-                            ? '?'
-                            : product.brand[0].toUpperCase(),
-                        style: AppTypography.headingMedium.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      backgroundColor: AppColors.primarySageLight,
+                      foregroundColor: Colors.white,
+                      fallbackText: product.brand,
                     ),
                     const SizedBox(width: 12),
                     Expanded(

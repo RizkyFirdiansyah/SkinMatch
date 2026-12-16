@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/constants/verdict_style.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/models/skinmatch_models.dart';
+import '../../../shared/widgets/product_image.dart';
 
 final homeProfileProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
   ref,
@@ -543,22 +545,14 @@ class _RecentScanTile extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              Container(
+              ProductImage(
+                imageUrl: item.scanResult.imageUrl,
                 width: 44,
                 height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.statusSafeBg,
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Text(
-                  item.scanResult.brand.isEmpty
-                      ? '?'
-                      : item.scanResult.brand[0].toUpperCase(),
-                  style: AppTypography.headingMedium.copyWith(
-                    color: AppColors.primaryAccent,
-                  ),
-                ),
+                borderRadius: BorderRadius.circular(13),
+                backgroundColor: AppColors.statusSafeBg,
+                foregroundColor: AppColors.primaryAccent,
+                fallbackText: item.scanResult.brand,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -597,11 +591,9 @@ class _RecentScanTile extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                item.scanResult.verdict.label,
+                context.tr(item.scanResult.verdict.label),
                 style: AppTypography.labelSmall.copyWith(
-                  color: item.scanResult.verdict.isSuitable
-                      ? AppColors.statusSafe
-                      : AppColors.statusDanger,
+                  color: VerdictStyle.foreground(item.scanResult.verdict),
                 ),
               ),
             ],

@@ -693,8 +693,22 @@ class ApiClient {
       );
     }
 
-    final result = _suitabilityVerdict(classification['result']);
+    final result = _suitabilityVerdict(
+      classification['result'],
+      band: classification['band']?.toString(),
+    );
     final warnings = classification['warnings'];
+    final visibleWarnings = warnings is List
+        ? warnings
+              .map((w) => w.toString())
+              .where(
+                (w) =>
+                    w.isNotEmpty &&
+                    w !=
+                        'Analisis memakai komposisi bahan dari data katalog produk.',
+              )
+              .toList()
+        : const <String>[];
     return ScanAnalysisResult(
       scanId: data['scan_id']?.toString() ?? scanId,
       userId: data['user_id']?.toString() ?? '',
@@ -705,8 +719,8 @@ class ApiClient {
       verdict: result,
       comedogenicScale: 'Belum tersedia',
       formulaPh: 'Belum tersedia',
-      keyWarning: warnings is List && warnings.isNotEmpty
-          ? warnings.join(', ')
+      keyWarning: visibleWarnings.isNotEmpty
+          ? visibleWarnings.join(', ')
           : null,
       routineRecommendation:
           classification['recommendations']?.toString() ??
@@ -718,8 +732,11 @@ class ApiClient {
     );
   }
 
-  SuitabilityVerdict _suitabilityVerdict(dynamic value) {
+  SuitabilityVerdict _suitabilityVerdict(dynamic value, {String? band}) {
+    final normalizedBand = band?.trim().toLowerCase();
     return switch (value?.toString().trim().toLowerCase()) {
+      'cocok' when normalizedBand == 'perlu_perhatian' =>
+        SuitabilityVerdict.perluPerhatian,
       'cocok' => SuitabilityVerdict.cocok,
       'sangat_tidak_cocok' || 'sangat tidak dianjurkan' =>
         SuitabilityVerdict.sangatTidakCocok,
@@ -742,7 +759,22 @@ class ApiClient {
   String? _absoluteUrl(String? path) {
     if (path == null || path.isEmpty) return null;
     final uri = Uri.tryParse(path);
-    if (uri?.hasScheme == true) return path;
+    if (uri?.hasScheme == true) {
+      // URL absolut yang tersimpan dengan host loopback (mis. hasil seeding di
+      // komputer pengembang) tidak terjangkau dari perangkat fisik. Arahkan
+      // ulang ke host backend yang sedang dipakai aplikasi.
+      const loopbackHosts = {'localhost', '127.0.0.1', '10.0.2.2'};
+      final base = Uri.parse(baseUrl);
+      if (loopbackHosts.contains(uri!.host) && uri.host != base.host) {
+        final normalized = uri.hasQuery
+            ? '${uri.path}?${uri.query}'
+            : uri.path;
+        return _uri(
+          normalized.startsWith('/') ? normalized : '/$normalized',
+        ).toString();
+      }
+      return path;
+    }
     return _uri(path.startsWith('/') ? path : '/$path').toString();
   }
 

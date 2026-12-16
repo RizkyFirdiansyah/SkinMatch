@@ -32,14 +32,68 @@ class HistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
+  static const int _pageSize = 10;
+
   final _searchController = TextEditingController();
+  final _scrollController = ScrollController();
   final Map<String, int> _quickRatings = {};
   String? _reviewMessage;
+  int _visibleCount = _pageSize;
+  int _lastItemCount = 0;
+  bool _fillScheduled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onHistoryScroll);
+  }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _scrollController
+      ..removeListener(_onHistoryScroll)
+      ..dispose();
     super.dispose();
+  }
+
+  void _resetBatch() {
+    _visibleCount = _pageSize;
+  }
+
+  void _selectFilter(HistoryFilter filter) {
+    ref.read(historyFilterProvider.notifier).state = filter;
+    setState(_resetBatch);
+  }
+
+  void _loadMoreHistory(int total) {
+    if (_visibleCount >= total) return;
+    final next = _visibleCount + _pageSize;
+    setState(() => _visibleCount = next > total ? total : next);
+  }
+
+  void _onHistoryScroll() {
+    if (!_scrollController.hasClients ||
+        _scrollController.position.extentAfter > 200 ||
+        _visibleCount >= _lastItemCount) {
+      return;
+    }
+    _loadMoreHistory(_lastItemCount);
+  }
+
+  /// Menambah batch bila daftar belum memenuhi layar, supaya pengguna tidak
+  /// terjebak pada 10 kartu pertama saat layar tinggi.
+  void _scheduleFillViewport() {
+    if (_fillScheduled || _visibleCount >= _lastItemCount) return;
+    _fillScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _fillScheduled = false;
+      if (!mounted || !_scrollController.hasClients) return;
+      if (_scrollController.position.extentAfter < 200 &&
+          _visibleCount < _lastItemCount) {
+        _loadMoreHistory(_lastItemCount);
+      }
+    });
   }
 
   List<ProductHistoryItem> _filterItems(
@@ -125,6 +179,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   ) {
     final filter = ref.watch(historyFilterProvider);
     final items = _filterItems(allItems, filter, _searchController.text);
+    _lastItemCount = items.length;
+    _scheduleFillViewport();
+    final visibleItems = items.take(_visibleCount).toList();
+    final hasMore = visibleItems.length < items.length;
 
     final scanned = allItems.length;
     final cocok = allItems.where((i) => i.scanResult.verdict.isSuitable).length;
@@ -152,7 +210,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 // ── Search Bar ─────────────────────────────────────────────
                 TextField(
                   controller: _searchController,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) => setState(_resetBatch),
                   style: AppTypography.bodyMedium.copyWith(
                     color: AppColors.textPrimary,
                   ),
@@ -192,24 +250,18 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       _FilterChip(
                         label: context.tr('Semua'),
                         isSelected: filter == HistoryFilter.all,
-                        onTap: () =>
-                            ref.read(historyFilterProvider.notifier).state =
-                                HistoryFilter.all,
+                        onTap: () => _selectFilter(HistoryFilter.all),
                       ),
                       _FilterChip(
                         label: context.tr('Cocok'),
                         isSelected: filter == HistoryFilter.cocok,
-                        onTap: () =>
-                            ref.read(historyFilterProvider.notifier).state =
-                                HistoryFilter.cocok,
+                        onTap: () => _selectFilter(HistoryFilter.cocok),
                       ),
                       _FilterChip(
                         label: context.tr('Tidak Cocok'),
                         isSelected: filter == HistoryFilter.tidakCocok,
                         variant: _ChipVariant.danger,
-                        onTap: () =>
-                            ref.read(historyFilterProvider.notifier).state =
-                                HistoryFilter.tidakCocok,
+                        onTap: () => _selectFilter(HistoryFilter.tidakCocok),
                       ),
                     ],
                   ),
@@ -250,40 +302,59 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     ),
                   )
                 : ListView.builder(
+                    controller: _scrollController,
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-                    itemCount: items.length,
-                    itemBuilder: (context, i) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: HistoryListItem(
-                        item: items[i],
-                        onTap: () => context.push(
-                          AppRoutes.analysisPath(items[i].scanResult.scanId),
-                        ),
-                        onMarkGood: () =>
-                            _showReviewForm(items[i], initialCocok: true),
-                        onMarkBad: () =>
-                            _showReviewForm(items[i], initialCocok: false),
-                        selectedRating: _quickRatings[items[i].historyId],
-                        onRatingSelected: (rating) {
-                          setState(() {
-                            _quickRatings[items[i].historyId] = rating;
-                          });
-                          _showReviewForm(
-                            items[i],
+                    itemCount: visibleItems.length + (hasMore ? 1 : 0),
+                    itemBuilder: (context, i) {
+                      if (i >= visibleItems.length) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Center(
+                            child: TextButton(
+                              key: const Key('history-load-more'),
+                              onPressed: () => _loadMoreHistory(items.length),
+                              child: Text(
+                                context.tr('Muat riwayat lainnya'),
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+                      final item = visibleItems[i];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: HistoryListItem(
+                          item: item,
+                          onTap: () => context.push(
+                            AppRoutes.analysisPath(item.scanResult.scanId),
+                          ),
+                          onMarkGood: () =>
+                              _showReviewForm(item, initialCocok: true),
+                          onMarkBad: () =>
+                              _showReviewForm(item, initialCocok: false),
+                          selectedRating: _quickRatings[item.historyId],
+                          onRatingSelected: (rating) {
+                            setState(() {
+                              _quickRatings[item.historyId] = rating;
+                            });
+                            _showReviewForm(
+                              item,
+                              initialCocok:
+                                  item.review?.confirmedMatch ?? true,
+                              initialRating: rating,
+                              initialComment: item.review?.userNotes ?? '',
+                            );
+                          },
+                          onEditReview: () => _showReviewForm(
+                            item,
                             initialCocok:
-                                items[i].review?.confirmedMatch ?? true,
-                            initialRating: rating,
-                            initialComment: items[i].review?.userNotes ?? '',
-                          );
-                        },
-                        onEditReview: () => _showReviewForm(
-                          items[i],
-                          initialCocok: items[i].review?.confirmedMatch ?? true,
-                          initialRating: items[i].review?.rating.round(),
-                          initialComment: items[i].review?.userNotes ?? '',
+                                item.review?.confirmedMatch ?? true,
+                            initialRating: item.review?.rating.round(),
+                            initialComment: item.review?.userNotes ?? '',
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
           ),
         ],

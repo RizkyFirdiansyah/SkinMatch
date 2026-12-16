@@ -3,8 +3,10 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/constants/verdict_style.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../shared/models/skinmatch_models.dart';
+import '../../../shared/widgets/product_image.dart';
 
 /// Multi-state product card untuk layar Riwayat
 /// Sesuai PRD Section 2E: Reviewed (positive), Breakout, Unreviewed/Quick-rate
@@ -46,6 +48,14 @@ class HistoryListItem extends StatelessWidget {
             onTap: onTap,
             child: Row(
               children: [
+                ProductImage(
+                  imageUrl: item.scanResult.imageUrl,
+                  width: 52,
+                  height: 52,
+                  borderRadius: BorderRadius.circular(12),
+                  fallbackText: item.scanResult.brand,
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,9 +84,9 @@ class HistoryListItem extends StatelessWidget {
                       Text(
                         context.tr(item.scanResult.verdict.label),
                         style: AppTypography.labelSmall.copyWith(
-                          color: item.scanResult.verdict.isSuitable
-                              ? AppColors.statusSafe
-                              : AppColors.statusDanger,
+                          color: VerdictStyle.foreground(
+                            item.scanResult.verdict,
+                          ),
                         ),
                       ),
                     ],

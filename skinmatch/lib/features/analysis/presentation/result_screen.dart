@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/constants/verdict_style.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/models/skinmatch_models.dart';
+import '../../../shared/widgets/product_image.dart';
 import '../widgets/ingredient_status_card.dart';
 
 // ── Result Screen ─────────────────────────────────────────────────────────────
@@ -153,12 +156,15 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         children: [
           CustomScrollView(
             slivers: [
-              // ── Product Hero SliverAppBar ────────────────────────────────
-              _ProductHeroAppBar(result: result),
+              // ── Product Hero + Suitability Card ──────────────────────────
+              // Digabung dalam satu sliver agar kartu digambar setelah
+              // background hijau (CustomScrollView menggambar sliver
+              // pertama di atas sliver berikutnya).
+              SliverToBoxAdapter(child: _ProductHero(result: result)),
 
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 40, 20, 0),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -361,161 +367,202 @@ class _AnalyzingView extends StatelessWidget {
 
 // ── SliverAppBar Delegate ─────────────────────────────────────────────────────
 
-class _ProductHeroAppBar extends StatelessWidget {
-  const _ProductHeroAppBar({required this.result});
+class _ProductHero extends StatelessWidget {
+  const _ProductHero({required this.result});
   final ScanAnalysisResult result;
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = result.verdict.isSuitable
-        ? AppColors.statusSafe
-        : AppColors.statusDanger;
-    final statusBg = result.verdict.isSuitable
-        ? AppColors.statusSafeBg
-        : AppColors.statusDangerBg;
+    final statusColor = VerdictStyle.onDarkForeground(result.verdict);
+    final statusBg = VerdictStyle.onDarkBackground(result.verdict);
+    final heroHeight = 300.0 + MediaQuery.paddingOf(context).top;
 
-    return SliverAppBar(
-      expandedHeight: 316,
-      pinned: true,
-      backgroundColor: AppColors.backgroundSoft,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      shadowColor: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      leading: IconButton(
-        icon: const Icon(LucideIcons.arrow_left, color: Colors.white),
-        onPressed: () => context.pop(),
-      ),
-      flexibleSpace: FlexibleSpaceBar(
-        background: LayoutBuilder(
-          builder: (context, constraints) {
-            final isExpanded = constraints.maxHeight > 280;
-            final gradientHeight = constraints.maxHeight > 100
-                ? constraints.maxHeight - 100
-                : constraints.maxHeight;
-
-            return Stack(
-              children: [
-                Positioned.fill(
-                  child: ColoredBox(
-                    color: isExpanded
-                        ? AppColors.backgroundSoft
-                        : AppColors.primaryDark,
-                  ),
-                ),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: gradientHeight,
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [AppColors.primaryDark, Color(0xFF2D5440)],
-                      ),
+    return Column(
+      children: [
+        SizedBox(
+          height: heroHeight,
+          child: Stack(
+            children: [
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [AppColors.primaryDark, Color(0xFF2D5440)],
                     ),
                   ),
                 ),
-                SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 56, 20, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
+              ),
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: IconButton(
+                    icon: const Icon(
+                      LucideIcons.arrow_left,
+                      color: Colors.white,
+                    ),
+                    onPressed: () => context.pop(),
+                  ),
+                ),
+              ),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 48, 20, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          ProductImage(
+                            imageUrl: result.imageUrl,
+                            width: 36,
+                            height: 36,
+                            borderRadius: BorderRadius.circular(10),
+                            backgroundColor: Colors.white.withValues(
+                              alpha: 0.12,
+                            ),
+                            foregroundColor: Colors.white,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
                               result.brand,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: AppTypography.badgeText.copyWith(
                                 color: AppColors.primaryAccent,
                               ),
                             ),
-                            const Spacer(),
-                            Text(
-                              result.timestamp,
-                              style: AppTypography.bodySmall.copyWith(
-                                color: Colors.white54,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          result.productName,
-                          style: AppTypography.headingMedium.copyWith(
-                            color: Colors.white,
                           ),
+                          const SizedBox(width: 8),
+                          Text(
+                            result.timestamp,
+                            style: AppTypography.bodySmall.copyWith(
+                              color: Colors.white54,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        result.productName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.headingMedium.copyWith(
+                          color: Colors.white,
                         ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.statusSafeBg.withValues(
+                                alpha: 0.1,
                               ),
-                              decoration: BoxDecoration(
-                                color: AppColors.statusSafeBg.withValues(
-                                  alpha: 0.1,
-                                ),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: AppColors.statusSafe.withValues(
-                                    alpha: 0.5,
-                                  ),
-                                ),
-                              ),
-                              child: Text(
-                                result.fromCatalog
-                                    ? context.tr('Komposisi Katalog')
-                                    : context.tr('INCI Terverifikasi'),
-                                style: AppTypography.badgeText.copyWith(
-                                  color: AppColors.primaryAccent,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: AppColors.statusSafe.withValues(
+                                  alpha: 0.5,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: statusBg.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                context.tr(result.verdict.label).toUpperCase(),
-                                style: AppTypography.badgeText.copyWith(
-                                  color: statusColor,
-                                ),
+                            child: Text(
+                              result.fromCatalog
+                                  ? context.tr('Komposisi Katalog')
+                                  : context.tr('INCI Terverifikasi'),
+                              style: AppTypography.badgeText.copyWith(
+                                color: AppColors.primaryAccent,
                               ),
                             ),
-                          ],
-                        ),
-                      ],
-                    ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: statusBg,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: statusColor.withValues(alpha: 0.45),
+                              ),
+                            ),
+                            child: Text(
+                              context.tr(result.verdict.label).toUpperCase(),
+                              style: AppTypography.badgeText.copyWith(
+                                color: statusColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                if (isExpanded)
-                  Positioned(
-                    left: 20,
-                    right: 20,
-                    bottom: 0,
-                    child: _SuitabilityCard(result: result),
-                  ),
-              ],
-            );
-          },
+              ),
+            ],
+          ),
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: _HalfOverlap(child: _SuitabilityCard(result: result)),
+        ),
+      ],
     );
   }
 }
 
 // ── Suitability Card ──────────────────────────────────────────────────────────
+
+/// Menggambar anak setengah tinggi di atas kotak layout-nya sendiri, sehingga
+/// kartu menumpuk 50% ke area sebelumnya tanpa meninggalkan celah di bawah.
+class _HalfOverlap extends SingleChildRenderObjectWidget {
+  const _HalfOverlap({required super.child});
+
+  @override
+  _RenderHalfOverlap createRenderObject(BuildContext context) =>
+      _RenderHalfOverlap();
+}
+
+class _RenderHalfOverlap extends RenderProxyBox {
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(constraints, parentUsesSize: true);
+    size = constraints.constrain(
+      Size(child.size.width, child.size.height / 2),
+    );
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final child = this.child;
+    if (child == null) return;
+    context.paintChild(child, offset + Offset(0, -child.size.height / 2));
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final child = this.child;
+    if (child == null) return false;
+    return child.hitTest(
+      result,
+      position: position + Offset(0, child.size.height / 2),
+    );
+  }
+}
 
 class _SuitabilityCard extends StatelessWidget {
   const _SuitabilityCard({required this.result});
@@ -540,13 +587,12 @@ class _SuitabilityCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            result.verdict.label,
+            context.tr(result.verdict.label),
+            key: const Key('analysis-suitability-title'),
             style: AppTypography.displayLarge.copyWith(
               fontSize: 28,
               fontWeight: FontWeight.w800,
-              color: result.verdict.isSuitable
-                  ? AppColors.statusSafe
-                  : AppColors.statusDanger,
+              color: VerdictStyle.foreground(result.verdict),
             ),
           ),
           const SizedBox(height: 6),
@@ -554,9 +600,8 @@ class _SuitabilityCard extends StatelessWidget {
             result.routineRecommendation,
             style: AppTypography.bodyMedium.copyWith(
               color: AppColors.textSecondary,
+              height: 1.5,
             ),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

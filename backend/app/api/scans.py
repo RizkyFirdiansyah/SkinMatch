@@ -143,13 +143,6 @@ def _classify_ingredients(
     contract = to_contract(result)
     details = contract["details"]
 
-    if catalog:
-        warnings = details.get("warnings", [])
-        warnings.append(
-            "Analisis memakai komposisi bahan dari data katalog produk."
-        )
-        details["warnings"] = warnings
-
     return contract
 
 # ── Pipeline analisis ────────────────────────────────────────────────────────

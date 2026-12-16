@@ -44,7 +44,7 @@ class IngredientStatusCard extends StatelessWidget {
     };
 
     final categoryLabel = switch (ingredient.category) {
-      IngredientSafetyCategory.hero => 'HERO',
+      IngredientSafetyCategory.hero => context.tr('Kunci'),
       IngredientSafetyCategory.safeCarrier => 'AMAN',
       IngredientSafetyCategory.warning => 'PERHATIAN',
       IngredientSafetyCategory.irritant => 'IRITAN',
@@ -67,84 +67,90 @@ class IngredientStatusCard extends StatelessWidget {
         border: Border.all(color: AppColors.borderMuted),
         boxShadow: AppColors.cardShadow,
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Category icon
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: tagBg,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, size: 16, color: tagText),
-          ),
-          const SizedBox(width: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Category icon
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: tagBg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 16, color: tagText),
+              ),
+              const SizedBox(width: 12),
 
-          // Content
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    // Expanded dipertahankan agar nama bahan memenuhi sisa ruang
-                    Expanded(
-                      child: Text(
-                        ingredient.cleanName,
-                        style: AppTypography.labelLarge.copyWith(
-                          color: AppColors.textPrimary,
+              // Nama bahan + konsentrasi
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          ingredient.cleanName,
+                          style: AppTypography.labelLarge.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
-                    ),
-                    if (ingredient.concentration != null) ...[
-                      const SizedBox(width: 8),
-                      // Expanded dihapus pada konsentrasi untuk mencegah overflow
-                      Text(
-                        ingredient.concentration!,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textSecondary,
+                      if (ingredient.concentration != null) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          ingredient.concentration!,
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  functionDescription,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
                   ),
                 ),
-                if (ingredient.warningNote != null) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    ingredient.warningNote!,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: tagText,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ],
-              ],
+              ),
+              const SizedBox(width: 10),
+
+              // Category badge
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 3,
+                ),
+                decoration: BoxDecoration(
+                  color: tagBg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  context.tr(categoryLabel),
+                  style: AppTypography.badgeText.copyWith(color: tagText),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          // Deskripsi memakai lebar penuh kartu, bukan hanya kolom sempit
+          // di samping badge.
+          Text(
+            functionDescription,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
             ),
           ),
-
-          const SizedBox(width: 10),
-
-          // Category badge
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: tagBg,
-              borderRadius: BorderRadius.circular(8),
+          if (ingredient.warningNote != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              ingredient.warningNote!,
+              style: AppTypography.bodySmall.copyWith(
+                color: tagText,
+                fontStyle: FontStyle.italic,
+              ),
             ),
-            child: Text(
-              context.tr(categoryLabel),
-              style: AppTypography.badgeText.copyWith(color: tagText),
-            ),
-          ),
+          ],
         ],
       ),
     );
