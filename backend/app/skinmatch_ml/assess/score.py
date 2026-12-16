@@ -64,8 +64,38 @@ SOAP_FATTY_ACIDS: frozenset[str] = frozenset({
 })
 SOAP_HYDROXIDES: frozenset[str] = frozenset({"potassium hydroxide", "sodium hydroxide"})
 # Cukup besar untuk melewati ambang RISK_BAD (0,63) setelah pelunakan:
-# 1,1 -> risiko 0,67. Sabun memang kasus jelas, bukan kasus tipis.
+# Sabun memang kasus jelas, bukan kasus tipis.
 SOAP_SYSTEM_PENALTY: dict[str, float] = {"Kering": 1.1, "Sensitif": 0.7}
+
+# Interaksi bahan aktif yang tidak boleh dipakai bersamaan pada produk leave-on.
+AHA_BHA_NAMES: frozenset[str] = frozenset({
+    "glycolic acid",
+    "lactic acid",
+    "mandelic acid",
+    "malic acid",
+    "tartaric acid",
+    "salicylic acid",
+    "betaine salicylate",
+})
+RETINOID_NAMES: frozenset[str] = frozenset({
+    "retinol",
+    "retinal",
+    "retinaldehyde",
+    "tretinoin",
+    "retinyl palmitate",
+    "retinyl retinoate",
+    "hydroxypinacolone retinoate",
+})
+
+
+def detect_interactions(ingredients: list[str]) -> dict[str, list[str]] | None:
+    """Deteksi kombinasi AHA/BHA dengan retinoid pada satu formula."""
+    names = [name.strip().lower() for name in ingredients]
+    acids = sorted({name for name in names if name in AHA_BHA_NAMES})
+    retinoids = sorted({name for name in names if name in RETINOID_NAMES})
+    if acids and retinoids:
+        return {"aha_bha": acids, "retinoid": retinoids}
+    return None
 
 
 # Surfaktan pembersih. Dipakai untuk mengenali produk BILAS (cleanser), yang
@@ -292,10 +322,15 @@ def assess(
     chosen = per_skin[skin]
     band = chosen["band"]
     insufficient = comp["coverage"] < MIN_COVERAGE
+    interactions = detect_interactions(ingredients)
     if insufficient:
         band = "tidak_cukup_bukti"
+    elif interactions:
+        band = "sangat_tidak_cocok"
 
     result = "cocok" if band in ("cocok", "perlu_perhatian") else "tidak_cocok"
+    if band == "sangat_tidak_cocok":
+        result = "sangat_tidak_cocok"
     confidence = _confidence(band, chosen["risk"], chosen["benefit"])
     evidence = _collect_evidence(ingredients, rules, skin)
 
@@ -303,6 +338,7 @@ def assess(
         "skin_type": skin,
         "result": result,
         "band": band,
+        "interactions": interactions,
         # Penting: "tidak_cukup_bukti" BUKAN "tidak cocok". Pemanggil wajib
         # memeriksa tanda ini dan meminta pengguna memindai ulang, bukan
         # menampilkan verdict negatif. Kontrak biner klien tidak bisa
@@ -333,7 +369,7 @@ def _band(risk: float, benefit: float) -> str:
 
 def _confidence(band: str, risk: float, benefit: float) -> float:
     """Keyakinan 50..90, bukan 99: tidak ada label, jadi tidak ada dasar untuk 99."""
-    if band == "tidak_cocok":
+    if band in ("tidak_cocok", "sangat_tidak_cocok"):
         margin = (risk - RISK_BAD) / max(1e-6, 1.0 - RISK_BAD)
     elif band == "cocok":
         margin = (benefit - BENEFIT_GOOD) / max(1e-6, 1.0 - BENEFIT_GOOD)

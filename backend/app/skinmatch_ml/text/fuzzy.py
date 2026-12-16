@@ -28,8 +28,8 @@ from rapidfuzz import fuzz, process
 from .extract import DENYLIST, LexiconMatcher, normalize_for_match
 
 DEFAULT_MIN_FUZZY_CHARS = 6
-DEFAULT_THRESHOLD = 88.0
-DEFAULT_MARGIN = 2.0
+DEFAULT_THRESHOLD = 85.0
+DEFAULT_MARGIN = 0.0
 DEFAULT_MAX_NGRAM = 4
 
 # Semakin kecil semakin diutamakan saat skor seri (SPEC-ML §6.3 langkah 6).
@@ -185,17 +185,17 @@ class FuzzyLexiconMatcher:
         second = float(diurut[1][1]) if len(diurut) > 1 else 0.0
         return best_key, best_score, second
 
-    def _fuzzy_gap(self, text: str, offset: int) -> list[tuple[int, str]]:
+    def _fuzzy_gap_spans(self, text: str, offset: int) -> list[tuple[int, int, str]]:
         """Cari bahan di bagian teks yang belum dikenali pencocokan persis."""
         tokens: list[tuple[int, str]] = []
         for token in text.split():
             pos = tokens[-1][0] + len(tokens[-1][1]) + 1 if tokens else 0
             tokens.append((pos, token))
 
-        hasil: list[tuple[int, str]] = []
+        hasil: list[tuple[int, int, str]] = []
         index = 0
         while index < len(tokens):
-            matched: tuple[int, str] | None = None
+            matched: tuple[int, int, str] | None = None
             max_n = min(self.max_ngram, len(tokens) - index)
             for n in range(max_n, 0, -1):
                 candidate = " ".join(token for _, token in tokens[index : index + n])
@@ -206,17 +206,77 @@ class FuzzyLexiconMatcher:
                     continue
                 if score - second < self.margin:
                     continue
-                matched = (n, self.mapping[key])
+                end_token = tokens[index + n - 1]
+                matched = (
+                    offset + tokens[index][0],
+                    offset + end_token[0] + len(end_token[1]),
+                    self.mapping[key],
+                )
                 break
 
             if matched is None:
                 index += 1
                 continue
-            n, canonical = matched
-            hasil.append((offset + tokens[index][0], canonical))
+            hasil.append(matched)
             index += n
 
         return hasil
+
+    def _fuzzy_gap(self, text: str, offset: int) -> list[tuple[int, str]]:
+        return [(start, canonical) for start, _end, canonical in self._fuzzy_gap_spans(text, offset)]
+
+    def match_spans(self, text: str) -> list[tuple[int, int, str]]:
+        """Kompatibilitas dengan `LexiconMatcher` untuk validasi cakupan."""
+        return self.exact.match_spans(text)
+
+    def _all_spans(self, text: str) -> list[tuple[int, int, str]]:
+        normalized = normalize_for_match(text)
+        spans = list(self.exact.match_spans(text))
+        cursor = 0
+        for start, end, _canonical in sorted(spans):
+            if start > cursor:
+                spans.extend(self._fuzzy_gap_spans(normalized[cursor:start], cursor))
+            cursor = max(cursor, end)
+        if cursor < len(normalized):
+            spans.extend(self._fuzzy_gap_spans(normalized[cursor:], cursor))
+        return sorted(spans)
+
+    def extract_unknown(self, text: str, limit: int = 10) -> list[str]:
+        """Frasa di teks yang tidak dikenali lexicon (untuk ditandai unknown)."""
+        normalized = normalize_for_match(text)
+        spans = self._all_spans(text)
+        stopwords = {
+            "ingredients", "ingredient", "komposisi", "composition", "bahan",
+            "dengan", "dan", "yang", "untuk", "dari", "pada", "the", "and",
+            "with", "of", "isi", "net", "netto", "berat", "volume", "spf",
+            "bpom", "nomor", "lot", "exp", "expired", "mfg", "made", "indonesia",
+        }
+        unknown: list[str] = []
+        seen: set[str] = set()
+
+        def add_gap(start: int, end: int) -> None:
+            tokens = [
+                token
+                for token in normalized[start:end].split()
+                if len(token) >= 4
+                and not token.isdigit()
+                and token not in stopwords
+            ]
+            if not tokens:
+                return
+            phrase = " ".join(tokens[:5])
+            if phrase not in seen:
+                seen.add(phrase)
+                unknown.append(phrase)
+
+        cursor = 0
+        for start, end, _canonical in spans:
+            if start > cursor:
+                add_gap(cursor, start)
+            cursor = max(cursor, end)
+        if cursor < len(normalized):
+            add_gap(cursor, len(normalized))
+        return unknown[:limit]
 
     def extract(self, text: str) -> list[str]:
         """Bahan yang dikenali, urut kemunculan, tanpa duplikat."""

@@ -66,7 +66,7 @@ ALLOWED_IMAGE_TYPES = {
 # Sisi pendek maksimum yang dikirim ke OCR. Teks INCI tetap terbaca pada ukuran
 # ini, tetapi jumlah piksel yang diproses turun drastis sehingga deteksi +
 # recognisi jauh lebih cepat (foto galeri bisa 4000x3000).
-OCR_MAX_SHORT_SIDE = 1080
+OCR_MAX_SHORT_SIDE = 720
 
 
 # Satu worker saja: OCR memakai seluruh inti CPU, menjalankan beberapa sekaligus
@@ -88,6 +88,38 @@ def _resize_for_ocr(image: np.ndarray) -> np.ndarray:
         (max(1, round(width * scale)), max(1, round(height * scale))),
         interpolation=cv2.INTER_AREA,
     )
+
+def _is_blank_image(contents: bytes) -> bool:
+    """True untuk gambar polos tanpa teks (mis. foto kosong/tertutup)."""
+    buffer = np.frombuffer(contents, dtype=np.uint8)
+    image = cv2.imdecode(buffer, cv2.IMREAD_GRAYSCALE)
+    if image is None or image.size == 0:
+        return False
+    if float(np.std(image)) < 3.0:
+        return True
+    edges = cv2.Canny(image, 100, 200)
+    return float(np.count_nonzero(edges)) / image.size < 0.0001
+
+
+def _extract_ingredients(matcher, text: str) -> list[str]:
+    """Ambil bahan yang dikenali plus frasa tak dikenal untuk ditandai."""
+    ingredients = list(matcher.extract(text))
+    extract_unknown = getattr(matcher, "extract_unknown", None)
+    if extract_unknown is not None:
+        ingredients.extend(extract_unknown(text))
+    return ingredients
+
+
+def _review_payload(review: Review | None) -> dict | None:
+    if review is None:
+        return None
+    return {
+        "rating": review.rating,
+        "verdict": review.verdict.value,
+        "comment": review.comment,
+        "reviewed_at": review.created_at.isoformat(),
+    }
+
 
 def _scan_image_url(scan: Scan) -> str | None:
     if scan.product and scan.product.image_url:
@@ -155,7 +187,7 @@ def _analyze_image(image_path: str, skin_type_value: str) -> dict:
             "classification_details": check.as_details(),
         }
 
-    extracted_ingredients = models.matcher.extract(raw_text)
+    extracted_ingredients = _extract_ingredients(models.matcher, raw_text)
 
     started = time.perf_counter()
     result = assess(
@@ -388,6 +420,12 @@ async def create_scan(
             detail="Silakan setup profil kulit Anda terlebih dahulu",
         )
 
+    if _is_blank_image(contents):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Teks komposisi tidak ditemukan",
+        )
+
     # Tolak lebih awal alih-alih membiarkan klien menunggu sampai timeout.
     if not ml_runtime.is_ready():
         raise HTTPException(
@@ -468,7 +506,9 @@ def analyze_catalog_product(
         )
 
     models = ml_runtime.get_models()
-    ingredients = models.matcher.extract(product.ingredients_text)
+    ingredients = _extract_ingredients(
+        models.matcher, str(product.ingredients_text or "")
+    )
     if not ingredients:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -574,6 +614,7 @@ def get_scans(
                     "result": scan.classification_result,
                     "confidence": scan.confidence,
                     "has_review": scan.review is not None,
+                    "review": _review_payload(scan.review),
                     "is_saved": scan.id in saved_ids,
                     "thumbnail_url": _scan_image_url(scan),
                     "source": "catalog" if scan.product_id else "scan",
@@ -684,7 +725,7 @@ def get_scan_detail(
     """Detail satu scan. `status` menentukan apakah hasil sudah tersedia."""
     scan = (
         db.query(Scan)
-        .options(joinedload(Scan.product))
+        .options(joinedload(Scan.product), joinedload(Scan.review))
         .filter(Scan.id == scan_id, Scan.user_id == current_user.id)
         .first()
     )
@@ -726,6 +767,7 @@ def get_scan_detail(
             "brand": scan.product.brand if scan.product else None,
             "source": "catalog" if scan.product_id else "scan",
             "is_saved": is_saved,
+            "review": _review_payload(scan.review),
             "ocr_result": {
                 "raw_text": scan.ocr_raw_text,
                 "confidence": scan.ocr_confidence,

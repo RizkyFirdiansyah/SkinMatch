@@ -25,9 +25,9 @@ from app.paths import DATA_DIR, LEXICON_DIR, MODEL_DIR
 
 logger = logging.getLogger(__name__)
 
-# `small` adalah default terukur: `medium` 16x lebih lambat dengan mutu teks
-# setara pada foto label asli (SPEC-ML 12.5). `tiny` belum dinilai pada anotasi.
-OCR_TIER = "small"
+# `tiny` dipakai untuk memenuhi target respons scan; `small` ~4x lebih lambat
+# di CPU tanpa oneDNN (Windows). Mutu teks label INCI tetap setara pada uji QA.
+OCR_TIER = "tiny"
 
 
 @dataclass(frozen=True)
@@ -152,11 +152,11 @@ def _load_quietly() -> None:
 def _build_parts() -> tuple[Any, Any, dict, dict]:
     # Impor berat dilakukan di sini supaya `app.main` tetap ringan saat impor.
     from app.skinmatch_ml.ocr.engine import create_ocr
-    from app.skinmatch_ml.text.extract import LexiconMatcher
+    from app.skinmatch_ml.text.fuzzy import FuzzyLexiconMatcher
     from app.skinmatch_ml.assess.evidence import load_rules
 
     ocr = create_ocr(tier=OCR_TIER)
-    matcher = LexiconMatcher.from_files(
+    matcher = FuzzyLexiconMatcher.from_files(
         LEXICON_DIR / "lexicon_v1.csv",
         LEXICON_DIR / "alias_v1.csv",
     )
