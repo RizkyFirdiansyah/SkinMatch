@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../theme/auth_style.dart';
 
 /// Tombol hijau gradasi dengan bayangan lembut dan putaran loading.
@@ -21,7 +22,7 @@ class AuthPrimaryButton extends StatelessWidget {
       width: double.infinity,
       height: 52,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AuthColors.primary, AuthColors.primaryEnd],
         ),
         borderRadius: BorderRadius.circular(16),
@@ -49,7 +50,7 @@ class AuthPrimaryButton extends StatelessWidget {
                     ),
                   )
                 : Text(
-                    text,
+                    context.tr(text),
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../theme/auth_style.dart';
 
 /// Kolom isian dengan judul di atasnya.
@@ -48,7 +49,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          widget.label,
+          context.tr(widget.label),
           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
@@ -57,13 +58,15 @@ class _AuthTextFieldState extends State<AuthTextField> {
           obscureText: widget.isPassword && _hidden,
           keyboardType: widget.keyboardType,
           textInputAction: widget.textInputAction,
-          validator: widget.validator,
+          validator: (value) {
+            final error = widget.validator?.call(value);
+            return error == null ? null : context.tr(error);
+          },
           onChanged: widget.onChanged,
           style: const TextStyle(fontSize: 13),
           decoration: InputDecoration(
-            hintText: widget.hint,
-            hintStyle:
-                const TextStyle(fontSize: 12, color: AuthColors.textGrey),
+            hintText: context.tr(widget.hint),
+            hintStyle: TextStyle(fontSize: 12, color: AuthColors.textGrey),
             errorStyle: const TextStyle(fontSize: 11),
             prefixIcon:
                 Icon(widget.icon, size: 20, color: AuthColors.textGrey),

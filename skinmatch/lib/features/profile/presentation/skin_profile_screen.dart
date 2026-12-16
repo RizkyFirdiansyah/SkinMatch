@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/models/skinmatch_models.dart';
 import '../../../shared/widgets/shared_widgets.dart';
-import '../widgets/skin_type_card.dart';
 
-/// /profile — Onboarding & Formulir Tipe Kulit
-/// Sesuai PRD Section 2B: Profile header, demografi, skin type radio cards
+/// Collects the profile details needed before the initial skin questionnaire.
 class SkinProfileScreen extends ConsumerStatefulWidget {
   const SkinProfileScreen({super.key});
 
@@ -20,10 +21,44 @@ class SkinProfileScreen extends ConsumerStatefulWidget {
 
 class _SkinProfileScreenState extends ConsumerState<SkinProfileScreen> {
   final _nameController = TextEditingController();
-  AgeRange _selectedAge = AgeRange.range25to34;
-  BiologicalSex _selectedSex = BiologicalSex.female;
-  BiologicalSkinType? _selectedSkinType;
-  bool _isLoading = false;
+  AgeRange? _selectedAge;
+  BiologicalSex? _selectedSex;
+  String _userId = '—';
+  bool _isLoadingProfile = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  Future<void> _loadProfile() async {
+    try {
+      final profile = await ref.read(apiClientProvider).getProfile();
+      if (!mounted) return;
+      final age = AgeRange.values.where(
+        (value) => value.label == profile['age_range'],
+      );
+      final sex = BiologicalSex.values.where(
+        (value) => value.code == profile['biological_sex']?.toString().toLowerCase(),
+      );
+      setState(() {
+        _nameController.text = profile['name']?.toString() ?? '';
+        _userId = profile['user_id']?.toString() ?? '—';
+        if (age.isNotEmpty) _selectedAge = age.first;
+        if (sex.isNotEmpty) _selectedSex = sex.first;
+      });
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      if (error.statusCode == 401) {
+        context.go(AppRoutes.auth);
+      } else {
+        _showError(error.message);
+      }
+    } finally {
+      if (mounted) setState(() => _isLoadingProfile = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -31,18 +66,32 @@ class _SkinProfileScreenState extends ConsumerState<SkinProfileScreen> {
     super.dispose();
   }
 
-  void _onSave() async {
-    if (_selectedSkinType == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pilih tipe kulit terlebih dahulu')),
+  void _continueToQuestionnaire() {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      _showError(context.tr('Nama lengkap tidak boleh kosong.'));
+      return;
+    }
+    if (_selectedAge == null || _selectedSex == null) {
+      _showError(
+        context.tr('Pilih rentang usia dan jenis kelamin terlebih dahulu.'),
       );
       return;
     }
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 800));
-    if (!mounted) return;
-    setState(() => _isLoading = false);
-    context.go(AppRoutes.scan);
+    context.go(
+      AppRoutes.profileSetupQuestionnaire,
+      extra: <String, String>{
+        'name': name,
+        'age_range': _selectedAge!.label,
+        'biological_sex': _selectedSex!.code,
+      },
+    );
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -50,7 +99,7 @@ class _SkinProfileScreenState extends ConsumerState<SkinProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.backgroundSoft,
       appBar: SkinMatchAppBar(
-        title: 'Profil Kulit',
+        title: context.tr('Lengkapi Profil'),
         leading: IconButton(
           icon: const Icon(LucideIcons.arrow_left),
           onPressed: () => context.go(AppRoutes.auth),
@@ -64,31 +113,62 @@ class _SkinProfileScreenState extends ConsumerState<SkinProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // ── Avatar & User ID ───────────────────────────────────────
-                _ProfileHeader(),
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _nameController,
+                  builder: (context, value, _) {
+                    final ageLabel =
+                        AppLocalizations.of(context).locale.languageCode == 'en'
+                        ? 'yrs'
+                        : 'th';
+                    final demographics = [
+                      if (_selectedSex != null) context.tr(_selectedSex!.label),
+                      if (_selectedAge != null)
+                        '${_selectedAge!.label} $ageLabel',
+                    ].join(' · ');
+                    return _ProfileHeader(
+                      name: value.text,
+                      identityLine: [
+                        '#SKIN-$_userId',
+                        if (demographics.isNotEmpty) demographics,
+                      ].join(' · '),
+                    );
+                  },
+                ),
                 const SizedBox(height: 28),
 
                 // ── Demografi Klinis ───────────────────────────────────────
-                _SectionTitle(title: 'Demografi Klinis'),
+                _SectionTitle(title: context.tr('Demografi Klinis')),
                 const SizedBox(height: 12),
 
                 // Nama Lengkap
                 TextField(
+                  key: const Key('profile-name-field'),
                   controller: _nameController,
-                  style: AppTypography.bodyMedium
-                      .copyWith(color: AppColors.textPrimary),
+                  enabled: !_isLoadingProfile,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  maxLength: 100,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
                   decoration: InputDecoration(
-                    hintText: 'Nama Lengkap',
-                    prefixIcon: const Icon(LucideIcons.user,
-                        size: 18, color: AppColors.textSecondary),
-                    hintStyle: AppTypography.bodyMedium
-                        .copyWith(color: AppColors.textTertiary),
+                    labelText: context.tr('Nama Lengkap'),
+                    hintText: context.tr('Masukkan nama lengkap'),
+                    prefixIcon: Icon(
+                      LucideIcons.user,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
+                    hintStyle: AppTypography.bodyMedium.copyWith(
+                      color: AppColors.textTertiary,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
 
                 // Rentang Usia
                 _PillSelector<AgeRange>(
-                  label: 'Rentang Usia',
+                  label: context.tr('Rentang Usia'),
                   items: AgeRange.values,
                   selected: _selectedAge,
                   labelOf: (a) => a.label,
@@ -96,36 +176,14 @@ class _SkinProfileScreenState extends ConsumerState<SkinProfileScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                // Profil Hormonal
+                // Jenis Kelamin Biologis
                 _PillSelector<BiologicalSex>(
-                  label: 'Profil Hormonal',
+                  label: context.tr('Jenis Kelamin Biologis'),
                   items: BiologicalSex.values,
                   selected: _selectedSex,
-                  labelOf: (s) => s.label,
+                  labelOf: (s) => context.tr(s.label),
                   onSelect: (s) => setState(() => _selectedSex = s),
                 ),
-                const SizedBox(height: 28),
-
-                // ── Tipe Kulit ─────────────────────────────────────────────
-                _SectionTitle(title: 'Tipe Kulit Biologis'),
-                const SizedBox(height: 4),
-                Text(
-                  'Pilih satu tipe yang paling menggambarkan kondisi kulit Anda',
-                  style: AppTypography.bodySmall
-                      .copyWith(color: AppColors.textSecondary),
-                ),
-                const SizedBox(height: 10),
-
-                ...BiologicalSkinType.values.map((type) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: SkinTypeCard(
-                      skinType: type,
-                      isSelected: _selectedSkinType == type,
-                      onTap: () => setState(() => _selectedSkinType = type),
-                    ),
-                  );
-                }),
               ],
             ),
           ),
@@ -148,10 +206,14 @@ class _SkinProfileScreenState extends ConsumerState<SkinProfileScreen> {
                 ],
               ),
               child: PrimaryButton(
-                label: 'Simpan & Terapkan',
-                onPressed: _onSave,
-                isLoading: _isLoading,
-                icon: LucideIcons.sparkles,
+                label: context.tr('Lanjut ke Kuesioner'),
+                onPressed:
+                    _isLoadingProfile ||
+                        _selectedAge == null ||
+                        _selectedSex == null
+                    ? null
+                    : _continueToQuestionnaire,
+                isLoading: _isLoadingProfile,
               ),
             ),
           ),
@@ -164,67 +226,82 @@ class _SkinProfileScreenState extends ConsumerState<SkinProfileScreen> {
 // ── Sub-Widgets ───────────────────────────────────────────────────────────────
 
 class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({required this.name, required this.identityLine});
+
+  final String name;
+  final String identityLine;
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Stack(
-          children: [
-            CircleAvatar(
-              radius: 36,
+    final initials = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .take(2)
+        .map((part) => part[0].toUpperCase())
+        .join();
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.cardSurface,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: AppColors.cardShadow,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: AppColors.primaryAccent.withValues(alpha: 0.55),
+                width: 2,
+              ),
+            ),
+            child: CircleAvatar(
               backgroundColor: AppColors.statusSafeBg,
-              child: const Icon(
-                LucideIcons.user,
-                size: 36,
-                color: AppColors.primarySage,
-              ),
-            ),
-            Positioned(
-              bottom: 0,
-              right: 0,
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: AppColors.primarySage,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.backgroundSoft, width: 2),
-                ),
-                child: const Icon(
-                  LucideIcons.camera,
-                  size: 12,
-                  color: AppColors.textOnDark,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(width: 16),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Pengguna Baru',
-              style: AppTypography.headingSmall
-                  .copyWith(color: AppColors.textPrimary),
-            ),
-            const SizedBox(height: 4),
-            Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              decoration: BoxDecoration(
-                color: AppColors.backgroundClean,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.borderLight),
-              ),
               child: Text(
-                '#SKIN-88219',
-                style: AppTypography.labelSmall
-                    .copyWith(color: AppColors.textSecondary),
+                initials.isEmpty ? 'U' : initials,
+                style: AppTypography.headingMedium.copyWith(
+                  color: AppColors.primaryAccent,
+                ),
               ),
             ),
-          ],
-        ),
-      ],
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name.trim().isEmpty
+                      ? context.tr('Profil Pengguna')
+                      : name.trim(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.labelLarge.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  identityLine,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                    fontSize: 10,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -253,7 +330,7 @@ class _PillSelector<T> extends StatelessWidget {
 
   final String label;
   final List<T> items;
-  final T selected;
+  final T? selected;
   final String Function(T) labelOf;
   final void Function(T) onSelect;
 
@@ -264,8 +341,9 @@ class _PillSelector<T> extends StatelessWidget {
       children: [
         Text(
           label,
-          style:
-              AppTypography.labelMedium.copyWith(color: AppColors.textSecondary),
+          style: AppTypography.labelMedium.copyWith(
+            color: AppColors.textSecondary,
+          ),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -275,7 +353,10 @@ class _PillSelector<T> extends StatelessWidget {
             return GestureDetector(
               onTap: () => onSelect(item),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? AppColors.primarySage

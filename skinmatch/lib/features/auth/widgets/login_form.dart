@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/validators.dart';
 import '../theme/auth_style.dart';
@@ -8,14 +11,14 @@ import 'auth_primary_button.dart';
 import 'auth_text_field.dart';
 
 /// Isi tab "Masuk".
-class LoginForm extends StatefulWidget {
+class LoginForm extends ConsumerStatefulWidget {
   const LoginForm({super.key});
 
   @override
-  State<LoginForm> createState() => _LoginFormState();
+  ConsumerState<LoginForm> createState() => _LoginFormState();
 }
 
-class _LoginFormState extends State<LoginForm> {
+class _LoginFormState extends ConsumerState<LoginForm> {
   final _formKey = GlobalKey<FormState>();
   final _idController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -31,16 +34,39 @@ class _LoginFormState extends State<LoginForm> {
   }
 
   Future<void> _submit() async {
-    // Periksa isian dulu. Kalau ada yang salah, berhenti di sini.
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
-    // Nanti: ganti dengan panggilan API login ke server.
-    await Future.delayed(const Duration(milliseconds: 900));
-    if (!mounted) return;
-    setState(() => _isLoading = false);
+    try {
+      final api = ref.read(apiClientProvider);
+      final user = await api.login(
+        email: _idController.text.trim(),
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      final profile = user['profile_completed'] == true
+          ? await api.getProfile()
+          : user;
+      if (!mounted) return;
+      context.go(
+        profile['profile_completed'] == true &&
+                profile['skin_type'] != null &&
+                profile['age_range'] != null &&
+                profile['biological_sex'] != null
+            ? AppRoutes.home
+            : AppRoutes.profileSetup,
+      );
+    } on ApiException catch (error) {
+      if (mounted) _showError(error.message);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
-    context.go(AppRoutes.scan); // masuk ke aplikasi utama
+  void _showError(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -50,13 +76,13 @@ class _LoginFormState extends State<LoginForm> {
       child: Column(
         children: [
           AuthTextField(
-            label: 'Email / No. Handphone *',
-            hint: 'nama@email.com atau 08123456789',
+            label: 'Email *',
+            hint: 'nama@email.com',
             icon: Icons.mail_outline,
             controller: _idController,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
-            validator: Validators.emailOrPhone,
+            validator: Validators.email,
           ),
           const SizedBox(height: 16),
           AuthTextField(
@@ -84,12 +110,15 @@ class _LoginFormState extends State<LoginForm> {
                 ),
               ),
               const SizedBox(width: 8),
-              const Text('Ingat saya', style: TextStyle(fontSize: 12)),
+              Text(
+                context.tr('Ingat saya'),
+                style: const TextStyle(fontSize: 12),
+              ),
               const Spacer(),
               GestureDetector(
                 onTap: () => context.push(AppRoutes.forgotPassword),
-                child: const Text(
-                  'Lupa Kata Sandi?',
+                child: Text(
+                  context.tr('Lupa Kata Sandi?'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,

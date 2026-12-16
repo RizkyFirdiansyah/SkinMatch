@@ -10,18 +10,22 @@ import '../constants/app_typography.dart';
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get lightTheme {
+  static ThemeData get lightTheme => _buildTheme(Brightness.light);
+
+  static ThemeData get darkTheme => _buildTheme(Brightness.dark);
+
+  static ThemeData _buildTheme(Brightness brightness) {
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.light,
+      brightness: brightness,
 
       // ── Color Scheme ──────────────────────────────────────────────────────
-      colorScheme: const ColorScheme(
-        brightness: Brightness.light,
+      colorScheme: ColorScheme(
+        brightness: brightness,
         primary: AppColors.primarySage,
         onPrimary: AppColors.textOnDark,
         primaryContainer: AppColors.statusSafeBg,
-        onPrimaryContainer: AppColors.primaryDark,
+        onPrimaryContainer: AppColors.primaryAccent,
         secondary: AppColors.primarySageLight,
         onSecondary: AppColors.textOnDark,
         secondaryContainer: AppColors.backgroundSoft,
@@ -40,6 +44,9 @@ class AppTheme {
 
       // ── Scaffold ──────────────────────────────────────────────────────────
       scaffoldBackgroundColor: AppColors.backgroundSoft,
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: AppColors.primaryAccent,
+      ),
 
       // ── Typography ────────────────────────────────────────────────────────
       textTheme: GoogleFonts.interTextTheme().copyWith(
@@ -62,11 +69,13 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        systemOverlayStyle: brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
         titleTextStyle: AppTypography.headingMedium.copyWith(
           color: AppColors.textPrimary,
         ),
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
       ),
 
       // ── Card ──────────────────────────────────────────────────────────────
@@ -75,7 +84,7 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.borderMuted),
+          side: BorderSide(color: AppColors.borderMuted),
         ),
         margin: EdgeInsets.zero,
       ),
@@ -97,9 +106,9 @@ class AppTheme {
       // ── OutlinedButton ────────────────────────────────────────────────────
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primarySage,
+          foregroundColor: AppColors.primaryAccent,
           minimumSize: const Size(double.infinity, 52),
-          side: const BorderSide(color: AppColors.primarySage, width: 1.5),
+          side: BorderSide(color: AppColors.primaryAccent, width: 1.5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -110,7 +119,7 @@ class AppTheme {
       // ── TextButton ────────────────────────────────────────────────────────
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.primarySage,
+          foregroundColor: AppColors.primaryAccent,
           textStyle: AppTypography.labelLarge,
         ),
       ),
@@ -125,22 +134,22 @@ class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.borderLight),
+          borderSide: BorderSide(color: AppColors.borderLight),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.borderLight),
+          borderSide: BorderSide(color: AppColors.borderLight),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: AppColors.primarySage,
+          borderSide: BorderSide(
+            color: AppColors.primaryAccent,
             width: 1.5,
           ),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.statusDanger),
+          borderSide: BorderSide(color: AppColors.statusDanger),
         ),
         hintStyle: AppTypography.bodyMedium.copyWith(
           color: AppColors.textTertiary,
@@ -163,16 +172,16 @@ class AppTheme {
       ),
 
       // ── BottomNavigationBar ───────────────────────────────────────────────
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: AppColors.cardSurface,
-        selectedItemColor: AppColors.primarySage,
+        selectedItemColor: AppColors.primaryAccent,
         unselectedItemColor: AppColors.textTertiary,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
 
       // ── Divider ───────────────────────────────────────────────────────────
-      dividerTheme: const DividerThemeData(
+      dividerTheme: DividerThemeData(
         color: AppColors.borderMuted,
         thickness: 1,
         space: 0,

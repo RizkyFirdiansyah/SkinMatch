@@ -2,94 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/models/skinmatch_models.dart';
 import '../../../shared/widgets/shared_widgets.dart';
 import '../widgets/history_list_item.dart';
-
-// ── Mock Data ─────────────────────────────────────────────────────────────────
-final historyProvider = Provider<List<ProductHistoryItem>>((ref) {
-  return _mockHistory;
-});
-
-const _mockHistory = [
-  ProductHistoryItem(
-    historyId: 'h001',
-    aiFeedbackApplied: true,
-    trialStatus: TrialStatus.completedSuccess,
-    scanResult: ScanAnalysisResult(
-      scanId: 's001',
-      userId: 'user-001',
-      timestamp: '5 hari lalu',
-      brand: 'DERMACARE LAB',
-      productName: 'Cera-Repair Moisturizer',
-      matchScore: 94,
-      safetyStatus: SafetyStatus.lowRisk,
-      allergyPotential: AllergyPotential.veryLow,
-      comedogenicScale: '0-1',
-      formulaPh: '5.8 (Ideal)',
-      routineRecommendation: 'Sangat cocok untuk kulit kombinasi sensitif.',
-      ingredients: [],
-    ),
-    review: ProductReview(
-      rating: 5.0,
-      userNotes: 'Kulit terasa lebih lembap dan tidak ada iritasi sama sekali!',
-      confirmedMatch: true,
-      reviewedAt: '5 hari lalu',
-    ),
-  ),
-  ProductHistoryItem(
-    historyId: 'h002',
-    aiFeedbackApplied: true,
-    trialStatus: TrialStatus.triggeredBreakout,
-    scanResult: ScanAnalysisResult(
-      scanId: 's002',
-      userId: 'user-001',
-      timestamp: '12 hari lalu',
-      brand: 'CLEARGLOW',
-      productName: 'Deep Pore Cleanser',
-      matchScore: 42,
-      safetyStatus: SafetyStatus.highRisk,
-      allergyPotential: AllergyPotential.high,
-      comedogenicScale: '2-3',
-      formulaPh: '7.2 (Basa)',
-      routineRecommendation: 'Tidak disarankan untuk kulit sensitif.',
-      ingredients: [],
-    ),
-    review: ProductReview(
-      rating: 1.5,
-      userNotes: 'Memicu kemerahan dan jerawat baru setelah 2 hari.',
-      confirmedMatch: false,
-      reviewedAt: '10 hari lalu',
-    ),
-  ),
-  ProductHistoryItem(
-    historyId: 'h003',
-    aiFeedbackApplied: false,
-    trialStatus: TrialStatus.unreviewed,
-    scanResult: ScanAnalysisResult(
-      scanId: 's003',
-      userId: 'user-001',
-      timestamp: '2 hari lalu',
-      brand: 'SUNSHIELD BIO',
-      productName: 'Mineral Sunscreen SPF50',
-      matchScore: 91,
-      safetyStatus: SafetyStatus.lowRisk,
-      allergyPotential: AllergyPotential.low,
-      comedogenicScale: '0',
-      formulaPh: '6.0 (Ideal)',
-      routineRecommendation: 'Formula mineral aman untuk kulit sensitif.',
-      ingredients: [],
-    ),
-  ),
-];
+import '../widgets/review_form_sheet.dart';
 
 // ── History Filter ─────────────────────────────────────────────────────────────
-enum HistoryFilter { all, tried, match, breakout }
+enum HistoryFilter { all, cocok, tidakCocok }
 
-final historyFilterProvider = StateProvider<HistoryFilter>((ref) => HistoryFilter.all);
+final historyFilterProvider = StateProvider<HistoryFilter>(
+  (ref) => HistoryFilter.all,
+);
 
 // ── History Screen ─────────────────────────────────────────────────────────────
 
@@ -103,12 +32,67 @@ class HistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
+  static const int _pageSize = 10;
+
   final _searchController = TextEditingController();
+  final _scrollController = ScrollController();
+  final Map<String, int> _quickRatings = {};
+  int _visibleCount = _pageSize;
+  int _lastItemCount = 0;
+  bool _fillScheduled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onHistoryScroll);
+  }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _scrollController
+      ..removeListener(_onHistoryScroll)
+      ..dispose();
     super.dispose();
+  }
+
+  void _resetBatch() {
+    _visibleCount = _pageSize;
+  }
+
+  void _selectFilter(HistoryFilter filter) {
+    ref.read(historyFilterProvider.notifier).state = filter;
+    setState(_resetBatch);
+  }
+
+  void _loadMoreHistory(int total) {
+    if (_visibleCount >= total) return;
+    final next = _visibleCount + _pageSize;
+    setState(() => _visibleCount = next > total ? total : next);
+  }
+
+  void _onHistoryScroll() {
+    if (!_scrollController.hasClients ||
+        _scrollController.position.extentAfter > 200 ||
+        _visibleCount >= _lastItemCount) {
+      return;
+    }
+    _loadMoreHistory(_lastItemCount);
+  }
+
+  /// Menambah batch bila daftar belum memenuhi layar, supaya pengguna tidak
+  /// terjebak pada 10 kartu pertama saat layar tinggi.
+  void _scheduleFillViewport() {
+    if (_fillScheduled || _visibleCount >= _lastItemCount) return;
+    _fillScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _fillScheduled = false;
+      if (!mounted || !_scrollController.hasClients) return;
+      if (_scrollController.position.extentAfter < 200 &&
+          _visibleCount < _lastItemCount) {
+        _loadMoreHistory(_lastItemCount);
+      }
+    });
   }
 
   List<ProductHistoryItem> _filterItems(
@@ -118,48 +102,97 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   ) {
     var filtered = items.where((item) {
       if (query.isEmpty) return true;
-      return item.scanResult.productName
-              .toLowerCase()
-              .contains(query.toLowerCase()) ||
-          item.scanResult.brand
-              .toLowerCase()
-              .contains(query.toLowerCase());
+      return item.scanResult.productName.toLowerCase().contains(
+            query.toLowerCase(),
+          ) ||
+          item.scanResult.brand.toLowerCase().contains(query.toLowerCase());
     }).toList();
 
     return switch (filter) {
-      HistoryFilter.tried => filtered
-          .where((i) => i.trialStatus != TrialStatus.unreviewed)
-          .toList(),
-      HistoryFilter.match => filtered
-          .where((i) => i.scanResult.matchScore >= 80)
-          .toList(),
-      HistoryFilter.breakout => filtered
-          .where((i) => i.trialStatus == TrialStatus.triggeredBreakout)
-          .toList(),
+      HistoryFilter.cocok =>
+        filtered.where((i) => i.scanResult.verdict.isSuitable).toList(),
+      HistoryFilter.tidakCocok =>
+        filtered.where((i) => !i.scanResult.verdict.isSuitable).toList(),
       HistoryFilter.all => filtered,
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    final allItems = ref.watch(historyProvider);
-    final filter = ref.watch(historyFilterProvider);
-    final items =
-        _filterItems(allItems, filter, _searchController.text);
+    final history = ref.watch(scanHistoryProvider);
+    return history.when(
+      data: (items) => _buildHistory(context, items),
+      loading: () => Scaffold(
+        backgroundColor: AppColors.backgroundSoft,
+        appBar: _buildHistoryAppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, _) => Scaffold(
+        backgroundColor: AppColors.backgroundSoft,
+        appBar: _buildHistoryAppBar(),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${context.tr('Riwayat tidak dapat dimuat')}: $error',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () => ref.invalidate(scanHistoryProvider),
+                  child: Text(context.tr('Coba Lagi')),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
-    // Stats
+  SkinMatchAppBar _buildHistoryAppBar({
+    String? subtitle,
+    List<Widget>? actions,
+  }) {
+    return SkinMatchAppBar(
+      title: context.tr('Riwayat Pindai'),
+      subtitle: subtitle,
+      leading: IconButton(
+        tooltip: context.tr('Kembali'),
+        icon: const Icon(LucideIcons.arrow_left),
+        onPressed: () => context.go(AppRoutes.home),
+      ),
+      actions: actions,
+    );
+  }
+
+  Widget _buildHistory(
+    BuildContext context,
+    List<ProductHistoryItem> allItems,
+  ) {
+    final filter = ref.watch(historyFilterProvider);
+    final items = _filterItems(allItems, filter, _searchController.text);
+    _lastItemCount = items.length;
+    _scheduleFillViewport();
+    final visibleItems = items.take(_visibleCount).toList();
+    final hasMore = visibleItems.length < items.length;
+
     final scanned = allItems.length;
-    final matched = allItems.where((i) => i.scanResult.matchScore >= 80).length;
-    final warnings = allItems
-        .where((i) => i.scanResult.safetyStatus != SafetyStatus.lowRisk)
-        .length;
-    final matchPct = scanned > 0 ? (matched / scanned * 100).round() : 0;
+    final cocok = allItems.where((i) => i.scanResult.verdict.isSuitable).length;
+    final tidakCocok = scanned - cocok;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSoft,
-      appBar: SkinMatchAppBar(
-        title: 'Riwayat Pindai',
-        subtitle: '$scanned produk dipindai',
+      appBar: _buildHistoryAppBar(
+        subtitle: AppLocalizations.of(context).locale.languageCode == 'en'
+            ? '$scanned products scanned'
+            : '$scanned produk dipindai',
         actions: [
           IconButton(
             icon: const Icon(LucideIcons.sliders_horizontal),
@@ -176,23 +209,31 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 // ── Search Bar ─────────────────────────────────────────────
                 TextField(
                   controller: _searchController,
-                  onChanged: (_) => setState(() {}),
-                  style: AppTypography.bodyMedium
-                      .copyWith(color: AppColors.textPrimary),
+                  onChanged: (_) => setState(_resetBatch),
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
                   decoration: InputDecoration(
-                    hintText: 'Cari produk atau bahan...',
-                    prefixIcon: const Icon(LucideIcons.search,
-                        size: 18, color: AppColors.textSecondary),
-                    hintStyle: AppTypography.bodyMedium
-                        .copyWith(color: AppColors.textTertiary),
+                    hintText: context.tr('Cari produk atau bahan...'),
+                    prefixIcon: Icon(
+                      LucideIcons.search,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
+                    hintStyle: AppTypography.bodyMedium.copyWith(
+                      color: AppColors.textTertiary,
+                    ),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? GestureDetector(
                             onTap: () {
                               _searchController.clear();
                               setState(() {});
                             },
-                            child: const Icon(LucideIcons.x,
-                                size: 16, color: AppColors.textSecondary),
+                            child: Icon(
+                              LucideIcons.x,
+                              size: 16,
+                              color: AppColors.textSecondary,
+                            ),
                           )
                         : null,
                   ),
@@ -206,33 +247,20 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     scrollDirection: Axis.horizontal,
                     children: [
                       _FilterChip(
-                        label: 'Semua',
+                        label: context.tr('Semua'),
                         isSelected: filter == HistoryFilter.all,
-                        onTap: () => ref
-                            .read(historyFilterProvider.notifier)
-                            .state = HistoryFilter.all,
+                        onTap: () => _selectFilter(HistoryFilter.all),
                       ),
                       _FilterChip(
-                        label: 'Sudah Dicoba',
-                        isSelected: filter == HistoryFilter.tried,
-                        onTap: () => ref
-                            .read(historyFilterProvider.notifier)
-                            .state = HistoryFilter.tried,
+                        label: context.tr('Cocok'),
+                        isSelected: filter == HistoryFilter.cocok,
+                        onTap: () => _selectFilter(HistoryFilter.cocok),
                       ),
                       _FilterChip(
-                        label: 'Sangat Cocok',
-                        isSelected: filter == HistoryFilter.match,
-                        onTap: () => ref
-                            .read(historyFilterProvider.notifier)
-                            .state = HistoryFilter.match,
-                      ),
-                      _FilterChip(
-                        label: 'Memicu Breakout',
-                        isSelected: filter == HistoryFilter.breakout,
+                        label: context.tr('Tidak Cocok'),
+                        isSelected: filter == HistoryFilter.tidakCocok,
                         variant: _ChipVariant.danger,
-                        onTap: () => ref
-                            .read(historyFilterProvider.notifier)
-                            .state = HistoryFilter.breakout,
+                        onTap: () => _selectFilter(HistoryFilter.tidakCocok),
                       ),
                     ],
                   ),
@@ -242,9 +270,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 // ── Dermatological Stats Card ──────────────────────────────
                 _StatsCard(
                   scanned: scanned,
-                  matchPct: matchPct,
-                  matched: matched,
-                  warnings: warnings,
+                  cocok: cocok,
+                  tidakCocok: tidakCocok,
                 ),
                 const SizedBox(height: 16),
               ],
@@ -258,36 +285,159 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(LucideIcons.search_x,
-                            size: 40, color: AppColors.textTertiary),
+                        Icon(
+                          LucideIcons.search_x,
+                          size: 40,
+                          color: AppColors.textTertiary,
+                        ),
                         const SizedBox(height: 12),
                         Text(
-                          'Tidak ada produk ditemukan',
-                          style: AppTypography.bodyMedium
-                              .copyWith(color: AppColors.textSecondary),
+                          context.tr('Tidak ada produk ditemukan'),
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
                   )
                 : ListView.builder(
+                    controller: _scrollController,
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-                    itemCount: items.length,
-                    itemBuilder: (context, i) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: HistoryListItem(
-                        item: items[i],
-                        onTap: () => context.push(
-                          AppRoutes.analysisPath(items[i].scanResult.scanId),
+                    itemCount: visibleItems.length + (hasMore ? 1 : 0),
+                    itemBuilder: (context, i) {
+                      if (i >= visibleItems.length) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Center(
+                            child: TextButton(
+                              key: const Key('history-load-more'),
+                              onPressed: () => _loadMoreHistory(items.length),
+                              child: Text(
+                                context.tr('Muat riwayat lainnya'),
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+                      final item = visibleItems[i];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: HistoryListItem(
+                          item: item,
+                          onTap: () => context.push(
+                            AppRoutes.analysisPath(item.scanResult.scanId),
+                          ),
+                          onMarkGood: () =>
+                              _showReviewForm(item, initialCocok: true),
+                          onMarkBad: () =>
+                              _showReviewForm(item, initialCocok: false),
+                          selectedRating: _quickRatings[item.historyId],
+                          onRatingSelected: (rating) {
+                            setState(() {
+                              _quickRatings[item.historyId] = rating;
+                            });
+                            _showReviewForm(
+                              item,
+                              initialCocok:
+                                  item.review?.confirmedMatch ?? true,
+                              initialRating: rating,
+                              initialComment: item.review?.userNotes ?? '',
+                            );
+                          },
+                          onEditReview: () => _showReviewForm(
+                            item,
+                            initialCocok:
+                                item.review?.confirmedMatch ?? true,
+                            initialRating: item.review?.rating.round(),
+                            initialComment: item.review?.userNotes ?? '',
+                          ),
                         ),
-                        onMarkGood: () {},
-                        onMarkBad: () {},
-                      ),
-                    ),
+                      );
+                    },
                   ),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _showReviewForm(
+    ProductHistoryItem item, {
+    required bool initialCocok,
+    int? initialRating,
+    String initialComment = '',
+  }) async {
+    await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => ReviewFormSheet(
+        item: item,
+        initialCocok: initialCocok,
+        initialRating: initialRating ?? _quickRatings[item.historyId],
+        initialComment: initialComment,
+        onSubmit: (rating, cocok, comment) => _submitReview(
+          item.scanResult.scanId,
+          rating: rating,
+          cocok: cocok,
+          comment: comment,
+        ),
+        onDelete: item.review == null
+            ? null
+            : () => _deleteReview(item.scanResult.scanId),
+      ),
+    );
+  }
+
+  Future<bool> _submitReview(
+    String scanId, {
+    required int rating,
+    required bool cocok,
+    required String comment,
+  }) async {
+    try {
+      await ref
+          .read(apiClientProvider)
+          .saveScanReview(
+            scanId: scanId,
+            rating: rating,
+            cocok: cocok,
+            comment: comment,
+          );
+      if (!mounted) return false;
+      ref.invalidate(scanHistoryProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.tr('Ulasan berhasil disimpan.'))),
+      );
+      return true;
+    } on ApiException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+      return false;
+    }
+  }
+
+  Future<bool> _deleteReview(String scanId) async {
+    try {
+      await ref.read(apiClientProvider).deleteScanReview(scanId: scanId);
+      if (!mounted) return false;
+      _quickRatings.remove(scanId);
+      ref.invalidate(scanHistoryProvider);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(
+        SnackBar(content: Text(context.tr('Ulasan berhasil dihapus.'))),
+      );
+      return true;
+    } on ApiException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+      return false;
+    }
   }
 }
 
@@ -296,15 +446,13 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 class _StatsCard extends StatelessWidget {
   const _StatsCard({
     required this.scanned,
-    required this.matchPct,
-    required this.matched,
-    required this.warnings,
+    required this.cocok,
+    required this.tidakCocok,
   });
 
   final int scanned;
-  final int matchPct;
-  final int matched;
-  final int warnings;
+  final int cocok;
+  final int tidakCocok;
 
   @override
   Widget build(BuildContext context) {
@@ -323,34 +471,26 @@ class _StatsCard extends StatelessWidget {
           Expanded(
             child: _StatItem(
               value: '$scanned',
-              label: 'Dipindai\n(30 hari)',
+              label: 'Dipindai',
               icon: LucideIcons.scan_line,
             ),
           ),
           _VerticalDivider(),
           Expanded(
             child: _StatItem(
-              value: '$matchPct%',
-              label: 'Sesuai\nProfil',
-              icon: LucideIcons.percent,
+              value: '$cocok',
+              label: 'Cocok',
+              icon: Icons.check_circle_outline,
+              color: AppColors.primaryAccent,
             ),
           ),
           _VerticalDivider(),
           Expanded(
             child: _StatItem(
-              value: '$matched',
-              label: 'Cocok\nAman',
-              icon: LucideIcons.shield_check,
-              color: AppColors.primarySage,
-            ),
-          ),
-          _VerticalDivider(),
-          Expanded(
-            child: _StatItem(
-              value: '$warnings',
-              label: 'Ada\nPeringatan',
-              icon: LucideIcons.triangle_alert,
-              color: AppColors.statusWarning,
+              value: '$tidakCocok',
+              label: 'Tidak Cocok',
+              icon: Icons.cancel_outlined,
+              color: AppColors.statusDanger,
             ),
           ),
         ],
@@ -389,7 +529,7 @@ class _StatItem extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            label,
+            context.tr(label),
             style: AppTypography.labelSmall.copyWith(
               color: Colors.white54,
               height: 1.3,
@@ -409,7 +549,7 @@ class _VerticalDivider extends StatelessWidget {
       width: 1,
       height: 48,
       // Gunakan withOpacity pengganti withValues
-      color: Colors.white.withOpacity(0.15),
+      color: Colors.white.withValues(alpha: 0.15),
     );
   }
 }
@@ -433,7 +573,7 @@ class _FilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final activeColor = variant == _ChipVariant.danger
         ? AppColors.statusDanger
-        : AppColors.primarySage;
+        : AppColors.primaryAccent;
     final activeBg = variant == _ChipVariant.danger
         ? AppColors.statusDangerBg
         : AppColors.statusSafeBg;
@@ -451,7 +591,7 @@ class _FilterChip extends StatelessWidget {
           ),
         ),
         child: Text(
-          label,
+          context.tr(label),
           style: AppTypography.labelMedium.copyWith(
             color: isSelected ? activeColor : AppColors.textSecondary,
           ),

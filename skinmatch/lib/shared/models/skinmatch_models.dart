@@ -4,16 +4,39 @@
 // ── Skin Profile ──────────────────────────────────────────────────────────────
 
 enum BiologicalSkinType {
-  normal('NORMAL', 'Normal', 'Sebum Seimbang, hidrasi optimum 70–85%'),
-  dry('DRY', 'Kering', 'Defisit lipid, rentan bersisik & kencang'),
-  combination('COMBINATION', 'Kombinasi', 'Berminyak di dahi/hidung/dagu, pipi kering'),
-  oily('OILY', 'Berminyak', 'Hiper-sebum, kilap dalam 2 jam, pori besar'),
-  sensitive('SENSITIVE', 'Sensitif', 'Epidermis tipis, mudah memerah & perih');
+  normal(
+    'normal',
+    'Normal',
+    'Terasa nyaman, tidak terlalu kering atau berminyak.',
+  ),
+  dry(
+    'kering',
+    'Kering',
+    'Sering terasa kering atau tertarik, kadang tampak bersisik.',
+  ),
+  oily(
+    'berminyak',
+    'Berminyak',
+    'Wajah cepat mengilap, terutama di dahi, hidung, dan dagu.',
+  ),
+  sensitive(
+    'sensitif',
+    'Sensitif',
+    'Mudah merah, gatal, atau perih saat terkena produk tertentu.',
+  );
 
   const BiologicalSkinType(this.code, this.label, this.description);
   final String code;
   final String label;
   final String description;
+}
+
+BiologicalSkinType? biologicalSkinTypeFromCode(String? code) {
+  final normalized = code?.trim().toLowerCase();
+  for (final value in BiologicalSkinType.values) {
+    if (value.code == normalized) return value;
+  }
+  return null;
 }
 
 enum AgeRange {
@@ -27,27 +50,55 @@ enum AgeRange {
 }
 
 enum BiologicalSex {
-  female('FEMALE', 'Wanita'),
-  male('MALE', 'Pria');
+  female('female', 'Wanita'),
+  male('male', 'Pria');
 
   const BiologicalSex(this.code, this.label);
   final String code;
   final String label;
 }
 
+BiologicalSex? biologicalSexFromCode(String? code) {
+  final normalized = code?.trim().toLowerCase();
+  for (final value in BiologicalSex.values) {
+    if (value.code == normalized) return value;
+  }
+  return null;
+}
+
 class SkinCondition {
-  const SkinCondition({required this.id, required this.name, required this.label});
+  const SkinCondition({
+    required this.id,
+    required this.name,
+    required this.label,
+  });
   final String id;
   final String name;
   final String label;
 
   static const List<SkinCondition> predefined = [
-    SkinCondition(id: 'barrier_damaged', name: 'barrier_damaged', label: 'Barrier Rusak'),
-    SkinCondition(id: 'acne_prone', name: 'acne_prone', label: 'Rentan Jerawat'),
+    SkinCondition(
+      id: 'barrier_damaged',
+      name: 'barrier_damaged',
+      label: 'Barrier Rusak',
+    ),
+    SkinCondition(
+      id: 'acne_prone',
+      name: 'acne_prone',
+      label: 'Rentan Jerawat',
+    ),
     SkinCondition(id: 'eczema', name: 'eczema', label: 'Eksim'),
     SkinCondition(id: 'rosacea', name: 'rosacea', label: 'Rosacea'),
-    SkinCondition(id: 'hyperpigmentation', name: 'hyperpigmentation', label: 'Hiperpigmentasi'),
-    SkinCondition(id: 'rough_texture', name: 'rough_texture', label: 'Tekstur Kasar'),
+    SkinCondition(
+      id: 'hyperpigmentation',
+      name: 'hyperpigmentation',
+      label: 'Hiperpigmentasi',
+    ),
+    SkinCondition(
+      id: 'rough_texture',
+      name: 'rough_texture',
+      label: 'Tekstur Kasar',
+    ),
   ];
 }
 
@@ -102,7 +153,8 @@ class UserProfile {
       biologicalSex: biologicalSex ?? this.biologicalSex,
       skinType: skinType ?? this.skinType,
       conditions: conditions ?? this.conditions,
-      blacklistedIngredients: blacklistedIngredients ?? this.blacklistedIngredients,
+      blacklistedIngredients:
+          blacklistedIngredients ?? this.blacklistedIngredients,
       avatarUrl: avatarUrl ?? this.avatarUrl,
     );
   }
@@ -114,7 +166,8 @@ enum IngredientSafetyCategory {
   hero('HERO'),
   safeCarrier('SAFE_CARRIER'),
   warning('WARNING'),
-  irritant('IRRITANT');
+  irritant('IRRITANT'),
+  unknown('UNKNOWN');
 
   const IngredientSafetyCategory(this.code);
   final String code;
@@ -139,24 +192,26 @@ class IngredientItem {
   final String? concentration;
   final IngredientSafetyCategory category;
   final int comedogenicRating; // 0–5
-  final int irritancyRating;  // 0–3
+  final int irritancyRating; // 0–3
   final String functionDescription;
   final String? warningNote;
 }
 
 // ── Scan Result ───────────────────────────────────────────────────────────────
 
-enum SafetyStatus {
-  lowRisk('LOW_RISK', 'Aman Digunakan'),
-  moderateRisk('MODERATE_RISK', 'Perlu Uji Patch'),
-  highRisk('HIGH_RISK', 'Tidak Disarankan');
+enum SuitabilityVerdict {
+  cocok('Cocok'),
+  perluPerhatian('Perlu Perhatian'),
+  tidakCocok('Tidak Cocok');
 
-  const SafetyStatus(this.code, this.label);
-  final String code;
+  const SuitabilityVerdict(this.label);
   final String label;
-}
 
-enum AllergyPotential { veryLow, low, medium, high }
+  /// Band "perlu perhatian" tetap dihitung cocok untuk filter riwayat agar
+  /// sesuai kontrak biner backend (`result: "cocok"`), tetapi label yang
+  /// ditampilkan mengikuti band threshold yang sebenarnya.
+  bool get isSuitable => this != SuitabilityVerdict.tidakCocok;
+}
 
 class ScanAnalysisResult {
   const ScanAnalysisResult({
@@ -165,13 +220,13 @@ class ScanAnalysisResult {
     required this.timestamp,
     required this.brand,
     required this.productName,
-    required this.matchScore,
-    required this.safetyStatus,
-    required this.allergyPotential,
+    required this.verdict,
     required this.comedogenicScale,
     required this.formulaPh,
     required this.ingredients,
     required this.routineRecommendation,
+    this.fromCatalog = false,
+    this.isSaved = false,
     this.volume,
     this.imageUrl,
     this.keyWarning,
@@ -182,23 +237,16 @@ class ScanAnalysisResult {
   final String timestamp;
   final String brand;
   final String productName;
+  final SuitabilityVerdict verdict;
   final String? volume;
   final String? imageUrl;
-  final int matchScore; // 0–100
-  final SafetyStatus safetyStatus;
-  final AllergyPotential allergyPotential;
   final String comedogenicScale;
   final String formulaPh;
   final String? keyWarning;
   final String routineRecommendation;
+  final bool fromCatalog;
+  final bool isSaved;
   final List<IngredientItem> ingredients;
-
-  /// PRD Business Rule: derive SafetyStatus from matchScore
-  static SafetyStatus statusFromScore(int score) {
-    if (score >= 80) return SafetyStatus.lowRisk;
-    if (score >= 60) return SafetyStatus.moderateRisk;
-    return SafetyStatus.highRisk;
-  }
 }
 
 // ── History & Review ──────────────────────────────────────────────────────────
