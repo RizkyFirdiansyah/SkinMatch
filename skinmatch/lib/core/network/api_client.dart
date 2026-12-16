@@ -42,6 +42,18 @@ class ScanInvalidException implements Exception {
   String toString() => message;
 }
 
+class ScanHistoryDeletionResult {
+  const ScanHistoryDeletionResult({
+    required this.deletedScans,
+    required this.retainedSavedScans,
+    required this.imageCleanupFailures,
+  });
+
+  final int deletedScans;
+  final int retainedSavedScans;
+  final int imageCleanupFailures;
+}
+
 final apiClientProvider = Provider<ApiClient>((ref) {
   final client = ApiClient();
   ref.onDispose(client.close);
@@ -474,6 +486,49 @@ class ApiClient {
     }).toList();
   }
 
+  Future<ScanHistoryDeletionResult> deleteScanHistory() async {
+    final response = await _request(
+      'DELETE',
+      '/api/scans/history',
+      authenticated: true,
+    );
+    final data = _responseData(response);
+    final deletedScans = data['deleted_scans'];
+    final retainedSavedScans = data['retained_saved_scans'];
+    final imageCleanupFailures = data['image_cleanup_failures'];
+    if (deletedScans is! num ||
+        retainedSavedScans is! num ||
+        imageCleanupFailures is! num) {
+      throw const ApiException(
+        'Ringkasan penghapusan riwayat dari server tidak valid.',
+      );
+    }
+    return ScanHistoryDeletionResult(
+      deletedScans: deletedScans.toInt(),
+      retainedSavedScans: retainedSavedScans.toInt(),
+      imageCleanupFailures: imageCleanupFailures.toInt(),
+    );
+  }
+
+  Future<int> deleteAccount({required String password}) async {
+    final response = await _request(
+      'DELETE',
+      '/api/auth/account',
+      authenticated: true,
+      body: {'password': password},
+    );
+    final data = _responseData(response);
+    final deleted = data['deleted'];
+    final imageCleanupFailures = data['image_cleanup_failures'];
+    if (deleted != true || imageCleanupFailures is! num) {
+      throw const ApiException(
+        'Konfirmasi penghapusan akun dari server tidak valid.',
+      );
+    }
+    await logout();
+    return imageCleanupFailures.toInt();
+  }
+
   Future<List<SavedProductItem>> getSavedProducts() async {
     final response = await _request(
       'GET',
@@ -689,10 +744,7 @@ class ApiClient {
         ? warnings
               .map((w) => w.toString())
               .where(
-                (w) =>
-                    w.isNotEmpty &&
-                    w !=
-                        'Analisis memakai komposisi bahan dari data katalog produk.',
+                (w) => w.isNotEmpty && w != 'Analisis memakai komposisi bahan dari data katalog produk.',
               )
               .toList()
         : const <String>[];
@@ -751,12 +803,9 @@ class ApiClient {
       const loopbackHosts = {'localhost', '127.0.0.1', '10.0.2.2'};
       final base = Uri.parse(baseUrl);
       if (loopbackHosts.contains(uri!.host) && uri.host != base.host) {
-        final normalized = uri.hasQuery
-            ? '${uri.path}?${uri.query}'
-            : uri.path;
-        return _uri(
-          normalized.startsWith('/') ? normalized : '/$normalized',
-        ).toString();
+        final normalized = uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
+        return _uri(normalized.startsWith('/') ? normalized : '/$normalized')
+            .toString();
       }
       return path;
     }
@@ -781,46 +830,44 @@ final scanHistoryProvider = FutureProvider<List<ProductHistoryItem>>((ref) {
 /// sampai server menyatakan hasil siap. Selama menunggu, provider tetap berada
 /// di state `loading` sehingga layar hasil cukup menampilkan indikator proses
 /// tanpa perlu timer sendiri.
-final scanDetailProvider =
-    FutureProvider.autoDispose.family<ScanAnalysisResult, String>(
-  (ref, scanId) async {
-    final client = ref.watch(apiClientProvider);
+final scanDetailProvider = FutureProvider.autoDispose
+    .family<ScanAnalysisResult, String>((ref, scanId) async {
+      final client = ref.watch(apiClientProvider);
 
-    var disposed = false;
-    ref.onDispose(() => disposed = true);
+      var disposed = false;
+      ref.onDispose(() => disposed = true);
 
-    const interval = Duration(milliseconds: 800);
-    // ~60 detik: cukup untuk OCR pada perangkat lambat, tetapi tidak
-    // menggantung selamanya bila worker gagal tanpa memperbarui status.
-    const maxAttempts = 75;
-    // Koneksi HP bisa putus sesaat saat polling; jangan langsung menyerah.
-    const maxNetworkFailures = 3;
-    var networkFailures = 0;
+      const interval = Duration(milliseconds: 800);
+      // ~60 detik: cukup untuk OCR pada perangkat lambat, tetapi tidak
+      // menggantung selamanya bila worker gagal tanpa memperbarui status.
+      const maxAttempts = 75;
+      // Koneksi HP bisa putus sesaat saat polling; jangan langsung menyerah.
+      const maxNetworkFailures = 3;
+      var networkFailures = 0;
 
-    for (var attempt = 0; attempt < maxAttempts; attempt++) {
-      if (disposed) throw const ScanProcessingException();
-      try {
-        return await client.getScanDetail(scanId);
-      } on ScanProcessingException {
-        networkFailures = 0;
-        if (attempt + 1 >= maxAttempts) break;
-        await Future<void>.delayed(interval);
-      } on ApiException catch (error) {
-        // statusCode null = gagal koneksi, bukan balasan HTTP dari server.
-        if (error.statusCode != null ||
-            networkFailures + 1 >= maxNetworkFailures) {
-          rethrow;
+      for (var attempt = 0; attempt < maxAttempts; attempt++) {
+        if (disposed) throw const ScanProcessingException();
+        try {
+          return await client.getScanDetail(scanId);
+        } on ScanProcessingException {
+          networkFailures = 0;
+          if (attempt + 1 >= maxAttempts) break;
+          await Future<void>.delayed(interval);
+        } on ApiException catch (error) {
+          // statusCode null = gagal koneksi, bukan balasan HTTP dari server.
+          if (error.statusCode != null ||
+              networkFailures + 1 >= maxNetworkFailures) {
+            rethrow;
+          }
+          networkFailures++;
+          await Future<void>.delayed(interval);
         }
-        networkFailures++;
-        await Future<void>.delayed(interval);
       }
-    }
 
-    throw const ApiException(
-      'Analisis memakan waktu terlalu lama. Silakan coba lagi.',
-    );
-  },
-);
+      throw const ApiException(
+        'Analisis memakan waktu terlalu lama. Silakan coba lagi.',
+      );
+    });
 final savedProductsProvider =
     FutureProvider.autoDispose<List<SavedProductItem>>((ref) {
       return ref.watch(apiClientProvider).getSavedProducts();

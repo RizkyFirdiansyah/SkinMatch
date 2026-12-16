@@ -139,10 +139,14 @@ Kategori yang belum ada dibuat otomatis dari kolom `category` di CSV. Jalankan l
 - `POST /api/scans` - Upload gambar; analisis berjalan di latar belakang, balasan **202** (require auth)
 - `POST /api/scans/from-product/{product_id}` - Analyze catalog ingredients with the same skin-type ML classifier, without OCR (require auth)
 - `GET /api/scans` - Get scan history (require auth)
+- `DELETE /api/scans/history` - Hapus scan foto yang tidak tersimpan dan ulasannya; scan tersimpan serta analisis katalog dipertahankan (require auth)
 - `GET /api/scans/{scan_id}` - Get scan detail, termasuk `status` analisis (require auth)
 - `PATCH /api/scans/{scan_id}` - Beri/ubah `product_name` (require auth)
 - `PUT /api/scans/{scan_id}/review` - Create or update a review for a scan (require auth)
 - `DELETE /api/scans/{scan_id}/review` - Delete a review for a scan (require auth)
+
+### Account
+- `DELETE /api/auth/account` - Hapus akun dan seluruh data terkait setelah verifikasi kata sandi (require auth)
 
 ### Product Search
 - `GET /api/search/products` - Search and filter catalog products
