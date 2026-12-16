@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show SocketException;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -144,12 +145,16 @@ class ApiClient {
     try {
       final streamed = await _client
           .send(request)
-          .timeout(const Duration(seconds: 30));
+          .timeout(const Duration(seconds: 10));
       final response = await http.Response.fromStream(streamed);
       return _decodeResponse(response);
+    } on SocketException {
+      throw const ApiException(
+        'Gagal terhubung ke server. Periksa koneksi internet Anda.',
+      );
     } on http.ClientException {
       throw const ApiException(
-        'Koneksi ke server gagal. Pastikan backend sedang berjalan.',
+        'Gagal terhubung ke server. Periksa koneksi internet Anda.',
       );
     } on TimeoutException {
       throw const ApiException('Server terlalu lama merespons. Coba lagi.');
@@ -347,11 +352,15 @@ class ApiClient {
     try {
       final response = await _client
           .get(uri, headers: await _headers())
-          .timeout(const Duration(seconds: 30));
+          .timeout(const Duration(seconds: 10));
       return _decodeResponse(response);
+    } on SocketException {
+      throw const ApiException(
+        'Gagal terhubung ke server. Periksa koneksi internet Anda.',
+      );
     } on http.ClientException {
       throw const ApiException(
-        'Koneksi ke server gagal. Pastikan backend sedang berjalan.',
+        'Gagal terhubung ke server. Periksa koneksi internet Anda.',
       );
     } on TimeoutException {
       throw const ApiException('Server terlalu lama merespons. Coba lagi.');
@@ -424,9 +433,13 @@ class ApiClient {
           .timeout(const Duration(seconds: 60));
       final response = await http.Response.fromStream(streamed);
       return _responseData(_decodeResponse(response));
+    } on SocketException {
+      throw const ApiException(
+        'Gagal terhubung ke server. Periksa koneksi internet Anda.',
+      );
     } on http.ClientException {
       throw const ApiException(
-        'Koneksi ke server gagal. Pastikan backend sedang berjalan.',
+        'Gagal terhubung ke server. Periksa koneksi internet Anda.',
       );
     } on TimeoutException {
       throw const ApiException('Unggah gambar terlalu lama. Coba lagi.');
@@ -708,6 +721,8 @@ class ApiClient {
   SuitabilityVerdict _suitabilityVerdict(dynamic value) {
     return switch (value?.toString().trim().toLowerCase()) {
       'cocok' => SuitabilityVerdict.cocok,
+      'sangat_tidak_cocok' || 'sangat tidak dianjurkan' =>
+        SuitabilityVerdict.sangatTidakCocok,
       'tidak_cocok' || 'tidak cocok' => SuitabilityVerdict.tidakCocok,
       _ => throw const ApiException(
         'Hasil kecocokan produk dari server tidak valid.',
@@ -757,7 +772,7 @@ final scanDetailProvider =
     var disposed = false;
     ref.onDispose(() => disposed = true);
 
-    const interval = Duration(milliseconds: 800);
+    const interval = Duration(milliseconds: 250);
     // ~60 detik: cukup untuk OCR pada perangkat lambat, tetapi tidak
     // menggantung selamanya bila worker gagal tanpa memperbarui status.
     const maxAttempts = 75;

@@ -12,6 +12,7 @@ BAND_TEXT = {
     "cocok": "cocok",
     "perlu_perhatian": "cukup cocok, dengan beberapa catatan",
     "tidak_cocok": "kurang cocok",
+    "sangat_tidak_cocok": "sangat tidak dianjurkan",
     "tidak_cukup_bukti": "belum bisa dipastikan",
 }
 
@@ -61,6 +62,16 @@ def build_warnings(result: dict[str, Any], limit: int = 5) -> list[str]:
             "sehingga kurang cocok untuk kulit kering atau sensitif."
         )
 
+    interactions = result.get("interactions")
+    if interactions:
+        acids = ", ".join(interactions.get("aha_bha", []))
+        retinoids = ", ".join(interactions.get("retinoid", []))
+        warnings.append(
+            f"Hindari penggunaan bersamaan: kandungan AHA/BHA ({acids}) dan "
+            f"Retinol ({retinoids}) dapat meningkatkan risiko iritasi. "
+            "Gunakan pada waktu berbeda."
+        )
+
     if result["band"] == "tidak_cukup_bukti":
         warnings.append(
             "Sebagian besar bahan tidak dikenali sistem, jadi hasil ini belum dapat "
@@ -103,6 +114,11 @@ def build_recommendations(result: dict[str, Any]) -> str:
             "Formula ini di bawah rata-rata katalog untuk tipe kulit Anda. Bila tetap "
             "ingin mencoba, lakukan uji tempel (patch test) lebih dulu."
         )
+    if band == "sangat_tidak_cocok":
+        return (
+            "Jangan gunakan produk ini bersamaan dengan retinoid atau bahan aktif "
+            "lain yang mengiritasi. Konsultasikan dengan tenaga kesehatan bila ragu."
+        )
     return (
         "Data komposisi belum cukup untuk memberi saran. Pindai ulang bagian daftar "
         "bahan dengan lebih jelas."
@@ -134,6 +150,7 @@ def to_contract(result: dict[str, Any]) -> dict[str, Any]:
         "recommendations": build_recommendations(result),
         # Tambahan (diabaikan klien lama, dipakai untuk audit & laporan):
         "band": result["band"],
+        "interactions": result.get("interactions"),
         "coverage": result["coverage"],
         "risk": result["risk"],
         "benefit": result["benefit"],

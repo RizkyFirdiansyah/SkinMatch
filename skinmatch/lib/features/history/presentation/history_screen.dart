@@ -34,6 +34,7 @@ class HistoryScreen extends ConsumerStatefulWidget {
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   final _searchController = TextEditingController();
   final Map<String, int> _quickRatings = {};
+  String? _reviewMessage;
 
   @override
   void dispose() {
@@ -296,7 +297,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     int? initialRating,
     String initialComment = '',
   }) async {
-    await showModalBottomSheet<bool>(
+    final changed = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -316,6 +317,15 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             : () => _deleteReview(item.scanResult.scanId),
       ),
     );
+    if (!mounted || changed != true) return;
+    ref.invalidate(scanHistoryProvider);
+    final message = _reviewMessage;
+    _reviewMessage = null;
+    if (message != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(context.tr(message))));
+    }
   }
 
   Future<bool> _submitReview(
@@ -334,10 +344,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             comment: comment,
           );
       if (!mounted) return false;
-      ref.invalidate(scanHistoryProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.tr('Ulasan berhasil disimpan.'))),
-      );
+      _reviewMessage = 'Ulasan berhasil disimpan.';
       return true;
     } on ApiException catch (error) {
       if (mounted) {
@@ -353,12 +360,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       await ref.read(apiClientProvider).deleteScanReview(scanId: scanId);
       if (!mounted) return false;
       _quickRatings.remove(scanId);
-      ref.invalidate(scanHistoryProvider);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(
-        SnackBar(content: Text(context.tr('Ulasan berhasil dihapus.'))),
-      );
+      _reviewMessage = 'Ulasan berhasil dihapus.';
       return true;
     } on ApiException catch (error) {
       if (mounted) {

@@ -201,7 +201,8 @@ class IngredientItem {
 
 enum SuitabilityVerdict {
   cocok('Cocok'),
-  tidakCocok('Tidak Cocok');
+  tidakCocok('Tidak Cocok'),
+  sangatTidakCocok('Sangat Tidak Dianjurkan');
 
   const SuitabilityVerdict(this.label);
   final String label;

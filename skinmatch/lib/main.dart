@@ -82,6 +82,13 @@ class _SkinMatchAppState extends ConsumerState<SkinMatchApp>
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: router,
+      builder: (context, child) => KeyedSubtree(
+        key: ValueKey(
+          '${preferences.themeMode.name}-${platformBrightness.name}-'
+          '${preferences.language.languageCode}',
+        ),
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

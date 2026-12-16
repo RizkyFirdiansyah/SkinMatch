@@ -161,4 +161,33 @@ void main() {
     expect(result.verdict.label, 'Cocok');
     expect(calls, 2);
   });
+
+  test('login menerjemahkan kegagalan koneksi menjadi pesan yang jelas',
+      () async {
+    final client = buildClient((_) async {
+      throw http.ClientException('Failed host lookup');
+    });
+
+    await expectLater(
+      client.login(email: 'qa.user1@example.com', password: 'rahasia'),
+      throwsA(
+        isA<ApiException>().having(
+          (error) => error.message,
+          'message',
+          contains('Gagal terhubung ke server'),
+        ),
+      ),
+    );
+  });
+
+  test('getScanDetail mem-parse verdict sangat_tidak_cocok', () async {
+    final payload = readyPayload();
+    payload['data']['classification']['result'] = 'sangat_tidak_cocok';
+    final client = buildClient((_) async => jsonResponse(payload));
+
+    final result = await client.getScanDetail('7');
+
+    expect(result.verdict.label, 'Sangat Tidak Dianjurkan');
+    expect(result.verdict.isSuitable, isFalse);
+  });
 }
