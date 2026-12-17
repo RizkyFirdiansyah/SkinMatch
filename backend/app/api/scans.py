@@ -49,6 +49,7 @@ from app.skinmatch_ml import runtime as ml_runtime
 from app.skinmatch_ml.assess import assess, to_contract
 from app.skinmatch_ml.ocr.engine import extract_text
 from app.skinmatch_ml.text.validate import check_ingredient_list
+from app.utils.data_deletion import remove_scan_images
 
 logger = logging.getLogger(__name__)
 
@@ -624,6 +625,59 @@ def get_scans(
             "pagination": {"total_items": len(scans)},
         },
     }
+
+
+@router.delete("/history")
+def delete_scan_history(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Delete the user's unsaved photo scans while retaining saved analyses."""
+    saved_scan_ids = (
+        db.query(SavedProduct.scan_id)
+        .filter(SavedProduct.user_id == current_user.id)
+    )
+    scans = (
+        db.query(Scan)
+        .filter(
+            Scan.user_id == current_user.id,
+            Scan.product_id.is_(None),
+            ~Scan.id.in_(saved_scan_ids),
+        )
+        .all()
+    )
+    scan_ids = [scan.id for scan in scans]
+    image_paths = [scan.image_path for scan in scans]
+
+    if scan_ids:
+        db.query(Review).filter(Review.scan_id.in_(scan_ids)).delete(
+            synchronize_session=False
+        )
+        db.query(Scan).filter(Scan.id.in_(scan_ids)).delete(
+            synchronize_session=False
+        )
+
+    db.commit()
+    cleanup_failures = remove_scan_images(image_paths)
+    retained_saved_count = (
+        db.query(SavedProduct)
+        .join(Scan, SavedProduct.scan_id == Scan.id)
+        .filter(
+            SavedProduct.user_id == current_user.id,
+            Scan.user_id == current_user.id,
+        )
+        .count()
+    )
+    return {
+        "status": "success",
+        "message": "Riwayat scan berhasil dihapus",
+        "data": {
+            "deleted_scans": len(scan_ids),
+            "retained_saved_scans": retained_saved_count,
+            "image_cleanup_failures": cleanup_failures,
+        },
+    }
+
 
 @router.put("/{scan_id}/review")
 def save_scan_review(
