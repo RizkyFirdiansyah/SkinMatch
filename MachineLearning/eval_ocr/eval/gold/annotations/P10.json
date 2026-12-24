@@ -1,0 +1,73 @@
+{
+  "id": "P10",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "Myristic Acid, Glycerin, Water, Propylene Glycol, Potassium Hydroxide, Stearic Acid, Lauric Acid, Glycol Distearate, Decyl Glucoside, Palmitic Acid, Hydroxystearic Acid, Glyceryl Stearate, citrus limon (lemon) juice, Niacinamide, tocopheryl acetate, Sodium Ascorbyl Phosphate, Pyridoxine HCI, Fragrance, Phenoxyethanol, Polyquaternium-7, disodium edta, piroctone olamine, Arachidic Acid, sodium benzoate, potassium sorbate.",
+  "ingredients_list": [
+    "myristic acid",
+    "glycerin",
+    "water",
+    "propylene glycol",
+    "potassium hydroxide",
+    "stearic acid",
+    "lauric acid",
+    "glycol distearate",
+    "decyl glucoside",
+    "palmitic acid",
+    "hydroxystearic acid",
+    "glyceryl stearate",
+    "citrus limon (lemon) juice",
+    "niacinamide",
+    "tocopheryl acetate",
+    "sodium ascorbyl phosphate",
+    "pyridoxine hci",
+    "fragrance",
+    "phenoxyethanol",
+    "polyquaternium-7",
+    "disodium edta",
+    "piroctone olamine",
+    "arachidic acid",
+    "sodium benzoate",
+    "potassium sorbate"
+  ],
+  "source_photo": "G02_melengkung.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G02_melengkung.jpg",
+      "condition": "melengkung",
+      "readability": "sebagian",
+      "notes": "",
+      "metrics": {
+        "width": 1535,
+        "height": 1535,
+        "blur": 261.4,
+        "brightness": 184.1,
+        "glare_pct": 0.58
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "glow and lovely lainnya. peringatan: jika terkena mata",
+    "segera bilas dengan air. jik ulit. simpan di tempat yang terhindar dari sina dokter matahar langsung & panas. ingred ents: myristic acid",
+    "glycerin",
+    "water",
+    "propylen potassium hydroxide",
+    "stearic acid",
+    "lauric acio glycol",
+    "glycol distearate",
+    "decyl glucoside",
+    "palmitic acio hydroxystearic acid",
+    "glyceryl stearate",
+    "ctrus limo (lemon) juice",
+    "niacinamide",
+    "tocopheryl aceate",
+    "sodiun ascorbyl phosphate",
+    "pyridoxine hci fragrance phenoxyethanol polyquaternium-7",
+    "disodium edta piroctone olamine",
+    "arachidic acid",
+    "sodium benzoate potassium sorbate produksi: ptunilever indonesia tbk-indonesia (kode a) t cosmax indonesia- indonesia (kode d) bpomno.na18201203963 ofo d"
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

@@ -1,0 +1,177 @@
+# Gold Standard — Foto Asli
+
+Acuan: `SPEC-ML.md` §5.4 dan gate **P1-D**.
+
+Folder ini memblokir evaluasi akhir. Tanpa data ini, akurasi OCR hanya bisa
+diklaim, tidak diukur.
+
+```
+eval/gold/
+├── images/           G01_jelas.jpg, G02_redup.jpg, ...  (56 foto)
+├── annotations/      P01.json (final) + _draft/ (belum final)
+├── inventory.json    metrik teknis per foto (scripts/prepare_gold.py)
+├── groups.json       pengelompokan produk (dikonfirmasi manusia)
+├── reports/          OCR mentah, klaster foto, hasil evaluasi
+├── schema.json       skema anotasi
+├── template.json     contoh format
+└── README.md
+```
+
+## Temuan penting: nama berkas BUKAN identitas produk
+
+Pada 13 Nov 2026 ditemukan bahwa awalan nama berkas tidak menunjuk produk yang
+sama:
+
+| Bukti | Arti |
+|---|---|
+| `G01_jelas` ≡ `G01_redup` ≡ `G01_miring` | satu produk (daftar bahan identik, barcode sama) |
+| `G01_glare` ≡ `G02_redup` | produk **lain** yang muncul di dua awalan berbeda |
+| `G01_melengkung` | produk **ketiga**, tidak sama dengan keduanya |
+
+Karena itu:
+
+- **jangan** menganggap `G07_*` sebagai satu produk;
+- pengelompokan ditentukan dari isi kemasan (`scripts/cluster_photos.py`,
+  sidik jari bahan) lalu **dikonfirmasi manusia** di `groups.json`;
+- id produk memakai `P01`, `P02`, … dan **tidak** diturunkan dari nama foto.
+
+Kalau anotasi mengikuti nama berkas, satu daftar bahan akan dipakai untuk foto
+produk yang salah, dan seluruh perbandingan berpasangan menjadi tidak sahih.
+
+## Desain berpasangan (setelah grup dikonfirmasi)
+
+Produk yang sama difoto pada beberapa kondisi. Alasannya: membandingkan produk
+yang sama menghilangkan variasi panjang dan istilah daftar bahan, sehingga
+selisih CER antar kondisi adalah efek kondisi foto.
+
+| Kondisi | Kode | Arti |
+|---|---|---|
+| Jelas | `jelas` | label datar, cahaya cukup — **acuan pembanding** |
+| Redup | `redup` | cahaya minim, tanpa flash |
+| Miring | `miring` | sudut 20–45° |
+| Melengkung | `melengkung` | botol silinder / tube |
+| Glare | `glare` | pantulan lampu di plastik/kaca |
+
+Kondisi `huruf_kecil` (komposisi 4–6 pt) **dibatalkan**: dari 56 foto tidak ada
+satu pun yang memenuhinya. Ini dicatat sebagai keterbatasan cakupan, bukan
+sebagai hasil; menambahkannya kembali berarti memotret ulang.
+
+Target awal 14 produk × 6 kondisi = 84 foto. Setelah pengelompokan ulang,
+jumlah produk dan kelengkapan kondisinya **belum final** — lihat
+`reports/photo_clusters.json`.
+
+## Aturan
+
+1. **Kemasan nyata**, bukan render atau foto dari toko online.
+2. **Transkripsi dari `source_photo`** (biasanya foto `jelas`). Draft OCR boleh
+   dipakai sebagai titik awal, tetapi hasilnya **wajib diperiksa manusia**.
+   Menyalin OCR mentah membuat CER mendekati nol dan tidak membuktikan apa pun.
+3. **Satu daftar bahan per produk** — berlaku untuk semua foto produk itu.
+4. **Tandai `readability` tiap foto**: `penuh`, `sebagian`, `tidak`. Foto yang
+   sebagian tertutup pantulan tidak adil dihukum untuk teks yang memang tidak
+   terlihat.
+5. **Jangan mengompres ulang** lewat aplikasi pesan.
+6. Foto yang gagal total **tetap dicatat** dengan `readability: "tidak"`.
+
+## Alur kerja
+
+```bash
+# 1. metrik + inventaris (rename hanya bila perlu)
+.venv\Scripts\python.exe scripts/prepare_gold.py --apply
+
+# 2. OCR seluruh foto — tier `small` default, ~9-11 s/foto di Windows
+.venv\Scripts\python.exe scripts/run_gold_ocr.py --resume
+
+# 3. kelompokkan foto berdasarkan isi kemasan (usulan, bukan keputusan)
+.venv\Scripts\python.exe scripts/cluster_photos.py
+
+# 4. buat usulan grup + lembar pemeriksaan berisi thumbnail
+.venv\Scripts\python.exe scripts/make_groups.py
+.venv\Scripts\python.exe scripts/make_review_sheet.py
+#    buka eval/gold/reports/groups_review.html, bandingkan fotonya,
+#    rapikan eval/gold/groups.json -> "confirmed": true
+
+# 5. draft anotasi (menolak jalan bila grup belum dikonfirmasi)
+.venv\Scripts\python.exe scripts/draft_annotations.py
+
+# 5b. lembar koreksi: foto + teks draft + bahan berdampingan
+.venv\Scripts\python.exe scripts/make_annotation_sheet.py
+#     buka eval/gold/reports/annotations_review.html
+
+# 5c. audit kelengkapan: mana yang siap, mana yang perlu dikoreksi
+.venv\Scripts\python.exe scripts/audit_annotations.py
+#     SIAP         teks cukup panjang, tidak ada penanda non-bahan, ejaan wajar
+#     BERSIHKAN    masih ada bpom/netto/alamat, item tergabung, atau ejaan
+#                  yang tampak seperti sisa OCR
+#     TRANSKRIPSI  teks terlalu pendek, tulis ulang dari kemasan
+#     KELUARKAN    tidak ada foto yang terbaca dan teks tidak bisa dipastikan
+#     Rekomendasi bersifat usulan; keputusan tetap milik manusia.
+
+# 6. koreksi manual HANYA ingredients_text di annotations/_draft/P01.json
+#    (hapus klaim pemasaran/BPOM/alamat, betulkan ejaan, isi product_name/brand).
+#    JANGAN mengedit ingredients_list - akan diturunkan ulang di langkah 7.
+#    Untuk produk yang memang tidak bisa dipastikan, jangan menebak: tandai
+#    "status": "excluded" dan isi "exclude_reason". Validator dan evaluator
+#    akan melewatinya.
+
+# 6b. bantuan ejaan: token asing -> usulan kanonik dari lexicon + skor
+.venv\Scripts\python.exe scripts/suggest_spelling.py
+#     hasil lengkap: eval/gold/reports/ejaan_saran.md
+#     tanda "?" = masih ragu, jangan diterima tanpa memeriksa kemasan
+#
+#     Terapkan koreksi yang sudah ditinjau dengan daftar terkurasi, BUKAN
+#     penggantian otomatis: tambahkan baris ke konstanta FIXES, lalu
+# .venv\Scripts\python.exe scripts/apply_spelling_fixes.py          # uji
+.venv\Scripts\python.exe scripts/apply_spelling_fixes.py --apply  # tulis
+#     Cadangan: annotations/_draft.bak/  ·  catatan: reports/perubahan_ejaan.md
+
+# 7. turunkan ulang daftar bahan + tulis berkas final
+.venv\Scripts\python.exe scripts/finalize_annotation.py --check   # laporan saja
+.venv\Scripts\python.exe scripts/finalize_annotation.py --id P01  # satu produk
+#    produk yang teksnya masih memuat bpom/netto/peringatan akan DITAHAN
+
+# 8. validasi
+python scripts\validate_gold.py --allow-incomplete
+
+# 9. nilai
+.venv\Scripts\python.exe scripts/evaluate_end_to_end.py
+```
+
+## Format
+
+Lihat `schema.json` dan `template.json`. Ringkasnya:
+
+```json
+{
+  "id": "P01",
+  "product_name": "Nama produk",
+  "brand": "Merek",
+  "ingredients_text": "INGREDIENTS: AQUA, GLYCERIN, ...",
+  "ingredients_list": ["aqua", "glycerin"],
+  "source_photo": "G01_jelas.jpg",
+  "status": "final",
+  "photos": [
+    { "file": "G01_jelas.jpg", "condition": "jelas", "readability": "penuh" },
+    { "file": "G01_glare.jpg", "condition": "glare", "readability": "sebagian",
+      "notes": "pantulan menutup 2 kata terakhir" }
+  ]
+}
+```
+
+Perhatikan: `id` (`P01`) tidak berhubungan dengan nama berkas foto
+(`G01_jelas.jpg`). `photos[]` boleh memuat foto dari awalan mana pun, asalkan
+memang produk yang sama.
+
+`metrics` diisi otomatis dan dipakai validator untuk memeriksa kewajaran label
+kondisi (mis. `redup` harus lebih gelap daripada `jelas` pada produk yang sama).
+
+## Yang diperiksa validator
+
+- format, `id` ↔ nama berkas, keberadaan gambar
+- kondisi valid dan tidak duplikat per produk
+- `ingredients_list` ⊆ `ingredients_text`
+- tidak ada gambar yatim
+- kelengkapan kondisi per produk
+- kewajaran metrik vs label kondisi
+
+Validator **tidak** memeriksa kebenaran transkripsi — itu tugas manusia.

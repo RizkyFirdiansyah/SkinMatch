@@ -1,0 +1,46 @@
+{
+  "id": "P39",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "AQUA/ WATER, HEXYLENE GLYCOL, GLYCERIN, POLOXAMER 184, DISODIUM COCOAMPHODIACETATE, DISODIUM EDTA, MYRTRIMONIUM BROMIDE (F.I.L. Z280823/1).",
+  "ingredients_list": [
+    "aqua/ water",
+    "hexylene glycol",
+    "glycerin",
+    "poloxamer 184",
+    "disodium cocoamphodiacetate",
+    "disodium edta",
+    "myrtrimonium bromide (f",
+    "z280823/1"
+  ],
+  "source_photo": "G11_jelas.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G11_jelas.jpg",
+      "condition": "jelas",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1507,
+        "height": 1507,
+        "blur": 303.1,
+        "brightness": 152.7,
+        "glare_pct": 0.33
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "/bahan-bahan: aqua/ water",
+    "hexylene glycol",
+    "glycerin",
+    "poloxamer 184",
+    "disodium cocoamphodiacetate",
+    "disodium edta",
+    "myrtrimonium bromide (f.i.l. z280823/1). produced for garnier by pt yasulor indonesia",
+    "indonesia. didistribusikan oleh pt. l'oreal indonesia",
+    "ji. prof. dr. satrio kav. 3-5"
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

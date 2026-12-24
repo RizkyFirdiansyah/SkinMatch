@@ -1,0 +1,99 @@
+{
+  "id": "P02",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "Water, Propylene Glycol, Glycerin, Lauric Acid, Sodium Laureth Sulfate, Potassium Hydroxide, Myristic Acid, PEG-80 Sorbitan Laurate, Hydroxypropyl Methylcellulose, Cocamidopropyl Betaine, Trehalose, Fragrance, Menthol, Sodium Ascorbyl Phosphate, Polyquatemium-7, o-Cymen-5-ol, Disodium EDTA, Citrus Limon (Lemon) Peel Extract, Citric Acid, Cl 19140, Cl 17200.",
+  "ingredients_list": [
+    "water",
+    "propylene glycol",
+    "glycerin",
+    "lauric acid",
+    "sodium laureth sulfate",
+    "potassium hydroxide",
+    "myristic acid",
+    "peg-80 sorbitan laurate",
+    "hydroxypropyl methylcellulose",
+    "cocamidopropyl betaine",
+    "trehalose",
+    "fragrance",
+    "menthol",
+    "sodium ascorbyl phosphate",
+    "polyquatemium-7",
+    "o-cymen-5-ol",
+    "disodium edta",
+    "citrus limon (lemon) peel extract",
+    "citric acid",
+    "cl 19140",
+    "cl 17200"
+  ],
+  "source_photo": "G09_jelas.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G06_redup.jpg",
+      "condition": "redup",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1224,
+        "height": 1224,
+        "blur": 169.3,
+        "brightness": 143.9,
+        "glare_pct": 0.11
+      }
+    },
+    {
+      "file": "G08_glare.jpg",
+      "condition": "glare",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1592,
+        "height": 1592,
+        "blur": 146.7,
+        "brightness": 147.1,
+        "glare_pct": 2.71
+      }
+    },
+    {
+      "file": "G09_jelas.jpg",
+      "condition": "jelas",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1367,
+        "height": 1367,
+        "blur": 169.1,
+        "brightness": 162.8,
+        "glare_pct": 0.27
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "komposisi: water",
+    "propylene glycol",
+    "glycerin",
+    "lauric acid",
+    "sodium laureth sulfate",
+    "potassium hydroxide",
+    "myristic acid",
+    "peg-80 sorbitan laurate",
+    "hydroxypropyl methylcellulose",
+    "cocamidopropyl betaine",
+    "trehalose",
+    "fragrance",
+    "menthol",
+    "sodium ascorbyl phosphate",
+    "polyquatemium-7",
+    "o-cymen-5-ol",
+    "disodium edta",
+    "citrus limon (lemon) peel extract",
+    "citric acid",
+    "cl 19140",
+    "cl 17200. perhatian: hanya untuk pemakaian luar. jika terkena mata",
+    "bilas dengan air. jika ada ketidaknyamanan",
+    "hentikan penggunaan dan konsultasikan dengan dokter. jauhkan dari jangkauan anak-anak."
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

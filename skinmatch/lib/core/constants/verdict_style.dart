@@ -11,14 +11,16 @@ abstract class VerdictStyle {
   static Color foreground(SuitabilityVerdict verdict) => switch (verdict) {
     SuitabilityVerdict.cocok => AppColors.statusSafe,
     SuitabilityVerdict.perluPerhatian => AppColors.statusWarningDark,
-    SuitabilityVerdict.tidakCocok => AppColors.statusDanger,
+    SuitabilityVerdict.tidakCocok ||
+    SuitabilityVerdict.sangatTidakCocok => AppColors.statusDanger,
   };
 
   /// Warna latar chip pada permukaan kartu biasa.
   static Color background(SuitabilityVerdict verdict) => switch (verdict) {
     SuitabilityVerdict.cocok => AppColors.statusSafeBg,
     SuitabilityVerdict.perluPerhatian => AppColors.statusWarningBg,
-    SuitabilityVerdict.tidakCocok => AppColors.statusDangerBg,
+    SuitabilityVerdict.tidakCocok ||
+    SuitabilityVerdict.sangatTidakCocok => AppColors.statusDangerBg,
   };
 
   /// Warna chip di atas gradien hero yang gelap. Versi terang dipakai agar
@@ -27,7 +29,8 @@ abstract class VerdictStyle {
       switch (verdict) {
         SuitabilityVerdict.cocok => const Color(0xFF9AD5AE),
         SuitabilityVerdict.perluPerhatian => const Color(0xFFF2C879),
-        SuitabilityVerdict.tidakCocok => const Color(0xFFF1AAAA),
+        SuitabilityVerdict.tidakCocok ||
+        SuitabilityVerdict.sangatTidakCocok => const Color(0xFFF1AAAA),
       };
 
   /// Latar chip hero: warna teks yang sama dengan transparansi rendah.

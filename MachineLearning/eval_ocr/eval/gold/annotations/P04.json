@@ -1,0 +1,74 @@
+{
+  "id": "P04",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "Aqua, Glycerin, Acrylates Copolymer, Cocamidopropyl Betaine, Propylene Glycol, Sodium Laureth Sulfate, Potassium Cocoyl Glycinate, Decyl Glucoside, Sodium Lauroyl Methyl Isethionate, Sodium PCA, Potassium Cocoate, Sodium Chloride, Phenoxyethanol, Sodium Hydroxide, Fragrance, DMDM",
+  "ingredients_list": [
+    "aqua",
+    "glycerin",
+    "acrylates copolymer",
+    "cocamidopropyl betaine",
+    "propylene glycol",
+    "sodium laureth sulfate",
+    "potassium cocoyl glycinate",
+    "decyl glucoside",
+    "sodium lauroyl methyl isethionate",
+    "sodium pca",
+    "potassium cocoate",
+    "sodium chloride",
+    "phenoxyethanol",
+    "sodium hydroxide",
+    "fragrance",
+    "dmdm"
+  ],
+  "source_photo": "G06_jelas.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G04_glare.jpg",
+      "condition": "glare",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1858,
+        "height": 1858,
+        "blur": 136.4,
+        "brightness": 137.3,
+        "glare_pct": 0.0
+      }
+    },
+    {
+      "file": "G06_jelas.jpg",
+      "condition": "jelas",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1515,
+        "height": 1515,
+        "blur": 87.8,
+        "brightness": 142.7,
+        "glare_pct": 0.0
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "/komposisi: aqua",
+    "glycerin",
+    "acrylates copolymer",
+    "cocamidopropyl betaine",
+    "propylene glycol",
+    "sodium laureth sulfate",
+    "potassium cocoyl glycinate",
+    "decyl glucoside",
+    "sodium lauroyl methyl isethionate",
+    "sodium pca",
+    "potassium cocoate",
+    "sodium chloride",
+    "phenoxyethanol",
+    "sodium hydroxide",
+    "fragrance",
+    "dmdm netto 100 ml halal batchno.&exp.: indonesia seeat the top of pack id00410000070950920 bpom ri"
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

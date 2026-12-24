@@ -1,0 +1,901 @@
+{
+  "environment": {
+    "platform": "Windows 10",
+    "python": "3.11.4",
+    "paddlepaddle": "3.3.1",
+    "paddleocr": "3.7.0",
+    "tier": "small",
+    "textline_orientation": false,
+    "max_side": 1280
+  },
+  "generated_at": "2026-11-13T10:53:26+00:00",
+  "records": [
+    {
+      "product": "G01",
+      "file": "G01_jelas.jpg",
+      "condition": "jelas",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 12.8,
+      "line_count": 25,
+      "mean_score": 0.969,
+      "min_score": 0.859,
+      "has_keyword": true,
+      "text": "s.Apply tie Toam oulito the Tace and massag ntiyin circular motions while avoiding the eye area. 4. Rinse the skin with water and pat dry. CAUTIONS: 1. For external use only. 2. Discontinue use if signs of irritation appear 3. Store away from direct sunlight. 4. Keep out of reach of children. INGREDIENTS: AQUA, POTASSIUM PALM KERNELATE, POTASSIUM COCOATE, POTASSIUM COCOYL GLYCINATE, SODIUM COCOYL GLYCINATE. LAURYL HYDROXYSULTAINE, MILK PROTEIN EXTRACT, GLYCOL DISTEARATE, NIACINAMIDE. ARGININE. CERAMIDE EOP, CERAMIDE NS, CERAMIDE NP, CERAMIDE AS. CERAMIDE AP, PROPYLENE GLYCOL, POTASSIUM PALMITATE. SODIUM METHYL LAUROYL TAURATE. SODIUM CHLORIDE. HYDROXYPROPYL METHYLCELLULOSE, POLYQUATERNIUM-43, POLYQUATERNIUM-7, STEARIC ACID, HYDROXYSTEARIC ACID, METHYLPARABEN. PROPYLPARABEN SODIUM BENZOATE. AROMA. Expiration Date: SEE ON THE EDGE OF THIS PACKAGE MADE IN PRC 8809665 1287342"
+    },
+    {
+      "product": "G01",
+      "file": "G01_redup.jpg",
+      "condition": "redup",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 11.8,
+      "line_count": 28,
+      "mean_score": 0.977,
+      "min_score": 0.95,
+      "has_keyword": true,
+      "text": "1.For external use only. 2. Discontinue use if signs of irritation appear. 3. Store away from direct sunlight. 4. Keep out of reach of children. INGREDIENTS: AQUA, POTASSIUM PALM KERNELATE, POTASSIUOCOATE, POTASSIUM COCOYL GLYCINATE,SODIL COCOYL GLYCINATE,LAURYL HYDROXYSULTAINE,N PROTEIN EXTRACT,GLYCOL DISTEARATE,NIACINAM ARGININE. CERAMIDE EOP,CERAMIDE NS,CERAMIDE N ERAMIDEAS, CERAMIDE AP, PROPYLENE GLYCOL, POTAS MPALMITATE SODIUM METHYL LAUROYL TAURATE, SO MCHLORIDE, HYDROXYPROPYL METHYLCELLULOSE, POI JATERNIUM-43. POLYQUATERNIUM-7, STEARIC ACID, HYDI YSTEARIC ACID, METHYLPARABEN, PROPYLPARABEN, SCDIUM BENZOATE AROMA. Expiration Date: SEE ON THE EDGE OF THIS PACKAGE MADE IN PRC 8809665 287342"
+    },
+    {
+      "product": "G01",
+      "file": "G01_miring.jpg",
+      "condition": "miring",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 11.4,
+      "line_count": 22,
+      "mean_score": 0.975,
+      "min_score": 0.946,
+      "has_keyword": true,
+      "text": "4. Rinse the skin with water and pat dry. CAUTIONS: 1. Forexternal use only. 2. Discontinue use if signs of irritation appear. 3. Store away from direct sunlight. 4. Keep out of reach of children. INGREDIENTS: AQUA, POTASSIUM PALM KERNELATE, POTASSIUM COCOATE. POTASSIUM COCOYL GLYCINATE,SODIUM COCOYL GLYCINATE, LAURYL HYDROXYSULTAINE,MILK PROTEIN EXTRACT, GLYCOL DISTEARATE,NIACINAMIDE, ARGININE, CERAMIDE EOP, CERAMIDE NS, CERAMIDE NP, CERAMIDE AS. CERAMIDE AP, PROPYLENE GLYCOL, POTASSIUM PALMITATE, SODIUM METHYL LAUROYL TAURATE,SODIUM CHLORIDE. HYDROXYPROPYLMETHYLCELLULOSE, POLYQUATERNIUM-43. POLYQUATERNIUM-7, STEARIC ACID, HYDROXYSTEARIC ACID. METHYLPARABEN, PROPYLPARABEN, SODIUM BENZOATE AROMA. Expiration Date: SEE ON THE EDGE OF THIS PACKAGE MADE IN PRC 809665 287342"
+    },
+    {
+      "product": "G01",
+      "file": "G01_melengkung.jpg",
+      "condition": "melengkung",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 10.5,
+      "line_count": 19,
+      "mean_score": 0.973,
+      "min_score": 0.922,
+      "has_keyword": false,
+      "text": "carestep. nue using if signs of CAUTIONS: 1. For external use only. 2. Disc ot exposed to direc irritation appear. 3. Store in a cool place an sunlight. 4. Keep out of reach of children SATE, LAURYL HYDROXYSULTAINE, DECYL GLUCOSIDE, SODIUM COCOAMPHOACETATE, DISODIUM COCOAMPHODIACETATE, CAPRYLYL GLYCOL,HYDROXYACETOPHENONE,SODIUM COCOYL GLYCINATE, SODIUM TAURINE COCOYL METHYLTAURATE,SODIUM TAURINE LAURATE, ERYTHRITOL,SODIUM CHILORIDE, CITRIC ACID, VACCINIUM ANGUSTIFOLIUM FRUIT EXTRACT;CENTELLA ASIATICA LEAF EXTRACT, CERAMIDE NP, CERAMIDE NS, CERAMIDEAS, CERAMIDE EOP, CERAMIDE AP, AROMA, DISODIUM EDTA, GLYCOSYL TREHALOSE, MALTODEXTRIN, GLYCERIN, BUTYLENE GLYCOL, HYDROGENATED LECITHIN, SODIUM BENZOATE. aroma added to the formulation. aslowpH. MADE IN PRC"
+    },
+    {
+      "product": "G01",
+      "file": "G01_glare.jpg",
+      "condition": "glare",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 14.0,
+      "line_count": 25,
+      "mean_score": 0.985,
+      "min_score": 0.95,
+      "has_keyword": true,
+      "text": "2. Discontinue use if signs of irritation appear. 3. Store away from direct sunlight. 4. Keep out of reach of children. INGREDIENTS: AQUA,POTASSIUM PALM KERNELATE,POTASSIUM COCOATE,LAURYL HYDROXYSULTAÍNE,GLYCOL DISTEA- RATE,TREHALOSE,SODIUM METHYL LAUROYL TAURATE.PO- TASSIUM PALMITATE,ACRYLATES/STEARETH-2O METHACRY- LATECROSSPOLYMER,SODIUM COCOYL GLYCINATE,CAMELLIA SINENSIS LEAF EXTRACT,SALICYLIC ACID,AROMA,POTASSIUM HYDROXIDE,SODIUM CHLORIDE,GLYCOL STEARATE,HYDROXY- PROPYLMETHYLCELLULOSE,STEARIC ACID,POLYQUATERNI- UM-7,POLYQUATERNIUM-43,CASTORYLMALEATE,DISODIUM EDTA,PHYTOSTEROLS,HYDROXYSTEARICACID,METHYLDIHY- DROJASMONATE,PPG-13-DECYLTETRADECETH-24,PENTYLENE GLYCOL,1,2-HEXANEDIOL,HYDROXYACETOPHENONE,POLY- SORBATE 8O,PROPYLENE GLYCOL,CAPRYLYL GLYCOL,METH- YLPARABEN,PROPYLPARABEN,SODIUM BENZOATE.PHE- NOXYETHANOL,CI1914O.CI7416O,CI77266. MATCHA REFERS TO CAMELLIA SINENSIS LEAF EXTRACT. Expiration Date: SEE ON THE EDGE OF THIS PACKAGE. MADEINPRC 4897144 700493 12M"
+    },
+    {
+      "product": "G02",
+      "file": "G02_jelas.jpg",
+      "condition": "jelas",
+      "input_size": [
+        774,
+        774
+      ],
+      "latency_s": 7.8,
+      "line_count": 23,
+      "mean_score": 0.971,
+      "min_score": 0.934,
+      "has_keyword": true,
+      "text": "berdasarkan kemampuan charcoal menyerap kotoran ^dibandingan dengan Kojic Acid Howtouse/CaraPakai: Wet your face, create lather.gently massage onto face lembut padā wajah dan leher, kemudian bilas hingga bersih. Untuk hasil maksimal, gunakan bersama rangkaian Pond's Bright Miracle lainnya. Ingredients: Myristic Acid. Glycerin, Water.Propylene Glycol, Potassium Hydroxide,Stearic Acid. Glycol Distearate, Lauric Acid;DecylGlucoside,Palmitic Acid,Hydroxystearic Acid, Glyceryl Stearate, Niacinamide, 4-Ethylresorcinol, CharcoalPowder, Camellia Sinensis Leaf ExtractPhenoxyethanol, Fragrance, Polyquaternium-7, Disodium EDTA,Piroctone Olamine, Arachidic Acid, Sodium Benzoate, Butylene Glycol. Warning: 1. In case of contact with eyes, rinse with water immediately. 2. Store away from direct sunlight and heat. 3. In the unlikely case of skin irritation, discontinue use and get in touch with Unilever Consumer Engagement Center. Peringatan: 1. Jika terkena mata, segera bilas dengan air. 2. Jika terjadi iritasi, hentikan penggunaan dan konsultasikan dengan dokter kulit. 3. Simpan ditempat yang terhindar dari sinar matahari langsung dan panas. Made in Indonesia. Imported and Distributed by: Unilever Philippines, Inc. 7th Floor Bonifacio Stopover Corporate Center, 31st Street corner 2nd Avenue, Bonifacio Global City, Fort Bonifacio, Taguig City, Philippines Distributed by/Distribusi:PT Unilever Indonesia Tbk. JI. BSD Boulevard Barat Green Office Park Kav. 3, BSD City, Tangerang 15345 Indonesia Pond's Careline: Indonesia: Bebas Pulsa: 0800-1-58000 Pulsa Bayar BagiPengguna Handphone:021-52995288"
+    },
+    {
+      "product": "G02",
+      "file": "G02_redup.jpg",
+      "condition": "redup",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 13.9,
+      "line_count": 25,
+      "mean_score": 0.981,
+      "min_score": 0.951,
+      "has_keyword": true,
+      "text": "4. Rinse the skin with water and pat dry. CAUTIONS: 1. For external use only. 2. Discontinue use if signs of irritation appear. 3. Store away from direct sunlight. 4. Keep out of reach of children. INGREDIENTS: AQUA,POTASSIUM PALM KERNELATE,POTASSIUM COCOATE,LAURYL HYDROXYSULTAINE,GLYCOL DISTEA- RATE,TREHALOSE,SODIUM METHYL LAUROYL TAURATE,PO TASSIUM PALMITATE,ACRYLATES/STEARETH-2O METHACRY- LATE CROSSPOLYMER,SODIUM COCOYL GLYCINATE,CAMELLIA SINENSIS LEAF EXTRACT,SALICYLIC ACID,AROMA,POTASSIUM HYDROXIDE,SODIUM CHLORIDE,GLYCOL STEARATE,HYDROXY- PROPYL METHYLCELLULOSE,STEARIC ACID,POLYQUATERNI- UM-7.POLYQUATERNIUM-43,CASTORYL MALEATE,DISODIUM EDTA,PHYTOSTEROLS,HYDROXYSTEARICACID,METHYLDIHY- DROJASMONATE,PPG-13-DECYLTETRADECETH-24,PENTYLENE GLYCOL,1.2-HEXANEDIOL,HYDROXYACETOPHENONE.POLY- SORBATE BO,PROPYLENE GLYCOL,CAPRYLYL GLYCOL,METH- YLPARABEN,PROPYLPARABEN,SODIUM BENZOATE,PHE- NOXYETHANOLCI1914O.CI7416O.CI77266 MATCHA REFERS TO CAMELLIA SINENSIS LEAF EXTRACT. Expiration Date: SEE ON THE EDGE OF THIS PACKAGE MADEINPRC"
+    },
+    {
+      "product": "G02",
+      "file": "G02_miring.jpg",
+      "condition": "miring",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 13.9,
+      "line_count": 23,
+      "mean_score": 0.973,
+      "min_score": 0.888,
+      "has_keyword": false,
+      "text": "kternal use oniy. continue use if signs of irritation appear. ore away from direct sunlight. ep out of reach of children. REDIENTS: JA,POTASSIUM PALM KERNELATE,POTASSIUM COATE,LAURYL HYDROXYSULTAINE,GLYCOL DISTEA- FE.TREHALOSE,SODIUM METHYL LAUROYLTAURATE.PO SSIUM PALMITATE,ACRYLATES/STEARETH-2O METHACRY ATECROSSPOLYMER,SODIUMCOCOYLGLYCINATE,CAMELLV NENSIS LEAFEXTRACT,SALICYLIC ACID,AROMA,POTASSIU YDROXIDE,SODIUMCHLORIDE,GLYCOLSTEARATE,HYDROX ROPYLMETHYLCELLULOSE,STEARIC ACID,POLYQUATER M-7,POLYQUATERNIUM-43.CASTORYLMALEATE,DISODIC EDTA,PHYTOSTEROLS,HYDROXYSTEARICACID,METHYLD DROJASMONATE,PPG-13-DECYLTETRADECETH-24,PENTYI GLYCOL,1,2-HEXANEDIOL,HYDROXYACETOPHENONE,P SORBATE8O,PROPYLENE GLYCOL,CAPRYLYLGLYCOL,M YLPARABEN,PROPYLPARABEN,SODIUM BENZOATT NOXYETHANOL,CI19140,C17416O.CI77266. MATCHAREFERS TO CAMELLIA SINENSIS LEAF EXTRAC Expiration Date: SEE ON THE EDGE OF THIS PACKA MADEINPRC"
+    },
+    {
+      "product": "G02",
+      "file": "G02_melengkung.jpg",
+      "condition": "melengkung",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 10.1,
+      "line_count": 37,
+      "mean_score": 0.954,
+      "min_score": 0.244,
+      "has_keyword": false,
+      "text": "Glow and Lovely lainnya. PERINGATAN: Jika terkena mata, segera bilas dengan air. Jik ulit. Simpan di tempat yang terhindar dari sina dokter matahar langsung & panas. INGRED ENTS: Myristic Acid, Glycerin, Water, Propylen Potassium Hydroxide, Stearic Acid, Lauric Acio Glycol, Glycol Distearate, Decyl Glucoside, Palmitic Acio Hydroxystearic Acid, Glyceryl Stearate, Ctrus Limo (Lemon) Juice, Niacinamide, Tocopheryl Aceate, Sodiun Ascorbyl Phosphate, Pyridoxine HCI Fragrance Phenoxyethanol Polyquaternium-7, Disodium EDTA Piroctone Olamine, Arachidic Acid, Sodium Benzoate Potassium Sorbate Produksi: PTUnilever Indonesia Tbk-Indonesia (Kode A) T Cosmax Indonesia- Indonesia (Kode D) BPOMNo.NA18201203963 Ofo d"
+    },
+    {
+      "product": "G02",
+      "file": "G02_glare.jpg",
+      "condition": "glare",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 12.3,
+      "line_count": 20,
+      "mean_score": 0.955,
+      "min_score": 0.763,
+      "has_keyword": true,
+      "text": "OER DIRECT.NS:Wet face, take an appropriate amou f cleanser sunligat. 4. Keep out of reach of children. INGREDIENTS: AQUA, DISODIUM COCOL GLUTAMATE, ACRYLATES/TEARETH-2O METHACRYLATCROSSPOLIMER, SODIUMCOCOLALANINATE, HYDROGENATE STARCH HYOROLY- SATE, LAURYLYDROXYSULTAINE, DECYLUCOSIDE, SODIUM COCOAMPHOACETATE, DISODIUM COCOMPHODIACETATE, CAPRYLYL GLYO OL,HYDROXYACETOPHENNE, SODIUM COCOYL GLYCINATE, SOD UM TAURINE COCOYL MEHYLTAURATE SODIUM TAURINE LAURATE,ERYTHRITOL,SODIUMHLORIDE, CLRIC ACID, VACCINIUM ANGUSTIFOLIUM FRUIT EXTR·CT, CENTELLAASIATICA LEAF EXTRACT.CERAMIDE NP, CERADE NS, CERAMIDE AS, CERAMIDE EOP,CERAMIDE AP, AROMA,DBODIUM EDTA GLYCOSYL TREHALOSE, MALTODEXTRIN, GLYCEIN, BUTYLEME GLYCOL, HYDROGENATED LECITHIN, SODIUM BEZOATE. aroma added to the formulation. aslowpH. Expiration Dot"
+    },
+    {
+      "product": "G03",
+      "file": "G03_jelas.jpg",
+      "condition": "jelas",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 8.7,
+      "line_count": 13,
+      "mean_score": 0.974,
+      "min_score": 0.915,
+      "has_keyword": true,
+      "text": "in care step. therrinsewith water and pat dry. Next is the itritatien appear. 3. Store in a cool place and not exposed to direct sunlight. 4. Keep out of reach of children. INGREDIENTS: AQUA, DISODIUM COCOYL GLUTAMATE, ACRYLATES/STEARETH-2O METHACRYLATECROSSPOLYMER, SODIUM COCOYL ALANINATE, HYDROGENATED STARCH HYDROLY- SATE, LAURYL HYDROXYSULTAINE, DECYL GLUCOSIDE, SODIUM COCOAMPHOACETATE, DISODIUM COCOAMPHODIACETATE CAPRYLYL GLYCOL,HYDROXYACETOPHENONE, SODIUM COCOYL aroma added to the formulation. aslowpH MADE IN PRC"
+    },
+    {
+      "product": "G03",
+      "file": "G03_redup.jpg",
+      "condition": "redup",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 6.2,
+      "line_count": 6,
+      "mean_score": 0.985,
+      "min_score": 0.96,
+      "has_keyword": true,
+      "text": "Hyaluronic Acid Ingredients: Aqua, Glycerin, Sodium Cocoyl Isethlonate Niacinumide, Lauric Acid, PEG-150 Distearote, Sodium Sodium Benzoate. Manufactured by"
+    },
+    {
+      "product": "G03",
+      "file": "G03_miring.jpg",
+      "condition": "miring",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 6.7,
+      "line_count": 11,
+      "mean_score": 0.974,
+      "min_score": 0.922,
+      "has_keyword": false,
+      "text": "untuk 10x ekstra kekuatan mencerahkan^ 'berdasarkan kemampuan charcoal menyerap kotoran ^dibandingan dengan Kojic Acid Benzoate, Butylene Glycol. City,Fort Bonifacio, Taguig City,Philippines Distributed by/Distribusi:PT UnilverIndonesia Tbk.JI.BSD Boulevard Barat Green Office ParkKav.3,BSD City, Tangerang 15345 Indonesia Pond's Careline: Indonesi: Bebas Pulsa: 0800-1-580000 Pulsa Bayar Bagi Pengguna Handphone: 021-5299 5288 Philippines: Consumer Engagement Center at 8-588-88-00 or 1800-10-564-7258,Text:0908-880-5618Email: cec.philippines@unilever.com BPOM No. NA18231205122 Best before (DDMMYY) see on pack."
+    },
+    {
+      "product": "G03",
+      "file": "G03_melengkung.jpg",
+      "condition": "melengkung",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 8.8,
+      "line_count": 29,
+      "mean_score": 0.982,
+      "min_score": 0.93,
+      "has_keyword": true,
+      "text": "thoroughly with warm water. Ingredients Aqua, Stearic Acid, Glycerin, Lauric Acid, Gy Stearate, Potassium Hydroxide, Myristic Acid, Propylene G Glycyrrhiza Glabra Root Extract, Arctostaphylos Uva Ursi Extract, Panthenol, Citrus Limon (Lemon Frulit Extract, But Glycol, Rubus Fruticosus (Blackberry) ruit Extract, Linoleic Acid, Retinyl Palmitate, Phenoxyethanol, Diet Syringylidenemalonate, Caprylic/Capric c Triglyceride, Papaya Fruit  Extract, Cocamidopropyl Betaine, Sulfate Glyco Distearate Propylparaben, Methylchloroisothiazolinore. Methylisoth 115985 Manufactured by SPARINDO MUSTIKA"
+    },
+    {
+      "product": "G03",
+      "file": "G03_glare.jpg",
+      "condition": "glare",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 13.3,
+      "line_count": 28,
+      "mean_score": 0.979,
+      "min_score": 0.787,
+      "has_keyword": true,
+      "text": "Suitable All skin types For Best for normal to oily skin *dengan pemakaian Wardah C-Defense series lainnya **Polusi: Udara kotor dan debu DERMATOLOGICALLYTESTED. Cana pakai: Basahi dengan air dan busakan di wajah. Pijat lembut dan bilas hingga bersih. Hindari daerah mata. Untuk hasil maksimal gunakan bersama dengan rangkaian Wardah C-Defense Series lainnya. Ingredients/Komposisi: Aqua, Glycerin, Myristic Aci Butylene Glyco Potassium Hydroxide, Stearic Acid, Potasum Cocoyl Glycinate, Lauric Acid, Glyceryl Stearate, PEG-3 Dicearate, Olive Oil PEG-7Esters, Fragrance, Phenoxyethan Panthenol, SodiumAscobyl Phosphate, Hydroxypropyi ethylcellulose, Ethylhexylglyeerin, Disodium EDTA, Polyquateum-7, Sodium Benzoate, Vitis Winifera (Grape) Seed Extract. netto 100ml HALAL INDONESIA BATCHNO.&EXP.: ID00410000070950920 See at the top of pack BPOMR 2"
+    },
+    {
+      "product": "G04",
+      "file": "G04_jelas.jpg",
+      "condition": "jelas",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 9.0,
+      "line_count": 17,
+      "mean_score": 0.972,
+      "min_score": 0.936,
+      "has_keyword": true,
+      "text": "care step. CAUToNS. For external use only. 2. Discon ue using if signs of irritatión appear. 3. Store in a cool place and, exposed to direct sunlight. 4. Keep out of reach of children. INGREDIENTS: AQUA, DISODIUM COCOYL GLUTAMATE, ACRYLATES/STEARETH-2O METHACRYLATE CROSSPOLYMER, SODIUM COCOYL ALANINATE, HYDROGENATED STARCH HYDROLY- SATE, LAURYL HYDROXYSULTAINE, DECYL GLUCOSIDE, SODIUM COCOAMPHOACETATE, DISODIUM COCOAMPHODIACETATE, CAPRYLYL GLYCOL, HYDROXYACETOPHENONE, SODIUM COCOYL GLYCINATE, SODIUM TAURINE COCOYL METHYLTAURATE, SODIUM TAURINE LAURATE, ERYTHRITOL, SODIUM CHLORIDE, CITRIC ACID. aroma added to the formulation. aslow pH. MADE IN PRC"
+    },
+    {
+      "product": "G04",
+      "file": "G04_redup.jpg",
+      "condition": "redup",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 10.8,
+      "line_count": 23,
+      "mean_score": 0.97,
+      "min_score": 0.664,
+      "has_keyword": true,
+      "text": " mata. Jika produk masuk ke mata Anda, Dilas secara aknyamanan, harap hentikan penggunaan produk dan kter. Simpan pada suhu di bawah 30℃. nelindungi dari 5 tanda kulit sensitif:  Kasar lembapan  Dehidrasi Tidak nyaman Q Kaku AQUA GLYCERIN, CETEARYL ALCOHOL, KOMPOSISI: PANTHENOL; NIACINAMIDE, PANTOLACTONE, XANTHAN GUM, SODIUM COCOYL ISETHIONATE, SODIUM BENZOATE, CITRIC ACID. FIL.1747.V00 BPOM RI PT Galderma Indonesia Healthcare Arkadia Green Park, Tower B, Lantai 10 I Letien TR Simatunang Kay 88"
+    },
+    {
+      "product": "G04",
+      "file": "G04_miring.jpg",
+      "condition": "miring",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 11.2,
+      "line_count": 26,
+      "mean_score": 0.828,
+      "min_score": 0.463,
+      "has_keyword": false,
+      "text": "Kav.3-5, Jana-Indonesi.Layan Konsume :Phne:021-29889ofre: 0-800-567-325Emai consumerdvioorea.com Distbute te hiipines byLPCosmeticProducts,23/FRobinsons Equitabl Tower,ADAve corPoveda St.,OrtigasPasigCity.ConsumerAdvisoryHotline:02)8672-7200emal: consumer.care.ph@loreal.com. Imported byL'Oreal MalaysiaSdn Bhd,.Cown Instructions may vary locally COCOMPHOACETE,COCO-BETAINE SODIUMCHLORIDEPARFUM/FRAGANCE,DISODIUMEDTA,SALICYLIC ACID, PHENOXYETHANOL, CITRUS LIMON FRUIT EXTRACT LEMÓN FRUIT EXTRACT, LINALOOL, HYDROXYPROPYL METHYLCELLULOSE, POLYQÚATERNIUM-7, BENZYL SALICYLATE LIMONENE,ASCORBYL GLUCOSIDE, BENZYL ALCOHOL, CI 00015 19140/YELLOW 5, SODIUM BENZOATE. (F.I.L.Z70030971/1) wann: un n. naos uln Us:nuln mlims POUnmSU US:InASUIa LhinIn: UsUn aošãa (Usinina)   anmsnA đau n. Auuri đau unušn sunur 10500 Asunwan/iauunwan: anaon launlusuonp:10-2-6600039123 46 HALAL M INDONESIA ID00410000244550721 BPOMNo.NA18231211517 9 BPOM BI"
+    },
+    {
+      "product": "G04",
+      "file": "G04_melengkung.jpg",
+      "condition": "melengkung",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 9.9,
+      "line_count": 22,
+      "mean_score": 0.975,
+      "min_score": 0.926,
+      "has_keyword": false,
+      "text": "Copolymner, Glycerin, Acrylates Aqua, Betaice, Cocoate, Sodium Sodium PCA, Potassium Starch, Mannitol, Guconolactone, Zea Mays (Corn) Cellulose, Ethylhexylglycerin, Disodium EDTA, Ethylenediamine Disuccinate. Sodium Benzoate, Lactic  Acid Mica, Citric Acid, Citrus Aurantium Dulcis AuExtract Hydroxypropyl Starch Phosphate, Tocopheryl Leontopodium Alpinum Extract, Malic Acid, Saccharum Sugar Cane) Extract, Tartaric Acid, Potassium Sorbate, um (Sugar Maple) Extract, Citrus Limon (Lemon) Fruit nium Myrtillus Fruit Extràct, CI 77891, C1 77499. HALAL"
+    },
+    {
+      "product": "G04",
+      "file": "G04_glare.jpg",
+      "condition": "glare",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 10.9,
+      "line_count": 16,
+      "mean_score": 0.913,
+      "min_score": 0.245,
+      "has_keyword": true,
+      "text": "lainnya. Ingredients/Komposisi: Aqua, Glycerin, Acrylates Copolymer, Cocamidopropyl Betaine, Propylene Glycol, Sodium Laureth Sulfate, Potassium Cocoyl Glycinate, Decyl Glucoside, Sodium Lauroyl Methyl Isethionate, Sodium PCA, Potassium Cocoate, Sodium Chloride, Phenoxyethanol, Sodium Hydroxide, Fragrance, DMDM Hydantoin, Gluconolactone, Zea Mays (Corn) Starch, Mannitol, netto100ml HALAL BATCHNO.&EXP.: INDONESIA Seeat the top of pack ID00410000070950920 2 BPOM RI 1517"
+    },
+    {
+      "product": "G05",
+      "file": "G05_jelas.jpg",
+      "condition": "jelas",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 12.9,
+      "line_count": 24,
+      "mean_score": 0.964,
+      "min_score": 0.502,
+      "has_keyword": true,
+      "text": "**Pousi: Udara kotor dan debu DERMTOLOGICALLYTESTED. Cara paki: Basahi dengan air dan busakan di wajah. Pijat lembut dan bilas hingga bersih. Hindari daerah mata. Untuk hasil maksimal, gunakan bersama dengan rangkaian Wardah C-Defense Series lainnya. Ingredients/Komposisi: Aqua, Glycerin, Myristic Acid, Butylene Glycol, Potassium Hydroxide, Stearic Acid, Potassium Cocoyl Glycinate, Lauric Acid, Glyceryl Stearate, PEG-3 Distearate, Olive Oil PEG-7 Esters, Fragrance, Phenoxyethanol, Panthenol, Sodium Ascorbyl Phosphate, Hydroxypropyl Methylcellulose, Ethylhexylglycerin, Disodium EDTA, Polyquaternium-7, Sodium Benzoate, Vitis Vinifera (Grape) Seed Extract. HALAL netto 100 ml INDONESIA BATCH NO.& EXP.: ID00410000070950920 See at the top of pack BPOMRI R22 A CUSTOMER CARE +62804-140-1123"
+    },
+    {
+      "product": "G05",
+      "file": "G05_redup.jpg",
+      "condition": "redup",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 11.9,
+      "line_count": 14,
+      "mean_score": 0.983,
+      "min_score": 0.962,
+      "has_keyword": true,
+      "text": "Formulated with salicylic Acid, Sodium PCA, Allantoin Ingredients: Acua, Cocamidopropyl Betaine, Glycerin, Salicylic Acid Acrylates Copolymer, Sodium Lauroyl Mothylamino Propionate, Citric Acid, Allantoin, Sodium Benzoate Potassium Hydroxide, Sodium PCA, Pctassium Cocoyl Glycinate, Panthenol, Potassium Cocoate, Mannitol, Microcrystalline Cellulodse, Sucrose, Zea Mays (Corn) Starch, Hydroxypropy Methylcellulose, Mica, Titanium Dioxide, Ectoin. Manufactured by: PT. FORMULA JELITA INTERNASIONAL JI. Mercedes Benz, KM 0.4"
+    },
+    {
+      "product": "G05",
+      "file": "G05_miring.jpg",
+      "condition": "miring",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 20.5,
+      "line_count": 25,
+      "mean_score": 0.993,
+      "min_score": 0.983,
+      "has_keyword": true,
+      "text": "Diformulasikan dengan tekstur ringan dan tidak berminyak, sunscreen ini nyaman digunakan sepanjang hari. CARA PENGGUNAAN: Aplikasikan pada wajah dan leher secara merata sebelum beraktivitas (oleskan secara lembut). Jika anda menggunakan produk skincare seperti serum yang tebal, pastikan produk telah meresap sempurna sebelum mengaplikasikan sunscreen ini. INGREDIENTS: Aqua, EthylhexyI Methoxycinnamate, Niacinamide, Caprylyl Methicone, Ethylhexyl Triazone, Centella Asiatica Extract, Methylene Bis-Benzotriazolyl Tetramethylbutylphenol, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, C12-15 Alkyl Benzoate, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Titanium Dioxide, Madecassoside, Artemisia Vulgaris Extract, Camellia Japonica Flower Extract, Morus Alba Bark Extract, Broussonetia Papyrifera Bark Extract, Camellia Sinensis Leaf Extract, Rhus Semialata Extract, Pyrus Malus Fruit Extract, Tricholoma Matsutake Extract, Phragmites Communis Extract, Poria Cocos Extract, Tranexamic Acid, Aloe Barbadensis Leaf Extract, Propylene Glycol, Aluminum Hydroxide, Triethoxycaprylylsilane, Sodium Benzoate, Potassium Sorbate, Citric Acid, Decyl Glucoside, Acetyl Glucosamine, Ethylhexylglycerin, Caprylhydroxamic Acid, Xanthan Gum, 1,2-Hexanediol, BHT, Phenoxyethanol, Butylene Glycol, Glycerin, Polyacrylate-13, Polyisobutene, Polysorbate 20, Sorbitan isostearate. SARAN PENYIMPANAN: Disimpan pada suhu ruang dan hindari paparan sinar matahari langsung. PERINGATAN: Jangan terlalu lama terpapar sinar matahari meskipun telah menggunakan sediaan tabir surya."
+    },
+    {
+      "product": "G05",
+      "file": "G05_melengkung.jpg",
+      "condition": "melengkung",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 14.9,
+      "line_count": 24,
+      "mean_score": 0.977,
+      "min_score": 0.735,
+      "has_keyword": true,
+      "text": "Cara pakai: Tuangkan secukupnya pada telapak tangan yang basah, gosok hingga berbusa. Usapkan pada seluruh wajah dengan lembut dan bilas hingga bersih. Direction: Pour a sufficient amount intowet hands,lather, gently massage onto the face, and rinse thoroughly. 'niacinamide yang dienkapsulasi dalam kapsul berukuran nano in vitro, dibandingkan dengan niacinamide biasa, disertai penggunaan varian pencerah Wardah lainnya Ingredients/Komposisi: Aqua, Glycerin, Sodium Cocoyl Isethionate, Sodium C14-16 Olefin Sulfonate, Disodium Cocoyl Glutamate, Niacinamide, Glyceryl Stearate, Glycol Distearate, Cocamidopropyl Betaine, Trehalose, Zinc Hydrolyzed Hyaluronate, Phytosteryl/Octyldodecyl Lauroyl Glutamate, Glycine, Glutamic Acid, Arginine, Proline, Serine, Alanine, Lysine HCL, Threonine, Sodium PCA, PCA, Glycyrrhiza Glabra(Licorice) Root Extract, Allantoin, Sodium Lactate, Castoryl Maleate, netto 100 ml HALAL BATCHNO.&EXP. A红 INDQNESIA See at the top of pack 1000410000070950920 BPOM RI"
+    },
+    {
+      "product": "G05",
+      "file": "G05_glare.jpg",
+      "condition": "glare",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 12.6,
+      "line_count": 24,
+      "mean_score": 0.96,
+      "min_score": 0.723,
+      "has_keyword": true,
+      "text": "Gunakan pagi dan malam hari. Untuk hasil ta. Bilas dan keringkar maksimal, gunakan bersama produk pencegah Emina lainnya. Berdāsarkan uji efikasi terhadap 30 responden ingredients/Komposisi: Aqua, Glycerin, Myristic Acid, Propylene Glucol, stearic Acid, Potassium Hydroxide, Lauric Acid, Decy Glucoside, Glyceryl Stearate, Xylitol, Phenoayethanpl Niacinomide, Fragrance, Panthenol, Allanzoin, Chlorpaenesin, Potassium Cocoyl Glycinate, Polyquçternium-7, Disodium EDTA, Potassium Cocoate Ethylhexylglycerin, Hydroxypropyl Methylcellulose, Glycyrrhiza Glabra (Licgrice) Root Extract, ylitylglucoside, AnhydroxylitolaSodium Benzoate Glucose, Caprylic/Capric Trigyceride Nonapeptide-1, Deoxyphytantriyl Palmytamide MEA, Hydrogenated Lecithin, Saccharomyces Lysate Cerdmide NP, Cholesterol, Disodium Succinate Glutomic Acid, Glycine, Threonine, Vatne. conedogenic acnogenic T TESTED"
+    },
+    {
+      "product": "G06",
+      "file": "G06_jelas.jpg",
+      "condition": "jelas",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 7.5,
+      "line_count": 15,
+      "mean_score": 0.974,
+      "min_score": 0.857,
+      "has_keyword": true,
+      "text": "jatlembutdar gunakan bersama dengan rangkaian Wardah Crystal Secret Series lainnya. Ingredients/Komposisi: Aqua, Glycerin, Acrylates Copolymer, Cocamidopropyl Betaine, Propylene Glycol, Sodium Laureth Sulfate, Potassium Cocoyl Glycinate, Decyl Glucoside, Sodium Lauroyl Methyl Isethionate, Sodium PCA, Potassium Cocoate, Sodium Chloride, Phenoxyethanol, Sodium Hydroxide, Fragrance, DMDM netto 100 ml HALAL BATCHNO.&EXP.: INDONESIA Seeat the top of pack ID00410000070950920 BPOM RI"
+    },
+    {
+      "product": "G06",
+      "file": "G06_redup.jpg",
+      "condition": "redup",
+      "input_size": [
+        1224,
+        1224
+      ],
+      "latency_s": 9.3,
+      "line_count": 21,
+      "mean_score": 0.994,
+      "min_score": 0.968,
+      "has_keyword": true,
+      "text": "kulit. Gunakan setiap hari untuk kulit lebih bersih dan tampak cerah. CARA PEMAKAIAN: Tuang secukupnya pada telapak tangan yang basah dan gosok hingga berbusa. Usapkan pada wajah, hindari area dekat mata. Bilas dengan air bersih. Gunakan dua kali sehari. KOMPOSISI: Water, Propylene Glycol, Glycerin, Lauric Acid, Sodium Laureth Sulfate, Potassium Hydroxide, Myristic Acid, PEG-80 Sorbitan Laurate, Hydroxypropyl Methylcellulose, Cocamidopropyl Betaine, Trehalose, Fragrance, Menthol, Sodium Ascorbyl Phosphate, Polyquatemium-7, o-Cymen-5-ol, Disodium EDTA, Citrus Limon (Lemon) Peel Extract, Citric Acid, CI 19140, Cl 17200. PERHATIAN: Hanya untuk pemakaian luar. Jika terkena mata, bilas dengan air. Jika ada ketidaknyamanan, hentikan penggunaan dan konsultasikan dengan dokter. Jauhkan dari jangkauan anak-anak. Diproduksi Oleh: PT. Malidas Sterilindo, Indonesia. Untuk: PT. Johnson & Johnson Indonesia, K-Link Tower Lt.12. JI. Jend. Gatot Subroto Kav 59A, Jakarta 12950, Indonesia. NA18241202862"
+    },
+    {
+      "product": "G06",
+      "file": "G06_miring.jpg",
+      "condition": "miring",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 7.1,
+      "line_count": 9,
+      "mean_score": 0.99,
+      "min_score": 0.957,
+      "has_keyword": true,
+      "text": "residue, refreshes the face, and maintains skin pH balance. How to Use: Pour Viva Face Tonic Bengkuang onto cotton, swipe softly on the face and neck. Use with Viva Milk Cleanser Bengkuang. Double cleanse daily for clean, healthy, and bright skin. Ingredients: Aqua, Ethanol, Sorbitol, Pachyrrhizus Erosus Root Extract Perfume. BATCHNO: 121112C TampilanLama"
+    },
+    {
+      "product": "G06",
+      "file": "G06_melengkung.jpg",
+      "condition": "melengkung",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 8.8,
+      "line_count": 13,
+      "mean_score": 0.992,
+      "min_score": 0.977,
+      "has_keyword": true,
+      "text": "xtract, Phytobright, Licorice Hyaluronic Ac Ingredients: Aqua, Glycerin, Sodium Cocoyl Isethionate, Cocamidopropyl Betaine, Hydrated Silica, Coconut Acid, Niacinamide, Lauric Acid, PEG-150 Distearate, Sodium Isethionate, Sodium Chloride, Parfum, Sodium Sulfate, Disodium EDTA, Tocopheryl Acetate, Glycyrrhiza Glabra Root Extract, Propanediol, Stearic Acid, Propylene Glycol, Sodium Hydroxide, Fraxinus Rhynchophylla Extract, Citric Acid, 1,2-Hexanediol, Sodium Hyaluronate, Hyaluronic Sodium Benzoate."
+    },
+    {
+      "product": "G06",
+      "file": "G06_glare.jpg",
+      "condition": "glare",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 11.3,
+      "line_count": 25,
+      "mean_score": 0.938,
+      "min_score": 0.36,
+      "has_keyword": true,
+      "text": "*niacinamide yang dienkapsulasi dalam kapsul berukuran nano varian pencerah Wardah lainnya Ingredients/Komposisi: Aqua, Glycerin, Sodium Cocoyl Isethionate, Sodium C14-16 Olefin Sulfonate, Disodium Cocoyl Glutamate, Niacinamide, Glyceryl Stearate, Glycol Distearate, Cocamidopropyl Betaine, Trehalose, Zinc Hydrolyzed Hyaluronate, Phytosteryl/Octyldodecyl Lauroyl Glutamate, Glycine, Glutamic Acid, Arginine, Proline, Serine, Alanine, Lysine HCL, Threonine, Sodium PCA, PCA, Glycyrrhiza Glabra(Licorice) Root Extract, Allantoin, Sodium Lactate, Castoryl Maleate, Betaine, Propylene Glycol, Citric Acid, Sodium Chloride, Calcium Chloride, Algin, Potassium Sorbate, Acrylates Copolymer, Phenoxyethanol, Polyquaternium-7, Disodium EDTA, Sodium netto 100 ml HALAL BATCHNO.& EXP.: ATA INDONESIA Cruelty-Free See at the top of pack ID00410000070950920 BPOM RI CUSTOMER CARE 区 00"
+    },
+    {
+      "product": "G07",
+      "file": "G07_jelas.jpg",
+      "condition": "jelas",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 7.7,
+      "line_count": 14,
+      "mean_score": 0.99,
+      "min_score": 0.973,
+      "has_keyword": true,
+      "text": "Dengan formula pH rendah yang sesuai pH dengan pH alami kulit, menenangkan kemerahan pada iritasi ringan dan mencegah rasa kering ketarik pada kulit. Suitable Allskintypes For HYPOALLERGENIC. DERMATOLOGICALLY TESTED. Cara pakai: Tuangkan secukupnya pada telapak tangan yang basah dan gosok hingga berbusa. Usapkan pada seluruh wajah dengan lembut dan bilas hingga bersih. Ingredients/Komposisi: Aqua, Glycerin, Cocamidopropyl Potassium Sorbate."
+    },
+    {
+      "product": "G07",
+      "file": "G07_redup.jpg",
+      "condition": "redup",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 8.4,
+      "line_count": 23,
+      "mean_score": 0.946,
+      "min_score": 0.864,
+      "has_keyword": false,
+      "text": "nkan darn- jangkauan anak-anak. Simpan di tempat dengssata. Jat mnaungi kulit duri Sinar UV. omestst: Aqua, Glycerin, Propanediol, Caprylic/Capric Triglyceride earyl Álcohol, Carbomer, Arginine, Trehalose phenone, Butyrospermum Parkii (Shea) Butter, TheobroineCacaol Dimethicone, Glyceryl Stearate, Behenyl Alcohol,aCagor Gucr Stearate, Sodium Hyaluronate, Allantoin,SodiumzyateSo ethyl Taurate Copolymer, Tocopheryl Acetate, Isohexadecane, Dscumtd ol Polysorbate 80. Xanthan Gum, Niacinamide, 3-O Ethyl Ascoraic  00CI26100,CI60725,CI61565. Partum JICCR NDONESIA dofood Tower Lt 12, Plaza JI Jend Sudirman Jakarta Selatan 12910. DE IN PRC tch:150526HSMGB02 p:14/05/2029"
+    },
+    {
+      "product": "G07",
+      "file": "G07_melengkung.jpg",
+      "condition": "melengkung",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 6.8,
+      "line_count": 13,
+      "mean_score": 0.988,
+      "min_score": 0.949,
+      "has_keyword": false,
+      "text": "CARA 2% Niacinamide, mencerahkan. pada wajah dan leher. Citric Acid, Potassium Sorbate, Sodium Benzoate. Kulit penduduk Indonesia dan Asia Tenggara pada umumnya *Nilai PA diuji secara in vitro SSCN01A05606 05.29 HALAL INDONESIA Manufactured by: PT Aleyah Sintasint Farma, Yogyakarta-Indonesia Distributed by"
+    },
+    {
+      "product": "G07",
+      "file": "G07_glare.jpg",
+      "condition": "glare",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 8.1,
+      "line_count": 16,
+      "mean_score": 0.983,
+      "min_score": 0.937,
+      "has_keyword": true,
+      "text": "calming pH Balance Formulated Salicylic Acid, Sodium PCA, Allantoin Ingredients: Aqua, Cocamidopropyl Betaine, Glycerin, Salicylic Acid, Acrylates Copolymer, Sodium Lauroyl Methyicmino, Propionate, Citric Acid, Allantoin Sodium Berzoate, Potassium Hydroxide, Sodium PCA, Potassium Cocoyl Glycinate, Panthenol, Potassium Coccate, Mannitol, Microcrystalline Cellulose, Sucrose, Zea Mays (Corn) Starch, Hydroxypropyl Methylcellulose, Mica, Titanium Dioxide, Ectoin. Manufactured by: PT.FORMULA JELITA INTERNASIONAL JI. Mercedes Benz, KM 0.4"
+    },
+    {
+      "product": "G08",
+      "file": "G08_jelas.jpg",
+      "condition": "jelas",
+      "input_size": [
+        1176,
+        1176
+      ],
+      "latency_s": 9.2,
+      "line_count": 24,
+      "mean_score": 0.969,
+      "min_score": 0.494,
+      "has_keyword": true,
+      "text": "daknyamanan, harap hentikan penggunaan produk dan lokter. Simpan pada suhu di bawah 30℃. melindungi dari 5 tanda kulit sensitif: elembapan Dehidrasi Kasar Tidak nyaman Kaku KOMPOSISI: AQUA, GLYCERIN, CETEARYL ALCOHOL, PANTHENOL; NIACINAMIDE, PANTOLACTONE, XANTHAN GUM, SODIUM COCOYL ISETHIONATE, SODIUM BENZOATE, CITRIC ACID. FIL.1747.V00 BPOM RI PT Galderma Indonesia 1口 Healthcare Arkadia Green Park, Tower B, Lantai 10 JI. Letjen TB Simatupang Kav. 88, lakarta 12510 Indepesia"
+    },
+    {
+      "product": "G08",
+      "file": "G08_redup.jpg",
+      "condition": "redup",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 8.3,
+      "line_count": 12,
+      "mean_score": 0.986,
+      "min_score": 0.975,
+      "has_keyword": true,
+      "text": "CARAPAKAI:Ambilsebanyak 2ruasjari,usapkansecaramerata diluarruangan.Ulangipemakaiansetiap2jamuntukhasilterbaik INGREDIENTS:Agua.EthylhexylMethoxycinnamate.Butylene Glycol Cocoate.Butylene Glycol. Phenoxyethanol. Butyl Methoxydibenzoylmethane. Sodium Acrylates Crosspolymer-2 IsostearylAlcohol.TitaniumDioxide.Acrylates/C10-30AlkylAcrylate Crosspolymer, Octocrylene, Sodium Hyaluronate. Triethanolamine. Hydrolyzed Wheat Protein/PvP Crosspolymer. Sodium Hydroxide Tetrasodium EDTA. Ethylhexylglycerin. Propylene Glycol. Alumina. 1.2-Hexanediol. Oleth-10. Polysorbate 60. Stearic Acid. Flavor. Glycerin. Lecithin. Ethylcellulose, Prunus Amygdalus Dulcis MAYCONTAIN:CI1914O"
+    },
+    {
+      "product": "G08",
+      "file": "G08_melengkung.jpg",
+      "condition": "melengkung",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 9.7,
+      "line_count": 26,
+      "mean_score": 0.932,
+      "min_score": 0.699,
+      "has_keyword": false,
+      "text": "sium Acetylated Hyaluronake, Sodium Hyaluronate C Pemakaian: tagan, keluarkar roduk 2 cm pada telapak tangan. Bullh busa kemudian usap lembut pada wajah Anda.  dengan air hingga bersih Peringatan: aterkena mata, segera bilas dengan air hangat atau dingin. Tuup penutup dengan sempurna. Jauhkan dari jangkauan anak-anak. Jangan meninggalkan produk di bawah sinar matahari langsung atau terkena suhu tinggi. angan simpan di kamar mandi jika Anda menggunakan perangkat dehumidifying kamar mandi NGREDIENTS: QUA GLYCERIN, MYRISTIC ACID, PALMITIC ACID, POTASSIUM HYDROXIDE, PEG-S OPROPYLENE GLYCOL, GLYCOL DISTÉARATE, SORBITOL, LAURIC ACID, STEARICACID LAURY ETANE GLYCERYL STEARATE SE, PARAFFIN, MYRISTYL BETAINE, POLYQUATERNIUM IODUMHYALURONATE. mported by: Manufactured in Vietnam PTFINE TODAY INDONESIA No Batch: Lihat pada kemasan GedugOffie ightyiEight@Kasablaanka Used Best Before : Januari 2029 uanal33,3 nt F & G, Casablanca Raya Kav. 88 lana-Indonesia BPOMRI N54251200010"
+    },
+    {
+      "product": "G08",
+      "file": "G08_glare.jpg",
+      "condition": "glare",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 11.3,
+      "line_count": 39,
+      "mean_score": 0.975,
+      "min_score": 0.871,
+      "has_keyword": true,
+      "text": "vitamin C fae wash formulasikan untuk kuiit remaja da perkaya Vitamin C yang dikenal dapat me erahkan kulit. Gunakan setiap hari untu lit lebih bersih dan tampak cerah. EMAKAIAN: Tuang secukupnya pas telapak ngan yang basah dan gosok hingg aerbusa. sapkan pada wajah, hindari area at mata. sdengan air bersih. Gunakan dua sehari. KOMPOSISI: Water, Propylene Glyc Glycerin, Lauric AcSodium Laureth Sulfate, Potassium fydroxide, Mynsec Acid, PEG-80 Sorbitan Laurate, Hyo roxypropyl Methylcellulose, Cocamidopropyl Betainerehalose, Fragrance, Menthol, Sodium Ascorbyl Ctosphate, Polyquatemium-7, o-Cymen-5-ol, Disodium A, Citrus Limon (Lemon) Peel Extract, Citric Acid, Cl 19140 17200. PERHATIAN: Hanya untuk pema aian luar. Jika terkena mata, bilas dengan Jika ada ketidaknyamanan, hentikan penggunaan dan ko sultasikan dengan dokter. Jauhkan dari jangkauan grak-anak. Diproduksi Oleh: PT. Malidas Sterilinda tidonesia. Untuk: PT. Johnson & Johnson Indonesia, K nk Tower Lt.12, JI. Jend. Gatot Subroto Kav 59A, Jaka 12950,"
+    },
+    {
+      "product": "G09",
+      "file": "G09_jelas.jpg",
+      "condition": "jelas",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 9.0,
+      "line_count": 20,
+      "mean_score": 0.993,
+      "min_score": 0.973,
+      "has_keyword": true,
+      "text": "Difoulasikan untuk kuiit remaja dan diperkaya dengan Vitamin C yang dikenal dapat mencerahkan kulit. Gunakan setiap hari untuk kulit lebih bersih dan tampak cerah. CARA PEMAKAIAN: Tuang secukupnya pada telapak tangan yang basah dan gosok hingga berbusa. Usapkan pada wajah, hindari area dekat mata. Bilas dengan air bersih. Gunakan dua kali sehari. KOMPOSISI: Water, Propylene Glycol, Glycerin, Lauric Acid, Sodium Laureth Sulfate, Potassium Hydroxide, Myristic Acid, PEG-80 Sorbitan Laurate, Hydroxypropyl Methylcellulose, Cocamidopropyl Betaine, Trehalose, Fragrance, Menthol, Sodium Ascorbyl Phosphate, Polyquatemium-7, o-Cymen-5-ol, Disodium EDTA, Citrus Limon (Lemon) Peel Extract, Citric Acid, Cl 19140, Cl 17200. PERHATIAN: Hanya untuk pemakaian luar. Jika terkena mata, bilas dengan air. Jika ada ketidaknyamanan, hentikan penggunaan dan konsultasikan dengan dokter. Jauhkan dari jangkauan anak-anak. Diproduksi Oleh: PT. Malidas Sterilindo, Indonesia."
+    },
+    {
+      "product": "G09",
+      "file": "G09_redup.jpg",
+      "condition": "redup",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 8.6,
+      "line_count": 16,
+      "mean_score": 0.976,
+      "min_score": 0.941,
+      "has_keyword": false,
+      "text": "CAUTONS: For external use only. 2. Avoid contact with eyes and broken skin. 3. Discontinue use if signs of irritation occur. 4. Store in a cool place nd not exposed to direct sunlight. 5. Keep out of reach of chiidren. NGREDIENTS: AQUA,ASCORBIC ACID.PEG-6CAPRYLIC/CAPRIC GLYCERIDES, PROPYLENE GLYCOL, CITRUS LIMON FRUIT EXTRACT,ARGININE. PHENOXYETHANOL, ETHYLHEXYLGLYCERIN, POLYAMINOPROPYL BIGUANIDE, BETAINE, CHLORPHENESIN SORBITOL, AROMA, DISODIUM EDTA. Expiration Date: SEE ON THE EDGE OF THIS PACKAGE MADE IN PRC"
+    },
+    {
+      "product": "G09",
+      "file": "G09_melengkung.jpg",
+      "condition": "melengkung",
+      "input_size": [
+        1229,
+        1229
+      ],
+      "latency_s": 9.8,
+      "line_count": 28,
+      "mean_score": 0.965,
+      "min_score": 0.865,
+      "has_keyword": true,
+      "text": "menggosok kulit secaraberlebihan. \"SodumAcetylated Hyaluronate, Sodium Hyaluronate Cara Pemakaian: Basahl tangan, keluarkan produk 2 cm pada telapak tangan. Butlah busa kemudiari usap lembut pada wajah Anda. Blas dengan air hingga bersih Peringatan: Jka terkena mata, segera bilas dengan air hangat alau dingin. Tutup penutup dengan sempurna. Jauhkan dari jangkauan anak-anak. Jangan meninggalkan produk di bawah sinar matahari langsung atau terkena suhu tinggi. Jangan simpan di kamar mandi jika Anda menggunakan perangkat dehumidifying kamar mandi. INGREDIENTS: AQUA, GLYCERIN, MYRISTIC ACID, PALMITIC ACID, POTASSIUM HYDROXIDE, PEG-S DPROPYLENE GLYCOL, GLYCOL DISTEARATE, SORBITOL, LAURIC ACID, STEARICACID, LAURYL BETAINE, GLYCERYL STEARATE SE, PARAFFIN, MYRISTYL BETAINE, POLYQUATERNIUM-7 SODIUMBENZOATE, FRAGRANCE, SODIUM CHLORIDE, POLYQUATERNIUM-6, CETYL BETAINE SODIUMHYALURONATE. Imported by : Manufactured in Vietnam PI.FINE TÓDAY INDONESIA No Batch: Lihat pada kemasan Gedung Ofce EightyEight@Kasablankaka Used Best Before : Januari 2029 Lanta 33, Unit F & & G Hhlan Casablanca Raya Kav. 88 akata·Indonesia BPOMRI MA54251200010"
+    },
+    {
+      "product": "G09",
+      "file": "G09_glare.jpg",
+      "condition": "glare",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 11.7,
+      "line_count": 28,
+      "mean_score": 0.876,
+      "min_score": 0.278,
+      "has_keyword": true,
+      "text": "3 4 5 CEEN MILAR Lnuaugnmj Leain SERUM nQI GARNIER COMMITS TO GREEN BEAUTY More information on www.garnier.com 93672711-INGREDIENTS/ BAHAN-BAHAN/AOUWAU:AQUA /WATER, GLYCERIN MYRISTIC ACID, LAURIC ACID, POTASSIUM HYDROXIDE, SODIUM LAURETH SULFATE ACRYLATES COPOLYMER, COCAMIDOPROPYL BETAINE, POLYBUTENE, CI 77891 /TITANIUM DIOXDE, CITRUS LIMON FRUIT EXTRACT/ LEMON FRUIT EXTRACT, ASCORBYL GLUCOSIDE, HYDROXYACETOPHENONE, TETRASODIUM GLUTAMATE DIACETATE, CITRIC ACID HYOROXYPROPYL METHYLCELLULOSE, PALMITIC ACID, SODIUM CHLORIDE, STEARIC ACD XANTHAN GUM, BENZYL ALCOHOL, BENZYL SALICYLATE, GERANIOL, LIMONENE, UINALDOL, PHENOXYETHANOL, PARFUM /FRAGRANCE. (FIL. Z70049367/1) BPOMRI ProducedforGARNIERbyPTYasulortndonesia,Indonesia. Didistribusikan oleh: PT. L'Oreal Indonesia, JI. Prof.Dr. Satrio Kav.3-5, Jakarta-Indonesia. Layanan Konsumen: Phone:021-2988689;Toll Free:0-800-1-567-325; Email:consumeradvisory@loreal.com. Imported by LP COSMETIC PRODUCTS, 35F The Podium West Tower 048583 Tel 1800 838 3388.BPOM No.NA18241203348 wnnanaasun wawonlunuamwouria.ynna"
+    },
+    {
+      "product": "G10",
+      "file": "G10_jelas.jpg",
+      "condition": "jelas",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 10.5,
+      "line_count": 25,
+      "mean_score": 0.988,
+      "min_score": 0.835,
+      "has_keyword": true,
+      "text": "mansioms Uv rays into lignt, bringing out radiant glow. Ingredients/Komposisi: Aqua, Ethylhexyl Methoxycinnamate, Niacinamide, 3-O-Ethyl Ascorbic Acid, Sodium Hyaluronate, Hydrolyzed Verbascum Thapsus Flower, Phenoxyethanol, C12-15 Alkyl Benzoate, Cetearyl Olivate, Ethylhexyl Triazone, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Propanediol, Acrylates/C10-30 Aikyl Acrylate Crosspolymer, Sorbitan Olivate, Aminomethyl Propanol, Polymethyl Methacrylate, Glycerin, Butyl Methoxydibenzoylmethane, Allantoin, Caprylic/Capric Triglyceride, Cetyl Palmitate, Laureth-23, Methylene Bis-Benzotriazolyl Tetramethylbutylphenol, Steareth-100, Xanthan Gum, Triethylene Glycol, Tetrasodium EDTA, Fragrance, Citric Acid, BHT, Sodium Benzoate, Potassium Sorbate. CUSTOMER CARE"
+    },
+    {
+      "product": "G10",
+      "file": "G10_redup.jpg",
+      "condition": "redup",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 10.3,
+      "line_count": 20,
+      "mean_score": 0.987,
+      "min_score": 0.909,
+      "has_keyword": true,
+      "text": "kulit terhadap sinar matanan dan knusus kemndngkinan ku tabir surya, pakaian yang melindungi dari sinar matahar sinar matahari selama dan seminggu sesudah menggunal Ovale Facial Lotion Anti Acne dengan Ekstrak Jeruk N membantu merawat kulit berjerawat. Ingredients: Aqua, Alcohol Denat, Sodium Lactate, Propylene Glycol, Citric Acid, PEG-40 Hydrogenated Castor Oil, Fragrance, Melaleuca Alternifolia (Tea Tree) Leaf Oil, Benzophenone-4, Disodium EDTA, Salicylic Acid, Sodium Methylparaben, Polysorbate 20, Menthol, Citrus Aurantifolia Fruit Extract, PEG-20 Glyceryl Laurate, Tocopherol, Linoleic Acid, Retinyl Palmitate, Phenoxyethanol, Caprylic/Capric Triglyceride, Aloe Barbadensis Leaf Éxtract. ictured by: Indonesia Tbk. H bakan Km. 12, Cikembar 161-Indonesia co.id"
+    },
+    {
+      "product": "G10",
+      "file": "G10_melengkung.jpg",
+      "condition": "melengkung",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 9.4,
+      "line_count": 31,
+      "mean_score": 0.967,
+      "min_score": 0.906,
+      "has_keyword": true,
+      "text": "or protection apalnst blue light and other Uurces. 0% ALCOOL,FRAGRANCE Komposisi / Ingredients: Aqua Glycerin*, Propanediol, Ethylhexyl Methxycinnamate, Butyl Methoxydibenzoylmethane, Cucumis Sativus (Cucumnber) Fruit Extracr, Octocrylene, Butylene Glycol, Aloe Barbadensis Leaf Juico, Polymethy Methecrylate, Portulaca Oleracea Extract*, Sodium lyalurorate*, Camellia Snensis Leaf Extract*, Ectoin*, Phenoxyethanol, AcrylatenC10-30 Alkyl Acryate Crosspolymer, Royal Jelly. Centella Asiatica Extract*, Allantoin Pantherol, Resveratrol, Lechitin, Disodium EDTA Note: tIngredients From Natural Resources) angan terlalu lama terpapar sinar matahar hekipun menggunakan Sunscreen.  Sunscreen has been applied. wonderful HALAL NDONESIA"
+    },
+    {
+      "product": "G10",
+      "file": "G10_glare.jpg",
+      "condition": "glare",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 12.5,
+      "line_count": 30,
+      "mean_score": 0.907,
+      "min_score": 0.409,
+      "has_keyword": true,
+      "text": "5 SUSEN 3 vumny SERUM CREAM Liainj Jouenmy nOU GARNIER COMMITS TO GREBN BEAUTY More information on www.garnier.com 936T27 11 - INGREDIENTS/ BAHAN-BAHAN/AOUWAU QUA / WATER, GLYCERIN MYRISTIC ACID, LAURIC ACID, POTASSIUM HYDROXIDE, SODIUM LAURETH SULFATE ACRYLATES COPOLYMER, COCAMIDOPROPYL BETAINE, POLYBUTENE, CI 77891/TIANIUM DIOXDE CITRUS LIMON FRUIT EXTRACT /LEMON FRUIT EXTRACT, ASCORBYL GLUCOSIDE, HYDROXYACETOPHENONE, TETRASODIUM GLUTAMATE DIACETATE, CITRIC ACID HYDROXYPROPYL METHYLCELLULOSE, PALMITIC ACID, SODIUM CHLORIDE, STEARIC XANTHAN GUM, BENZYL ALCOHOL, BENZYL SALICYLATE, GERANIOL, LIMONENE, LINALDOL,PHENOXYÉTHANOL, PARFUM/FRAGRANCE.(FIL. Z70049367/1). ProducedforGARNIERbyPTYasulortndonesia,Indonesia. BPOMRI Didistribusikan oleh: PT. L'Oreal Indonesia, JI. Prof Dr. Satrio Kav. 3-5, Jakarta-Indonesia.Layanan Konsumen:Phone 021-29886899;Toll Free:0-800-1-567-325; Email:consumeracvisory@loreal.com. Imported by LP COSMETIC PRODUCTS, 35F Tha Podium West Tower Mandaluyong City. Email: consumer.care.ph@xeal.com.Importedby L'Oreal Malaysia Sdn Bhd, Crown Penthouse, 1 Powerhouse, No.1, Persiaran Bandar Utama, Bandar Utama 47800 Petaling Jaya Cosmetics, 1 Raffles Quay, #47-01 North Tower Singapore 048583 Tel18008383388.BPOM No.NA18241203348"
+    },
+    {
+      "product": "G11",
+      "file": "G11_jelas.jpg",
+      "condition": "jelas",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 8.5,
+      "line_count": 15,
+      "mean_score": 0.976,
+      "min_score": 0.928,
+      "has_keyword": true,
+      "text": "wajah, mata, dan bibir seperti magnet. Tidak perlu dius menghilan kan kotoran/bendasing & make-up. Dengan formula di wajah, dlak berminyak, dan tanpa parfum; sesuai untuk semu sensitif. Msil: Kulit menjadi bersih menyeluruh, terasa halus, tamp palai: Usokan/sapukan pada wajah, mata, dan bibir dengan kap Tidak pertu dibilas. 1dari Garnier **tidak termasuk la GARNIER COMMITS TO GREEN BE More information on www.garnier. 695899 26 - INGREDIENTS/BAHAN-BAHAN: AQUA/ WATER, HEXYLENE GLYCOL, GLYCERIN, POLOXAMER 184, DISODIUM COCOAMPHODIACETATE, DISODIUM EDTA, MYRTRIMONIUM BROMIDE (F.I.L. Z280823/1). Produced for GARNIER by PT Yasulor Indonesia, Indonesia. Didistribusikan oleh PT. L'Oreal Indonesia, JI. Prof. Dr. Satrio Kav. 3-5,"
+    },
+    {
+      "product": "G11",
+      "file": "G11_redup.jpg",
+      "condition": "redup",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 12.3,
+      "line_count": 25,
+      "mean_score": 0.966,
+      "min_score": 0.757,
+      "has_keyword": true,
+      "text": "Triple Care Acne CalmMicellar Wateg ApU mengangkat kotoran, minyak berlebinhgtia keup hanya dari satu kali usapan. Kulit terasaleb sih, terhidrasi, dan nyaman setelah diguna Gently Cleanses | Soothing Friendiy Acne Prone Skin  Can Be Used Daig Ingredients: ua, Peg-6 Caprylic/Capric Glycerides, Peg-7 Glycery Cocoate, Centella Asiatica Leaf Extract, Disodium Cocoamphodiacetate, Peg-40 Hydrogenated Castor Cil, Salicylic Acid, Propylene Glycol, Sodium Chloride, Allantoin, Sodium Hydroxide, Caprylyl Glycol, Citric Acid, Disodium EDTA, Mentha Piperita Leaf Extract, Melaleuca Alternifolia (Tea Tree) Leaf Oil, Hamamelis Virginiana Leaf Extract, 1,2-Hexanediol, Benzoic Acid, Sodium Benzoate, Potassium Sorbate. Cara Pakai: Tuangkan micellar water secukupnya ke kapas wajah lalu usapkan ke seluruh permukaan wajah. Untuk menghapus make up pada area mata dan bibir, diamkan selama beberapa detik sebelum mengusap residu makeup. Saran Penyimpanan:"
+    },
+    {
+      "product": "G11",
+      "file": "G11_melengkung.jpg",
+      "condition": "melengkung",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 5.1,
+      "line_count": 1,
+      "mean_score": 0.99,
+      "min_score": 0.99,
+      "has_keyword": false,
+      "text": "LETHYLRESORCINOL"
+    },
+    {
+      "product": "G11",
+      "file": "G11_glare.jpg",
+      "condition": "glare",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 8.6,
+      "line_count": 14,
+      "mean_score": 0.962,
+      "min_score": 0.92,
+      "has_keyword": true,
+      "text": "diluarruangan,tlangipemakaian setiap 2jamuntukhaGilterbaik. INGREDIENTS: Aqua. EthylhexylMethoxycinnamate, Buaene Glycol Cocoate. Butylene Glycol. Phenoxyethagol. Butyl Methoxydibenzoylmethane. Sodium Acrylates Crosspolymer-2. IsostearylAlcohol. Titanium Dioxide. Acrylates/C10-3AlkylAcrylate Crosspolymer. Octocrylene. Sodium Hyaluronate. Pethanolamine. Hydrolyzed Wheat Protein/PVP Crosspolymer. Saouim Hycsoxide. Tetrasodium EDTA. Ethylhexylglycerin. Propylene Slycol. Atmina. 12-Hexanediol. Oleth-10. Polysorbate 60. Steaic AcidFlavor. Glycerin, Lecithin. Ethylcellulose. Prunus AygdaluaDulcis Seedcoat Powder, Potassium Sorbate. DisodiurEDTA Sgaisandra Carthamus Tinctorius Flower Extract. t.godium Benzoate MAYCONTAIN:CI19140"
+    },
+    {
+      "product": "G12",
+      "file": "G12_jelas.jpg",
+      "condition": "jelas",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 9.9,
+      "line_count": 41,
+      "mean_score": 0.995,
+      "min_score": 0.971,
+      "has_keyword": true,
+      "text": "シャル配合 Cara pakai : Aplikasikan merata pada wajah dan leher 15 menit sebelum beraktivitas. Ulangi pemakaian saat diperlukan. Ingredients : Aqua, Ethylhexyl Methoxycinnamate, Butylene Glycol, Glycerin, Niacinamide, Butyl Methoxydibenzoylmethane, Trimethicone, Allantoin, Dimethicone, Phenyl Octocrylene, Phenoxyethanol, Acrylates/c10-30 Alkyl Acrylate Crosspolymer, PEG-40 Stearate, Glyceryl Stearate, Cetearyl Alcohol, Hydroxy- Tetra-di-t-butyl Ceteareth-20, Pentaerythrityl Propanol, Xanthan Gum, hydrocinnamate, Aminomethyl Dimethicone Parfum, Dimethicone/ Vinyl 5 0 Extract, Flower Extract, Aspalathus Linearis 3 5 Phaseolus Radiatus Sprout Extract. dan segera konsultasi ke dokter. 30mL Netto 口"
+    },
+    {
+      "product": "G12",
+      "file": "G12_melengkung.jpg",
+      "condition": "melengkung",
+      "input_size": [
+        1233,
+        1233
+      ],
+      "latency_s": 7.5,
+      "line_count": 8,
+      "mean_score": 0.987,
+      "min_score": 0.976,
+      "has_keyword": true,
+      "text": "INGREDIENTS: AQUA, BUTYLENE GLYCOL, NIACINAMIDE, DIMETHICONE, CAPRYLIC/CAPRIC TRIGLYCERIDE, ISOPROPYPALMITA TE, GLYCERIN, CETEARYL ALCOHOL,HYDROXYACETOPHENONE, AMMONIUMACRYLOYLDIMETHYLTAU- RATE/NPCOPOLYMER, PHENYLETHYL RESORCINOL,2-HEXANEDIOL, CITRUS AURANTIUM DULCIS PEEL OIL, ALLANTOIN, NONAPEP TIDE-1, HYDROXYPROPYL CYCLODEXTRIN, CITRUS JUNOS PEEL EXTRACT, PORTUACAOLERACEA EXTRACT, SORBITAN ISOSTEARATE, CITRUS PARADISI PEEL OIL, SILCA. PHENYLETHYLRESORCINOL"
+    },
+    {
+      "product": "G12",
+      "file": "G12_glare.jpg",
+      "condition": "glare",
+      "input_size": [
+        1280,
+        1280
+      ],
+      "latency_s": 7.2,
+      "line_count": 17,
+      "mean_score": 0.943,
+      "min_score": 0.56,
+      "has_keyword": true,
+      "text": "DERMA SKIN CLEAR MICELLAR WATER: kanghapus waterproof make-up, minyak dan kotoran, sertoroduk sunscreen pada wajah. Mengurangi jerawt dn YE COMPATIBILITY DERMATOLOGI GICALLY& SKIN OPHTHALMOLOGICALLYTESTED Ingredients/ Komposisi: Aqua, ISododecane, lycerin, C15-19 Alkmne, Niacinamide, Gluconolactone,Salicylic Acid, Arginine HCI, Tocopherol, Coco-Coprylate/Caprate, Glycolipids Zea Mays Oil, Sodim Chloride, Sodium Lactate, Caric Acid, Sodium Hydroxide, Trisodium EDTA, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Phenoxyethanol, Sodium Benzoate, Cl 61565, Cl 40800 BPOMRI 1to B61338877 EXP:09/09/28"
+    },
+    {
+      "product": "G13",
+      "file": "G13_melengkung.jpg",
+      "condition": "melengkung",
+      "input_size": [
+        1233,
+        1233
+      ],
+      "latency_s": 8.0,
+      "line_count": 16,
+      "mean_score": 0.992,
+      "min_score": 0.976,
+      "has_keyword": true,
+      "text": "cukup terbasahi oleh muicellar water. Usapkan secara lembut pada wajah dan leher. Directions: Place a cotton pad on the pump and press until it is adequately soaked with micellar water. Gently wipe over the face and neck. Peringatan: Jauhkan dari paparan sinar mataharingsung dan suhu panas. Ingredients/Komposisi: Aqua, Poloxamer 184, PEG-7 Glyceryl Cocoate, Propanediol, Hydrolyzed Hyaluronic Acid, Alpha-Arbutin, Niacinamide, Lactic Acid, Panthenol, Butylene Glycol, Hexylene Glycol, Socium Benzoate, Sodium Cocoamphoacetate, Decyl Glucoside, Sodium Chloride, Citric Acid, Centella Asiatica Extract, Tetrasodium EDTA. Tangerang-Indonesia"
+    },
+    {
+      "product": "G13",
+      "file": "G13_glare.jpg",
+      "condition": "glare",
+      "input_size": [
+        1171,
+        1171
+      ],
+      "latency_s": 10.4,
+      "line_count": 45,
+      "mean_score": 0.977,
+      "min_score": 0.685,
+      "has_keyword": false,
+      "text": "sebelum be aktivitas. Ulangi pemakaian saat diperlukan. Aqua, Ethylhexyl Methoxycinnamate, Buty ene Glycol, ngredients Niacinamide, Glycerin, Butyl Methoxydibenzoylmethane, Phenyl Trimethicone Allcntoin, Octocrylene Dimethicone, Phenoxyethanol, Acrylates/c10-30 Alkyl Acrylate Crosspclymer, Stearate, PEG-40 Stearate, Ceteary lcohol, Glyceryl Tetra-di-t-butyt Hydroxy- Ceteareth-20, Pentaerythrityl Propanol, Xarthan Gum, hydrocinnamate, Aminomethyl Ammonium Acryloyldimethyltaurate/VP Copolymer, Lecithin, Tocopheryl Acetate, Hydrolyzed Tremella Fucifornis Sporocarp Extract, Disodium EDTA, Ethylhexylglycerin, Ascorbyl Glucoside, Parfum, Dimethicone/ Vinyl Dimethicone Crosspolymer, Geranium Robertanum Extract, Scutellaria Baicalensis Root Extract, Houttuynia 5 5 Cordata Extract, Citrus Reticukata (Tangerine) S350 Peel Extract, Algae Extract, Centaureg Cyanus Extract, Flower Extract, Aspalathus Linearis Phaseolus Radiatus Sprout Extract dan segera konsuitasi ke dokter 6"
+    },
+    {
+      "product": "G14",
+      "file": "G14_glare.jpg",
+      "condition": "glare",
+      "input_size": [
+        1233,
+        1233
+      ],
+      "latency_s": 7.1,
+      "line_count": 13,
+      "mean_score": 0.976,
+      "min_score": 0.87,
+      "has_keyword": true,
+      "text": "Memperbaiki aan melinaungrkullt Ingredients: Aqua, Glycerin, Butylene Glycol, Niacinamide, Sodium Ascorbyl Phosphate, Betaine, Biosaccharide Gum-1, Ethoxydiglycol, Phenoxyethanol, Collagen, Carbomer, Allantoin, Xanthan Gum, Fragrance, Triethylene Glycol, Aminomethyl Propanol, Sodium Hyaluronate, Tetrasodium EDTA, Hydrogenated L'ecithin. Glycine Soja Sterols, Sodium Polygamma-Glutamate, 2-Aminobutanol, Chlorphengsin."
+    }
+  ],
+  "summary": {
+    "jelas": {
+      "n": 12,
+      "latency_median_s": 9.0,
+      "latency_min_s": 7.5,
+      "latency_max_s": 12.9,
+      "bars_blok_bahan": 12,
+      "baris_median": 23,
+      "skor_min_median": 0.928
+    },
+    "redup": {
+      "n": 11,
+      "latency_median_s": 10.3,
+      "latency_min_s": 6.2,
+      "latency_max_s": 13.9,
+      "bars_blok_bahan": 9,
+      "baris_median": 21,
+      "skor_min_median": 0.95
+    },
+    "miring": {
+      "n": 6,
+      "latency_median_s": 11.4,
+      "latency_min_s": 6.7,
+      "latency_max_s": 20.5,
+      "bars_blok_bahan": 3,
+      "baris_median": 23,
+      "skor_min_median": 0.946
+    },
+    "melengkung": {
+      "n": 13,
+      "latency_median_s": 9.4,
+      "latency_min_s": 5.1,
+      "latency_max_s": 14.9,
+      "bars_blok_bahan": 7,
+      "baris_median": 22,
+      "skor_min_median": 0.926
+    },
+    "glare": {
+      "n": 14,
+      "latency_median_s": 11.3,
+      "latency_min_s": 7.1,
+      "latency_max_s": 14.0,
+      "bars_blok_bahan": 13,
+      "baris_median": 25,
+      "skor_min_median": 0.763
+    }
+  }
+}

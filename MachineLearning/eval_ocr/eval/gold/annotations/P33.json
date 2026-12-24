@@ -1,0 +1,69 @@
+{
+  "id": "P33",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "AQUA, GLYCERIN, MYRISTIC ACID, PALMITIC ACID, POTASSIUM HYDROXIDE, PEG-S DPROPYLENE GLYCOL, GLYCOL DISTEARATE, SORBITOL, LAURIC ACID, STEARICACID, LAURYL BETAINE, GLYCERYL STEARATE SE, PARAFFIN, MYRISTYL BETAINE, POLYQUATERNIUM-7, SODIUM BENZOATE, FRAGRANCE, SODIUM CHLORIDE, POLYQUATERNIUM-6, CETYL BETAINE, SODIUM HYALURONATE.",
+  "ingredients_list": [
+    "aqua",
+    "glycerin",
+    "myristic acid",
+    "palmitic acid",
+    "potassium hydroxide",
+    "peg-s dpropylene glycol",
+    "glycol distearate",
+    "sorbitol",
+    "lauric acid",
+    "stearicacid",
+    "lauryl betaine",
+    "glyceryl stearate se",
+    "paraffin",
+    "myristyl betaine",
+    "polyquaternium-7",
+    "sodium benzoate",
+    "fragrance",
+    "sodium chloride",
+    "polyquaternium-6",
+    "cetyl betaine",
+    "sodium hyaluronate"
+  ],
+  "source_photo": "G09_melengkung.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G09_melengkung.jpg",
+      "condition": "melengkung",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1229,
+        "height": 1229,
+        "blur": 178.8,
+        "brightness": 174.9,
+        "glare_pct": 0.66
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "aqua",
+    "glycerin",
+    "myristic acid",
+    "palmitic acid",
+    "potassium hydroxide",
+    "peg-s dpropylene glycol",
+    "glycol distearate",
+    "sorbitol",
+    "lauric acid",
+    "stearicacid",
+    "lauryl betaine",
+    "glyceryl stearate se",
+    "paraffin",
+    "myristyl betaine",
+    "polyquaternium-7 sodiumbenzoate",
+    "fragrance",
+    "sodium chloride",
+    "polyquaternium-6",
+    "cetyl betaine sodiumhyaluronate."
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

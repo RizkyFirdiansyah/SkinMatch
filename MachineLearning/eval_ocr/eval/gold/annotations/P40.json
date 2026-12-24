@@ -1,0 +1,71 @@
+{
+  "id": "P40",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "Aqua, Peg-6 Caprylic/Capric Glycerides, Peg-7 Glycery Cocoate, Centella Asiatica Leaf Extract, Disodium Cocoamphodiacetate, Peg-40 Hydrogenated castor oil, Salicylic Acid, Propylene Glycol, Sodium Chloride, Allantoin, Sodium Hydroxide, Caprylyl Glycol, Citric Acid, Disodium EDTA, Mentha Piperita Leaf Extract, Melaleuca Alternifolia (Tea Tree) Leaf Oil, Hamamelis Virginiana Leaf Extract, 1,2-Hexanediol, Benzoic Acid, Sodium Benzoate, Potassium Sorbate.",
+  "ingredients_list": [
+    "aqua",
+    "peg-6 caprylic/capric glycerides",
+    "peg-7 glycery cocoate",
+    "centella asiatica leaf extract",
+    "disodium cocoamphodiacetate",
+    "peg-40 hydrogenated castor oil",
+    "salicylic acid",
+    "propylene glycol",
+    "sodium chloride",
+    "allantoin",
+    "sodium hydroxide",
+    "caprylyl glycol",
+    "citric acid",
+    "disodium edta",
+    "mentha piperita leaf extract",
+    "melaleuca alternifolia (tea tree) leaf oil",
+    "hamamelis virginiana leaf extract",
+    "1,2-hexanediol",
+    "benzoic acid",
+    "sodium benzoate",
+    "potassium sorbate"
+  ],
+  "source_photo": "G11_redup.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G11_redup.jpg",
+      "condition": "redup",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1363,
+        "height": 1363,
+        "blur": 64.5,
+        "brightness": 164.1,
+        "glare_pct": 1.58
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "ua",
+    "peg-6 caprylic/capric glycerides",
+    "peg-7 glycery cocoate",
+    "centella asiatica leaf extract",
+    "disodium cocoamphodiacetate",
+    "peg-40 hydrogenated castor cil",
+    "salicylic acid",
+    "propylene glycol",
+    "sodium chloride",
+    "allantoin",
+    "sodium hydroxide",
+    "caprylyl glycol",
+    "citric acid",
+    "disodium edta",
+    "mentha piperita leaf extract",
+    "melaleuca alternifolia (tea tree) leaf oil",
+    "hamamelis virginiana leaf extract",
+    "2-hexanediol",
+    "benzoic acid",
+    "sodium benzoate",
+    "potassium sorbate."
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

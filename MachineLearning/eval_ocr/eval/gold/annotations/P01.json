@@ -1,0 +1,101 @@
+{
+  "id": "P01",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "INGREDIENTS: AQUA, POTASSIUM PALM KERNELATE, POTASSIUM COCOATE, POTASSIUM COCOYL GLYCINATE, SODIUM COCOYL GLYCINATE, LAURYL HYDROXYSULTAINE, MILK PROTEIN EXTRACT, GLYCOL DISTEARATE, NIACINAMIDE, ARGININE, CERAMIDE EOP, CERAMIDE NS, CERAMIDE NP, CERAMIDE AS, CERAMIDE AP, PROPYLENE GLYCOL, POTASSIUM PALMITATE, SODIUM METHYL LAUROYL TAURATE, SODIUM CHLORIDE, HYDROXYPROPYL METHYLCELLULOSE, POLYQUATERNIUM-43, POLYQUATERNIUM-7, STEARIC ACID, HYDROXYSTEARIC ACID, METHYLPARABEN, PROPYLPARABEN, SODIUM BENZOATE, AROMA.",
+  "ingredients_list": [
+    "aqua",
+    "potassium palm kernelate",
+    "potassium cocoate",
+    "potassium cocoyl glycinate",
+    "sodium cocoyl glycinate",
+    "lauryl hydroxysultaine",
+    "milk protein extract",
+    "glycol distearate",
+    "niacinamide",
+    "arginine",
+    "ceramide eop",
+    "ceramide ns",
+    "ceramide np",
+    "ceramide as",
+    "ceramide ap",
+    "propylene glycol",
+    "potassium palmitate",
+    "sodium methyl lauroyl taurate",
+    "sodium chloride",
+    "hydroxypropyl methylcellulose",
+    "polyquaternium-43",
+    "polyquaternium-7",
+    "stearic acid",
+    "hydroxystearic acid",
+    "methylparaben",
+    "propylparaben",
+    "sodium benzoate",
+    "aroma"
+  ],
+  "source_photo": "G01_jelas.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G01_jelas.jpg",
+      "condition": "jelas",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1679,
+        "height": 1679,
+        "blur": 57.1,
+        "brightness": 175.8,
+        "glare_pct": 1.41
+      }
+    },
+    {
+      "file": "G01_miring.jpg",
+      "condition": "miring",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 2175,
+        "height": 2175,
+        "blur": 29.4,
+        "brightness": 182.7,
+        "glare_pct": 0.07
+      }
+    },
+    {
+      "file": "G01_redup.jpg",
+      "condition": "redup",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 2290,
+        "height": 2290,
+        "blur": 38.3,
+        "brightness": 152.8,
+        "glare_pct": 1.97
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "aqua",
+    "potassium palm kernelate",
+    "potassium cocoate",
+    "potassium cocoyl glycinate",
+    "sodium cocoyl glycinate. lauryl hydroxysultaine",
+    "milk protein extract",
+    "glycol distearate",
+    "niacinamide. arginine. ceramide eop",
+    "ceramide ns",
+    "ceramide np",
+    "ceramide as. ceramide ap",
+    "propylene glycol",
+    "potassium palmitate. sodium methyl lauroyl taurate. sodium chloride. hydroxypropyl methylcellulose",
+    "polyquaternium-43",
+    "polyquaternium-7",
+    "stearic acid",
+    "hydroxystearic acid",
+    "methylparaben. propylparaben sodium benzoate. aroma."
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

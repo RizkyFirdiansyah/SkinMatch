@@ -1,0 +1,815 @@
+{
+  "generated_at": "2026-11-16T11:30:26+00:00",
+  "image_dir": "eval/gold/images",
+  "conditions": [
+    "jelas",
+    "redup",
+    "miring",
+    "melengkung",
+    "glare"
+  ],
+  "products": {
+    "G01": [
+      {
+        "file": "G01_jelas.jpg",
+        "condition": "jelas",
+        "metrics": {
+          "width": 1679,
+          "height": 1679,
+          "blur": 57.1,
+          "brightness": 175.8,
+          "glare_pct": 1.41
+        }
+      },
+      {
+        "file": "G01_redup.jpg",
+        "condition": "redup",
+        "metrics": {
+          "width": 2290,
+          "height": 2290,
+          "blur": 38.3,
+          "brightness": 152.8,
+          "glare_pct": 1.97
+        }
+      },
+      {
+        "file": "G01_miring.jpg",
+        "condition": "miring",
+        "metrics": {
+          "width": 2175,
+          "height": 2175,
+          "blur": 29.4,
+          "brightness": 182.7,
+          "glare_pct": 0.07
+        }
+      },
+      {
+        "file": "G01_melengkung.jpg",
+        "condition": "melengkung",
+        "metrics": {
+          "width": 1439,
+          "height": 1439,
+          "blur": 174.3,
+          "brightness": 146.7,
+          "glare_pct": 1.02
+        }
+      },
+      {
+        "file": "G01_glare.jpg",
+        "condition": "glare",
+        "metrics": {
+          "width": 2290,
+          "height": 2290,
+          "blur": 76.1,
+          "brightness": 101.5,
+          "glare_pct": 0.32
+        }
+      }
+    ],
+    "G02": [
+      {
+        "file": "G02_jelas.jpg",
+        "condition": "jelas",
+        "metrics": {
+          "width": 774,
+          "height": 774,
+          "blur": 884.5,
+          "brightness": 137.4,
+          "glare_pct": 0.09
+        }
+      },
+      {
+        "file": "G02_redup.jpg",
+        "condition": "redup",
+        "metrics": {
+          "width": 1763,
+          "height": 1763,
+          "blur": 30.4,
+          "brightness": 66.3,
+          "glare_pct": 0.0
+        }
+      },
+      {
+        "file": "G02_miring.jpg",
+        "condition": "miring",
+        "metrics": {
+          "width": 2175,
+          "height": 2175,
+          "blur": 85.2,
+          "brightness": 117.7,
+          "glare_pct": 1.9
+        }
+      },
+      {
+        "file": "G02_melengkung.jpg",
+        "condition": "melengkung",
+        "metrics": {
+          "width": 1535,
+          "height": 1535,
+          "blur": 261.4,
+          "brightness": 184.1,
+          "glare_pct": 0.58
+        }
+      },
+      {
+        "file": "G02_glare.jpg",
+        "condition": "glare",
+        "metrics": {
+          "width": 1367,
+          "height": 1367,
+          "blur": 221.7,
+          "brightness": 152.1,
+          "glare_pct": 3.79
+        }
+      }
+    ],
+    "G03": [
+      {
+        "file": "G03_jelas.jpg",
+        "condition": "jelas",
+        "metrics": {
+          "width": 1857,
+          "height": 1857,
+          "blur": 78.5,
+          "brightness": 132.3,
+          "glare_pct": 0.4
+        }
+      },
+      {
+        "file": "G03_redup.jpg",
+        "condition": "redup",
+        "metrics": {
+          "width": 1449,
+          "height": 1449,
+          "blur": 34.7,
+          "brightness": 145.1,
+          "glare_pct": 0.04
+        }
+      },
+      {
+        "file": "G03_miring.jpg",
+        "condition": "miring",
+        "metrics": {
+          "width": 1595,
+          "height": 1595,
+          "blur": 313.0,
+          "brightness": 128.4,
+          "glare_pct": 0.05
+        }
+      },
+      {
+        "file": "G03_melengkung.jpg",
+        "condition": "melengkung",
+        "metrics": {
+          "width": 1315,
+          "height": 1315,
+          "blur": 100.0,
+          "brightness": 125.0,
+          "glare_pct": 0.02
+        }
+      },
+      {
+        "file": "G03_glare.jpg",
+        "condition": "glare",
+        "metrics": {
+          "width": 1928,
+          "height": 1928,
+          "blur": 144.4,
+          "brightness": 150.5,
+          "glare_pct": 1.55
+        }
+      }
+    ],
+    "G04": [
+      {
+        "file": "G04_jelas.jpg",
+        "condition": "jelas",
+        "metrics": {
+          "width": 1769,
+          "height": 1769,
+          "blur": 85.7,
+          "brightness": 136.3,
+          "glare_pct": 0.72
+        }
+      },
+      {
+        "file": "G04_redup.jpg",
+        "condition": "redup",
+        "metrics": {
+          "width": 1507,
+          "height": 1507,
+          "blur": 77.3,
+          "brightness": 158.2,
+          "glare_pct": 0.0
+        }
+      },
+      {
+        "file": "G04_miring.jpg",
+        "condition": "miring",
+        "metrics": {
+          "width": 1863,
+          "height": 1863,
+          "blur": 85.4,
+          "brightness": 149.8,
+          "glare_pct": 0.0
+        }
+      },
+      {
+        "file": "G04_melengkung.jpg",
+        "condition": "melengkung",
+        "metrics": {
+          "width": 1363,
+          "height": 1363,
+          "blur": 197.2,
+          "brightness": 172.7,
+          "glare_pct": 1.92
+        }
+      },
+      {
+        "file": "G04_glare.jpg",
+        "condition": "glare",
+        "metrics": {
+          "width": 1858,
+          "height": 1858,
+          "blur": 136.4,
+          "brightness": 137.3,
+          "glare_pct": 0.0
+        }
+      }
+    ],
+    "G05": [
+      {
+        "file": "G05_jelas.jpg",
+        "condition": "jelas",
+        "metrics": {
+          "width": 2061,
+          "height": 2061,
+          "blur": 47.2,
+          "brightness": 142.8,
+          "glare_pct": 0.15
+        }
+      },
+      {
+        "file": "G05_redup.jpg",
+        "condition": "redup",
+        "metrics": {
+          "width": 2061,
+          "height": 2061,
+          "blur": 48.2,
+          "brightness": 170.0,
+          "glare_pct": 0.75
+        }
+      },
+      {
+        "file": "G05_miring.jpg",
+        "condition": "miring",
+        "metrics": {
+          "width": 2290,
+          "height": 2290,
+          "blur": 186.0,
+          "brightness": 164.7,
+          "glare_pct": 0.0
+        }
+      },
+      {
+        "file": "G05_melengkung.jpg",
+        "condition": "melengkung",
+        "metrics": {
+          "width": 1321,
+          "height": 1321,
+          "blur": 52.8,
+          "brightness": 178.3,
+          "glare_pct": 0.0
+        }
+      },
+      {
+        "file": "G05_glare.jpg",
+        "condition": "glare",
+        "metrics": {
+          "width": 1363,
+          "height": 1363,
+          "blur": 225.2,
+          "brightness": 139.1,
+          "glare_pct": 1.12
+        }
+      }
+    ],
+    "G06": [
+      {
+        "file": "G06_jelas.jpg",
+        "condition": "jelas",
+        "metrics": {
+          "width": 1515,
+          "height": 1515,
+          "blur": 87.8,
+          "brightness": 142.7,
+          "glare_pct": 0.0
+        }
+      },
+      {
+        "file": "G06_redup.jpg",
+        "condition": "redup",
+        "metrics": {
+          "width": 1224,
+          "height": 1224,
+          "blur": 169.3,
+          "brightness": 143.9,
+          "glare_pct": 0.11
+        }
+      },
+      {
+        "file": "G06_miring.jpg",
+        "condition": "miring",
+        "metrics": {
+          "width": 1858,
+          "height": 1858,
+          "blur": 70.3,
+          "brightness": 132.9,
+          "glare_pct": 0.0
+        }
+      },
+      {
+        "file": "G06_melengkung.jpg",
+        "condition": "melengkung",
+        "metrics": {
+          "width": 1680,
+          "height": 1680,
+          "blur": 48.2,
+          "brightness": 142.5,
+          "glare_pct": 0.21
+        }
+      },
+      {
+        "file": "G06_glare.jpg",
+        "condition": "glare",
+        "metrics": {
+          "width": 1863,
+          "height": 1863,
+          "blur": 57.5,
+          "brightness": 172.0,
+          "glare_pct": 0.0
+        }
+      }
+    ],
+    "G07": [
+      {
+        "file": "G07_jelas.jpg",
+        "condition": "jelas",
+        "metrics": {
+          "width": 1606,
+          "height": 1606,
+          "blur": 143.3,
+          "brightness": 172.3,
+          "glare_pct": 0.0
+        }
+      },
+      {
+        "file": "G07_redup.jpg",
+        "condition": "redup",
+        "metrics": {
+          "width": 1367,
+          "height": 1367,
+          "blur": 154.9,
+          "brightness": 119.5,
+          "glare_pct": 0.06
+        }
+      },
+      {
+        "file": "G07_melengkung.jpg",
+        "condition": "melengkung",
+        "metrics": {
+          "width": 2290,
+          "height": 2290,
+          "blur": 25.5,
+          "brightness": 153.7,
+          "glare_pct": 0.0
+        }
+      },
+      {
+        "file": "G07_glare.jpg",
+        "condition": "glare",
+        "metrics": {
+          "width": 2061,
+          "height": 2061,
+          "blur": 85.7,
+          "brightness": 162.4,
+          "glare_pct": 1.94
+        }
+      }
+    ],
+    "G08": [
+      {
+        "file": "G08_jelas.jpg",
+        "condition": "jelas",
+        "metrics": {
+          "width": 1176,
+          "height": 1176,
+          "blur": 186.2,
+          "brightness": 184.0,
+          "glare_pct": 0.0
+        }
+      },
+      {
+        "file": "G08_redup.jpg",
+        "condition": "redup",
+        "metrics": {
+          "width": 1680,
+          "height": 1680,
+          "blur": 103.6,
+          "brightness": 117.9,
+          "glare_pct": 0.0
+        }
+      },
+      {
+        "file": "G08_melengkung.jpg",
+        "condition": "melengkung",
+        "metrics": {
+          "width": 1515,
+          "height": 1515,
+          "blur": 129.3,
+          "brightness": 165.7,
+          "glare_pct": 0.45
+        }
+      },
+      {
+        "file": "G08_glare.jpg",
+        "condition": "glare",
+        "metrics": {
+          "width": 1592,
+          "height": 1592,
+          "blur": 146.7,
+          "brightness": 147.1,
+          "glare_pct": 2.71
+        }
+      }
+    ],
+    "G09": [
+      {
+        "file": "G09_jelas.jpg",
+        "condition": "jelas",
+        "metrics": {
+          "width": 1367,
+          "height": 1367,
+          "blur": 169.1,
+          "brightness": 162.8,
+          "glare_pct": 0.27
+        }
+      },
+      {
+        "file": "G09_redup.jpg",
+        "condition": "redup",
+        "metrics": {
+          "width": 1515,
+          "height": 1515,
+          "blur": 73.7,
+          "brightness": 121.0,
+          "glare_pct": 0.51
+        }
+      },
+      {
+        "file": "G09_melengkung.jpg",
+        "condition": "melengkung",
+        "metrics": {
+          "width": 1229,
+          "height": 1229,
+          "blur": 178.8,
+          "brightness": 174.9,
+          "glare_pct": 0.66
+        }
+      },
+      {
+        "file": "G09_glare.jpg",
+        "condition": "glare",
+        "metrics": {
+          "width": 1863,
+          "height": 1863,
+          "blur": 390.4,
+          "brightness": 126.9,
+          "glare_pct": 0.21
+        }
+      }
+    ],
+    "G10": [
+      {
+        "file": "G10_jelas.jpg",
+        "condition": "jelas",
+        "metrics": {
+          "width": 1515,
+          "height": 1515,
+          "blur": 149.6,
+          "brightness": 151.3,
+          "glare_pct": 0.0
+        }
+      },
+      {
+        "file": "G10_redup.jpg",
+        "condition": "redup",
+        "metrics": {
+          "width": 1511,
+          "height": 1511,
+          "blur": 32.3,
+          "brightness": 161.0,
+          "glare_pct": 0.0
+        }
+      },
+      {
+        "file": "G10_melengkung.jpg",
+        "condition": "melengkung",
+        "metrics": {
+          "width": 1511,
+          "height": 1511,
+          "blur": 123.3,
+          "brightness": 128.7,
+          "glare_pct": 0.16
+        }
+      },
+      {
+        "file": "G10_glare.jpg",
+        "condition": "glare",
+        "metrics": {
+          "width": 1863,
+          "height": 1863,
+          "blur": 205.3,
+          "brightness": 128.3,
+          "glare_pct": 0.67
+        }
+      }
+    ],
+    "G11": [
+      {
+        "file": "G11_jelas.jpg",
+        "condition": "jelas",
+        "metrics": {
+          "width": 1507,
+          "height": 1507,
+          "blur": 303.1,
+          "brightness": 152.7,
+          "glare_pct": 0.33
+        }
+      },
+      {
+        "file": "G11_redup.jpg",
+        "condition": "redup",
+        "metrics": {
+          "width": 1363,
+          "height": 1363,
+          "blur": 64.5,
+          "brightness": 164.1,
+          "glare_pct": 1.58
+        }
+      },
+      {
+        "file": "G11_melengkung.jpg",
+        "condition": "melengkung",
+        "metrics": {
+          "width": 1680,
+          "height": 1680,
+          "blur": 57.2,
+          "brightness": 168.9,
+          "glare_pct": 1.0
+        }
+      },
+      {
+        "file": "G11_glare.jpg",
+        "condition": "glare",
+        "metrics": {
+          "width": 1863,
+          "height": 1863,
+          "blur": 229.5,
+          "brightness": 107.8,
+          "glare_pct": 0.0
+        }
+      }
+    ],
+    "G12": [
+      {
+        "file": "G12_jelas.jpg",
+        "condition": "jelas",
+        "metrics": {
+          "width": 1515,
+          "height": 1515,
+          "blur": 91.5,
+          "brightness": 169.7,
+          "glare_pct": 0.0
+        }
+      },
+      {
+        "file": "G12_melengkung.jpg",
+        "condition": "melengkung",
+        "metrics": {
+          "width": 1233,
+          "height": 1233,
+          "blur": 252.1,
+          "brightness": 191.7,
+          "glare_pct": 2.38
+        }
+      },
+      {
+        "file": "G12_glare.jpg",
+        "condition": "glare",
+        "metrics": {
+          "width": 1511,
+          "height": 1511,
+          "blur": 328.5,
+          "brightness": 138.5,
+          "glare_pct": 0.45
+        }
+      }
+    ],
+    "G13": [
+      {
+        "file": "G13_melengkung.jpg",
+        "condition": "melengkung",
+        "metrics": {
+          "width": 1233,
+          "height": 1233,
+          "blur": 194.2,
+          "brightness": 151.6,
+          "glare_pct": 0.06
+        }
+      },
+      {
+        "file": "G13_glare.jpg",
+        "condition": "glare",
+        "metrics": {
+          "width": 1171,
+          "height": 1171,
+          "blur": 52.8,
+          "brightness": 174.3,
+          "glare_pct": 0.24
+        }
+      }
+    ],
+    "G14": [
+      {
+        "file": "G14_glare.jpg",
+        "condition": "glare",
+        "metrics": {
+          "width": 1233,
+          "height": 1233,
+          "blur": 141.8,
+          "brightness": 114.5,
+          "glare_pct": 0.0
+        }
+      }
+    ]
+  },
+  "coverage": {
+    "G01": {
+      "jelas": true,
+      "redup": true,
+      "miring": true,
+      "melengkung": true,
+      "glare": true
+    },
+    "G02": {
+      "jelas": true,
+      "redup": true,
+      "miring": true,
+      "melengkung": true,
+      "glare": true
+    },
+    "G03": {
+      "jelas": true,
+      "redup": true,
+      "miring": true,
+      "melengkung": true,
+      "glare": true
+    },
+    "G04": {
+      "jelas": true,
+      "redup": true,
+      "miring": true,
+      "melengkung": true,
+      "glare": true
+    },
+    "G05": {
+      "jelas": true,
+      "redup": true,
+      "miring": true,
+      "melengkung": true,
+      "glare": true
+    },
+    "G06": {
+      "jelas": true,
+      "redup": true,
+      "miring": true,
+      "melengkung": true,
+      "glare": true
+    },
+    "G07": {
+      "jelas": true,
+      "redup": true,
+      "miring": false,
+      "melengkung": true,
+      "glare": true
+    },
+    "G08": {
+      "jelas": true,
+      "redup": true,
+      "miring": false,
+      "melengkung": true,
+      "glare": true
+    },
+    "G09": {
+      "jelas": true,
+      "redup": true,
+      "miring": false,
+      "melengkung": true,
+      "glare": true
+    },
+    "G10": {
+      "jelas": true,
+      "redup": true,
+      "miring": false,
+      "melengkung": true,
+      "glare": true
+    },
+    "G11": {
+      "jelas": true,
+      "redup": true,
+      "miring": false,
+      "melengkung": true,
+      "glare": true
+    },
+    "G12": {
+      "jelas": true,
+      "redup": false,
+      "miring": false,
+      "melengkung": true,
+      "glare": true
+    },
+    "G13": {
+      "jelas": false,
+      "redup": false,
+      "miring": false,
+      "melengkung": true,
+      "glare": true
+    },
+    "G14": {
+      "jelas": false,
+      "redup": false,
+      "miring": false,
+      "melengkung": false,
+      "glare": true
+    }
+  },
+  "missing": [
+    {
+      "id": "G07",
+      "condition": "miring"
+    },
+    {
+      "id": "G08",
+      "condition": "miring"
+    },
+    {
+      "id": "G09",
+      "condition": "miring"
+    },
+    {
+      "id": "G10",
+      "condition": "miring"
+    },
+    {
+      "id": "G11",
+      "condition": "miring"
+    },
+    {
+      "id": "G12",
+      "condition": "redup"
+    },
+    {
+      "id": "G12",
+      "condition": "miring"
+    },
+    {
+      "id": "G13",
+      "condition": "jelas"
+    },
+    {
+      "id": "G13",
+      "condition": "redup"
+    },
+    {
+      "id": "G13",
+      "condition": "miring"
+    },
+    {
+      "id": "G14",
+      "condition": "jelas"
+    },
+    {
+      "id": "G14",
+      "condition": "redup"
+    },
+    {
+      "id": "G14",
+      "condition": "miring"
+    },
+    {
+      "id": "G14",
+      "condition": "melengkung"
+    }
+  ]
+}
