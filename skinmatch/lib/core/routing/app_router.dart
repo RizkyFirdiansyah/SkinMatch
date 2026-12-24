@@ -8,7 +8,9 @@ import '../../features/auth/presentation/auth_screen.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/profile/presentation/skin_profile_screen.dart';
+import '../../features/profile/presentation/skin_type_questionnaire_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/profile/presentation/profile_details_screen.dart';
 import '../../features/profile/presentation/preferences_screen.dart';
 import '../../features/profile/presentation/privacy_data_screen.dart';
 import '../../features/profile/presentation/help_about_screen.dart';
@@ -26,8 +28,11 @@ abstract class AppRoutes {
   static const String auth = '/auth';
   static const String forgotPassword = '/forgot-password';
   static const String profile = '/profile';
-  static const String editProfile = '/profile/edit';
+  static const String profileDetails = '/profile/edit';
   static const String profileSetup = '/profile-setup';
+  static const String profileSetupQuestionnaire =
+      '/profile-setup/questionnaire';
+  static const String profileQuestionnaire = '/profile/questionnaire';
   static const String preferences = '/preferences';
   static const String privacyData = '/privacy-data';
   static const String helpAbout = '/help-about';
@@ -68,7 +73,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Profile setup — standalone
       GoRoute(
         path: AppRoutes.profileSetup,
-        builder: (context, state) => const SkinProfileScreen(isSetup: true),
+        builder: (context, state) => const SkinProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.profileSetupQuestionnaire,
+        builder: (context, state) {
+          final details = state.extra;
+          if (details is! Map<String, String> ||
+              details['name'] == null ||
+              details['age_range'] == null ||
+              details['biological_sex'] == null) {
+            return const SkinProfileScreen();
+          }
+          return SkinTypeQuestionnaireScreen(
+            initialName: details['name'],
+            initialAgeRange: details['age_range'],
+            initialBiologicalSex: details['biological_sex'],
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.profileQuestionnaire,
+        builder: (context, state) =>
+            const SkinTypeQuestionnaireScreen(returnToProfile: true),
       ),
       GoRoute(
         path: AppRoutes.preferences,
@@ -103,9 +130,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 _fadeTransition(state, const ProfileScreen()),
           ),
           GoRoute(
-            path: AppRoutes.editProfile,
+            path: AppRoutes.profileDetails,
             pageBuilder: (context, state) =>
-                _fadeTransition(state, const SkinProfileScreen()),
+                _fadeTransition(state, const ProfileDetailsScreen()),
           ),
           GoRoute(
             path: AppRoutes.home,
@@ -153,10 +180,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           path == AppRoutes.forgotPassword;
 
       if (!hasSession) return isPublicRoute ? null : AppRoutes.auth;
+      final isInitialProfileRoute =
+          path == AppRoutes.profileSetup ||
+          path == AppRoutes.profileSetupQuestionnaire;
+      if (isInitialProfileRoute || path == AppRoutes.profileQuestionnaire) {
+        try {
+          final profile = await api.getProfile();
+          final isComplete = _hasCompleteSkinProfile(profile);
+          if (isInitialProfileRoute && isComplete) return AppRoutes.home;
+          if (path == AppRoutes.profileQuestionnaire && !isComplete) {
+            return AppRoutes.profileSetup;
+          }
+        } on ApiException catch (error) {
+          if (error.statusCode == 401) {
+            await api.logout();
+            return AppRoutes.auth;
+          }
+        }
+      }
       if (path == AppRoutes.auth || path == AppRoutes.welcome) {
         try {
           final profile = await api.getProfile();
-          return profile['profile_completed'] == true
+          return _hasCompleteSkinProfile(profile)
               ? AppRoutes.home
               : AppRoutes.profileSetup;
         } on ApiException catch (error) {
@@ -176,6 +221,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ),
   );
 });
+
+bool _hasCompleteSkinProfile(Map<String, dynamic> profile) =>
+    profile['profile_completed'] == true &&
+    profile['skin_type'] != null &&
+    profile['age_range'] != null &&
+    profile['biological_sex'] != null;
 
 // ── Transition Helper ─────────────────────────────────────────────────────────
 CustomTransitionPage<void> _fadeTransition(GoRouterState state, Widget child) {

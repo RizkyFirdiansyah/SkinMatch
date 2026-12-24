@@ -6,7 +6,9 @@ thread terpisah sehingga event loop Uvicorn tidak tersendat dan klien bisa
 pindah ke layar hasil tanpa menunggu model selesai bekerja.
 
 Hasil dipantau lewat `GET /api/scans/{scan_id}` yang menyertakan `status`
-(`processing` | `ready` | `failed`).
+(`processing` | `ready` | `invalid` | `failed`). Status `invalid` berarti
+gambar tidak memuat daftar bahan INCI; baris seperti itu bukan riwayat dan
+dibersihkan otomatis.
 """
 
 from __future__ import annotations
@@ -15,8 +17,10 @@ import logging
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
 from pathlib import Path
 
+import os
 import cv2
 import numpy as np
 from fastapi import (
@@ -42,9 +46,10 @@ from app.models.user import User
 from app.schemas.review import ScanReviewRequest
 from app.schemas.scan import ScanListResponse, ScanNameUpdate, ScanResponse
 from app.skinmatch_ml import runtime as ml_runtime
-from app.skinmatch_ml.classify.model import predict_scores
+from app.skinmatch_ml.assess import assess, to_contract
 from app.skinmatch_ml.ocr.engine import extract_text
-from app.skinmatch_ml.text.ingredient_safety import analyze_ingredients, build_warnings
+from app.skinmatch_ml.text.validate import check_ingredient_list
+from app.utils.data_deletion import remove_scan_images
 
 logger = logging.getLogger(__name__)
 
@@ -62,15 +67,8 @@ ALLOWED_IMAGE_TYPES = {
 # Sisi pendek maksimum yang dikirim ke OCR. Teks INCI tetap terbaca pada ukuran
 # ini, tetapi jumlah piksel yang diproses turun drastis sehingga deteksi +
 # recognisi jauh lebih cepat (foto galeri bisa 4000x3000).
-OCR_MAX_SHORT_SIDE = 1080
+OCR_MAX_SHORT_SIDE = 720
 
-# Pemetaan tipe kulit pengguna ke label model.
-SKIN_TYPE_LABELS = {
-    "Normal": "Normal",
-    "Kering": "Kering",
-    "Sensitif": "Sensitif",
-    "Berminyak": "Berminyak_Berjerawat",
-}
 
 # Satu worker saja: OCR memakai seluruh inti CPU, menjalankan beberapa sekaligus
 # hanya membuat semuanya lebih lambat dan mengunci server.
@@ -92,6 +90,38 @@ def _resize_for_ocr(image: np.ndarray) -> np.ndarray:
         interpolation=cv2.INTER_AREA,
     )
 
+def _is_blank_image(contents: bytes) -> bool:
+    """True untuk gambar polos tanpa teks (mis. foto kosong/tertutup)."""
+    buffer = np.frombuffer(contents, dtype=np.uint8)
+    image = cv2.imdecode(buffer, cv2.IMREAD_GRAYSCALE)
+    if image is None or image.size == 0:
+        return False
+    if float(np.std(image)) < 3.0:
+        return True
+    edges = cv2.Canny(image, 100, 200)
+    return float(np.count_nonzero(edges)) / image.size < 0.0001
+
+
+def _extract_ingredients(matcher, text: str) -> list[str]:
+    """Ambil bahan yang dikenali plus frasa tak dikenal untuk ditandai."""
+    ingredients = list(matcher.extract(text))
+    extract_unknown = getattr(matcher, "extract_unknown", None)
+    if extract_unknown is not None:
+        ingredients.extend(extract_unknown(text))
+    return ingredients
+
+
+def _review_payload(review: Review | None) -> dict | None:
+    if review is None:
+        return None
+    return {
+        "rating": review.rating,
+        "verdict": review.verdict.value,
+        "comment": review.comment,
+        "reviewed_at": review.created_at.isoformat(),
+    }
+
+
 def _scan_image_url(scan: Scan) -> str | None:
     if scan.product and scan.product.image_url:
         return scan.product.image_url
@@ -108,64 +138,13 @@ def _classify_ingredients(
     *,
     catalog: bool = False,
 ):
-    scores_array = predict_scores(
-        models.clf, [", ".join(ingredients)]
-    )[0]
+    """Nilai kecocokan bahan untuk tipe kulit pengguna (pipeline unsupervised)."""
+    skin_type = current_user.skin_type.value
+    result = assess(ingredients, skin_type, models.rules, models.calibration)
+    contract = to_contract(result)
+    details = contract["details"]
 
-    user_label = SKIN_TYPE_LABELS.get(current_user.skin_type.value, "Normal")
-    labels = models.labels["labels"]
-
-    try:
-        user_score = float(scores_array[labels.index(user_label)])
-    except (ValueError, IndexError):
-        user_score = 0.5
-
-    threshold = models.labels["thresholds"].get(user_label, 0.5)
-    is_suitable = user_score >= threshold
-    result = "Cocok" if is_suitable else "Tidak Cocok"
-    result_code = 0 if is_suitable else 1
-    explanation = (
-        f"Produk ini {'cocok' if is_suitable else 'kurang cocok'} untuk kulit "
-        f"{current_user.skin_type.value} Anda berdasarkan analisis bahan aktif."
-    )
-    ingredients_analysis = analyze_ingredients(
-        ingredients, current_user.skin_type.value, models.rules
-    )
-    warnings = [] if is_suitable else [
-        "Komposisi bahan kurang selaras dengan tipe kulit Anda."
-    ]
-    warnings.extend(build_warnings(ingredients_analysis["risky"]))
-    if catalog:
-        warnings.append(
-            "Analisis memakai komposisi bahan dari data katalog produk."
-        )
-
-    if catalog:
-        recommendations = (
-            f"Hasil model menunjukkan formula ini cocok dengan kulit "
-            f"{current_user.skin_type.value}."
-            if is_suitable
-            else "Hasil model menunjukkan formula ini kurang cocok dengan "
-            f"kulit {current_user.skin_type.value}."
-        )
-    else:
-        recommendations = (
-            "Produk ini aman digunakan"
-            if is_suitable
-            else "Disarankan konsultasi atau pilih produk lain yang lebih sesuai."
-        )
-    details = {
-        "explanation": explanation,
-        "ingredients_analysis": ingredients_analysis,
-        "warnings": warnings,
-        "recommendations": recommendations,
-    }
-    return {
-        "result": result,
-        "result_code": result_code,
-        "confidence": round(user_score * 100, 1),
-        "details": details,
-    }
+    return contract
 
 # ── Pipeline analisis ────────────────────────────────────────────────────────
 
@@ -189,68 +168,67 @@ def _analyze_image(image_path: str, skin_type_value: str) -> dict:
     raw_text = "\n".join(texts)
     ocr_confidence = float(np.mean(scores) * 100) if scores else 0.0
 
-    extracted_ingredients = models.matcher.extract(raw_text)
+    # Tolak sebelum klasifikasi: model yang diberi masukan kosong tetap
+    # mengeluarkan verdict, dan verdict itu menyesatkan pengguna.
+    check = check_ingredient_list(raw_text, models.matcher, ocr_confidence)
+    if not check.ok:
+        logger.info(
+            "gambar ditolak (%s): %d bahan, cakupan %.2f",
+            check.reason,
+            check.ingredients,
+            check.coverage,
+        )
+        return {
+            "rejected": True,
+            "reason": check.reason,
+            "message": check.message,
+            "raw_text": raw_text,
+            "ocr_confidence": ocr_confidence,
+            "ocr_seconds": ocr_seconds,
+            "classification_details": check.as_details(),
+        }
+
+    extracted_ingredients = _extract_ingredients(models.matcher, raw_text)
 
     started = time.perf_counter()
-    scores_array = predict_scores(
-        models.clf, [", ".join(extracted_ingredients)]
-    )[0]
+    result = assess(
+        extracted_ingredients, skin_type_value,
+        models.rules, models.calibration,
+    )
     classify_seconds = round(time.perf_counter() - started, 3)
 
-    labels = models.labels["labels"]
-    user_label = SKIN_TYPE_LABELS.get(skin_type_value, "Normal")
+    # Jalur penolakan: bahan terbaca tapi terlalu sedikit dikenali tabel aturan.
+    if result["insufficient_evidence"]:
+        contract = to_contract(result)
+        return {
+            "rejected": True,
+            "reason": "insufficient_evidence",
+            "message": (
+                "Komposisi tidak cukup dikenali sistem. "
+                "Pindai ulang bagian daftar bahan dengan pencahayaan lebih baik."
+            ),
+            "raw_text": raw_text,
+            "ocr_confidence": ocr_confidence,
+            "ocr_seconds": ocr_seconds,
+            "classify_seconds": classify_seconds,
+            "classification_details": contract["details"],
+        }
 
-    try:
-        user_score = float(scores_array[labels.index(user_label)])
-    except (ValueError, IndexError):
-        user_score = 0.5
-
-    threshold = models.labels["thresholds"].get(user_label, 0.5)
-    is_suitable = user_score >= threshold
-
-    ml_result = "Cocok" if is_suitable else "Tidak Cocok"
-    ml_code = 0 if is_suitable else 1
-    confidence = round(user_score * 100, 1)
-
-    explanation = (
-        f"Produk ini {'cocok' if is_suitable else 'kurang cocok'} untuk kulit "
-        f"{skin_type_value} Anda berdasarkan analisis bahan aktif."
-    )
-
-    ingredients_analysis = analyze_ingredients(
-        extracted_ingredients, skin_type_value, models.rules
-    )
-    warnings = (
-        []
-        if is_suitable
-        else ["Komposisi bahan kurang selaras dengan tipe kulit Anda."]
-    )
-    warnings.extend(build_warnings(ingredients_analysis["risky"]))
-
-    classification_details = {
-        "explanation": explanation,
-        "ingredients_analysis": ingredients_analysis,
-        "warnings": warnings,
-        "recommendations": (
-            "Produk ini aman digunakan"
-            if is_suitable
-            else "Disarankan konsultasi atau pilih produk lain yang lebih sesuai."
-        ),
-    }
-
+    contract = to_contract(result)
     return {
         "raw_text": raw_text,
         "ocr_confidence": ocr_confidence,
-        "classification_result": ml_result,
-        "classification_code": ml_code,
-        "confidence": confidence,
-        "classification_details": classification_details,
+        "classification_result": contract["result"],
+        "classification_code": contract["result_code"],
+        "confidence": contract["confidence"],
+        "classification_details": contract["details"],
         "ocr_seconds": ocr_seconds,
         "classify_seconds": classify_seconds,
     }
 
 def _run_scan_job(scan_id: int, skin_type_value: str) -> None:
     """Worker: analisis gambar lalu simpan hasilnya ke baris `Scan`."""
+    _maybe_purge_invalid_scans()
     db = SessionLocal()
     started = time.perf_counter()
     try:
@@ -266,6 +244,26 @@ def _run_scan_job(scan_id: int, skin_type_value: str) -> None:
             scan.status = "failed"
             scan.error_message = f"{type(exc).__name__}: {exc}"
             db.commit()
+            return
+
+        if result.get("rejected"):
+            # Bukan riwayat: baris ini hanya jembatan agar klien yang polling
+            # menerima pesan penolakan, lalu dibersihkan oleh `purge_invalid_scans`.
+            scan.ocr_raw_text = result["raw_text"]
+            scan.ocr_confidence = result["ocr_confidence"]
+            scan.status = "invalid"
+            scan.error_message = result["message"]
+            scan.classification_result = None
+            scan.classification_code = None
+            scan.confidence = None
+            scan.classification_details = result["classification_details"]
+            db.commit()
+            logger.info(
+                "scan %s ditolak tanpa analisis: %s (ocr %.2f dtk)",
+                scan_id,
+                result["reason"],
+                result["ocr_seconds"],
+            )
             return
 
         scan.ocr_raw_text = result["raw_text"]
@@ -316,6 +314,76 @@ def fail_stale_scans() -> None:
     finally:
         db.close()
 
+# ── Pembersihan scan tanpa bahan ─────────────────────────────────────────────
+
+# Baris `invalid` bukan riwayat; hanya perlu bertahan cukup lama agar klien
+# yang polling masih bisa membaca pesan penolakan.
+INVALID_SCAN_TTL_HOURS = 24
+
+# Pembersihan tidak perlu dijalankan tiap scan. Satu jam sekali cukup.
+PURGE_INTERVAL_SECONDS = 3600
+
+_last_purge = 0.0
+
+
+def purge_invalid_scans(max_age_hours: int = INVALID_SCAN_TTL_HOURS) -> None:
+    """Hapus scan tanpa bahan yang kedaluwarsa beserta file gambarnya."""
+    db = SessionLocal()
+    try:
+        cutoff = datetime.now() - timedelta(hours=max_age_hours)
+        stale = (
+            db.query(Scan)
+            .filter(Scan.status == "invalid", Scan.created_at < cutoff)
+            .all()
+        )
+        if not stale:
+            return
+
+        removed = 0
+        for scan in stale:
+            # Baris yang sudah dipakai ulasan/simpanan tidak boleh dihapus.
+            if scan.review is not None:
+                continue
+            referenced = (
+                db.query(SavedProduct.id)
+                .filter(SavedProduct.scan_id == scan.id)
+                .first()
+            )
+            if referenced is not None:
+                continue
+
+            if scan.image_path:
+                try:
+                    os.remove(scan.image_path)
+                except FileNotFoundError:
+                    pass
+                except OSError:
+                    logger.warning("gagal menghapus gambar scan %s", scan.id)
+
+            db.delete(scan)
+            removed += 1
+
+        db.commit()
+        if removed:
+            logger.info("%d scan tanpa bahan dibersihkan", removed)
+    except Exception:  # noqa: BLE001
+        logger.warning("gagal membersihkan scan tanpa bahan", exc_info=True)
+        db.rollback()
+    finally:
+        db.close()
+
+
+def _maybe_purge_invalid_scans() -> None:
+    """Jalankan pembersihan paling banyak sekali per `PURGE_INTERVAL_SECONDS`."""
+    global _last_purge
+
+    now = time.monotonic()
+    if now - _last_purge < PURGE_INTERVAL_SECONDS:
+        return
+
+    _last_purge = now
+    purge_invalid_scans()
+
 # ── Endpoint ─────────────────────────────────────────────────────────────────
 
 @router.post("", response_model=ScanResponse, status_code=status.HTTP_202_ACCEPTED)
@@ -351,6 +419,12 @@ async def create_scan(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Silakan setup profil kulit Anda terlebih dahulu",
+        )
+
+    if _is_blank_image(contents):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Teks komposisi tidak ditemukan",
         )
 
     # Tolak lebih awal alih-alih membiarkan klien menunggu sampai timeout.
@@ -433,7 +507,9 @@ def analyze_catalog_product(
         )
 
     models = ml_runtime.get_models()
-    ingredients = models.matcher.extract(product.ingredients_text)
+    ingredients = _extract_ingredients(
+        models.matcher, str(product.ingredients_text or "")
+    )
     if not ingredients:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -496,10 +572,10 @@ def get_scans(
 ):
     """Riwayat scan milik pengguna, terbaru lebih dulu.
 
-    Scan yang masih diproses disembunyikan agar riwayat tidak menampilkan
-    entri tanpa hasil. Scan dari katalog (`product_id` terisi) juga
-    disembunyikan: analisis produk katalog bukan hasil pindai pengguna,
-    tetapi barisnya tetap ada agar bisa disimpan ke produk tersimpan.
+    Hanya scan foto pengguna yang ditampilkan. Analisis katalog (`product_id`
+    terisi) tetap tersimpan untuk fitur produk tersimpan, tetapi tidak masuk
+    riwayat scan. Scan yang belum punya verdict (processing, invalid, failed,
+    atau hasil klasifikasi kosong) disembunyikan.
     """
     scans = (
         db.query(Scan)
@@ -507,7 +583,11 @@ def get_scans(
         .filter(
             Scan.user_id == current_user.id,
             Scan.product_id.is_(None),
-            or_(Scan.status.is_(None), Scan.status != "processing"),
+            Scan.classification_result.is_not(None),
+            or_(
+                Scan.status.is_(None),
+                ~Scan.status.in_(["processing", "invalid", "failed"]),
+            ),
         )
         .order_by(Scan.created_at.desc())
         .all()
@@ -535,6 +615,7 @@ def get_scans(
                     "result": scan.classification_result,
                     "confidence": scan.confidence,
                     "has_review": scan.review is not None,
+                    "review": _review_payload(scan.review),
                     "is_saved": scan.id in saved_ids,
                     "thumbnail_url": _scan_image_url(scan),
                     "source": "catalog" if scan.product_id else "scan",
@@ -544,6 +625,59 @@ def get_scans(
             "pagination": {"total_items": len(scans)},
         },
     }
+
+
+@router.delete("/history")
+def delete_scan_history(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Delete the user's unsaved photo scans while retaining saved analyses."""
+    saved_scan_ids = (
+        db.query(SavedProduct.scan_id)
+        .filter(SavedProduct.user_id == current_user.id)
+    )
+    scans = (
+        db.query(Scan)
+        .filter(
+            Scan.user_id == current_user.id,
+            Scan.product_id.is_(None),
+            ~Scan.id.in_(saved_scan_ids),
+        )
+        .all()
+    )
+    scan_ids = [scan.id for scan in scans]
+    image_paths = [scan.image_path for scan in scans]
+
+    if scan_ids:
+        db.query(Review).filter(Review.scan_id.in_(scan_ids)).delete(
+            synchronize_session=False
+        )
+        db.query(Scan).filter(Scan.id.in_(scan_ids)).delete(
+            synchronize_session=False
+        )
+
+    db.commit()
+    cleanup_failures = remove_scan_images(image_paths)
+    retained_saved_count = (
+        db.query(SavedProduct)
+        .join(Scan, SavedProduct.scan_id == Scan.id)
+        .filter(
+            SavedProduct.user_id == current_user.id,
+            Scan.user_id == current_user.id,
+        )
+        .count()
+    )
+    return {
+        "status": "success",
+        "message": "Riwayat scan berhasil dihapus",
+        "data": {
+            "deleted_scans": len(scan_ids),
+            "retained_saved_scans": retained_saved_count,
+            "image_cleanup_failures": cleanup_failures,
+        },
+    }
+
 
 @router.put("/{scan_id}/review")
 def save_scan_review(
@@ -645,7 +779,7 @@ def get_scan_detail(
     """Detail satu scan. `status` menentukan apakah hasil sudah tersedia."""
     scan = (
         db.query(Scan)
-        .options(joinedload(Scan.product))
+        .options(joinedload(Scan.product), joinedload(Scan.review))
         .filter(Scan.id == scan_id, Scan.user_id == current_user.id)
         .first()
     )
@@ -658,6 +792,7 @@ def get_scan_detail(
 
     scan_status = scan.status or "ready"
     classification_details = scan.classification_details or {}
+    is_invalid = scan_status == "invalid"
 
     is_saved = (
         db.query(SavedProduct.id)
@@ -671,11 +806,13 @@ def get_scan_detail(
 
     return {
         "status": "success",
+        "message": scan.error_message if is_invalid else None,
         "data": {
             "scan_id": scan.id,
             "user_id": scan.user_id,
             "status": scan_status,
             "error": scan.error_message if scan_status == "failed" else None,
+            "message": scan.error_message if is_invalid else None,
             "timestamp": scan.created_at.isoformat(),
             "image_url": _scan_image_url(scan),
             "product_name": scan.product_name
@@ -684,16 +821,23 @@ def get_scan_detail(
             "brand": scan.product.brand if scan.product else None,
             "source": "catalog" if scan.product_id else "scan",
             "is_saved": is_saved,
+            "review": _review_payload(scan.review),
             "ocr_result": {
                 "raw_text": scan.ocr_raw_text,
                 "confidence": scan.ocr_confidence,
             },
-            "classification": {
-                "result": scan.classification_result,
-                "result_code": scan.classification_code,
-                "confidence": scan.confidence,
-                **classification_details,
-            },
+            # Scan tanpa bahan tidak punya hasil klasifikasi; kirim `None`
+            # agar klien tidak salah membaca objek berisi nilai kosong.
+            "classification": (
+                None
+                if is_invalid
+                else {
+                    "result": scan.classification_result,
+                    "result_code": scan.classification_code,
+                    "confidence": scan.confidence,
+                    **classification_details,
+                }
+            ),
         },
     }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -43,12 +45,20 @@ final appPreferencesProvider =
     );
 
 class AppPreferencesController extends AsyncNotifier<AppPreferences> {
+  AppPreferencesController({this.initial});
+
   static const _languageKey = 'skinmatch_language';
   static const _themeModeKey = 'skinmatch_theme_mode';
   static const _storage = FlutterSecureStorage();
 
-  @override
-  Future<AppPreferences> build() async {
+  /// Nilai awal dari pembacaan sebelum `runApp`. Bila null, preferensi dibaca
+  /// dari penyimpanan secara asinkron seperti biasa.
+  final AppPreferences? initial;
+
+  /// Membaca preferensi tersimpan. Dipanggil sebelum `runApp` agar tema dan
+  /// bahasa yang tersimpan sudah dipakai pada frame pertama (tidak berkedip
+  /// ke tema default).
+  static Future<AppPreferences> load() async {
     final values = await Future.wait([
       _storage.read(key: _languageKey),
       _storage.read(key: _themeModeKey),
@@ -64,15 +74,41 @@ class AppPreferencesController extends AsyncNotifier<AppPreferences> {
     );
   }
 
-  Future<void> setLanguage(AppLanguage language) async {
-    final current = state.requireValue;
-    await _storage.write(key: _languageKey, value: language.languageCode);
-    state = AsyncData(current.copyWith(language: language));
+  @override
+  FutureOr<AppPreferences> build() => initial ?? load();
+
+  Future<void> setLanguage(AppLanguage language) {
+    return _update(
+      (current) => current.copyWith(language: language),
+      () => _storage.write(key: _languageKey, value: language.languageCode),
+    );
   }
 
-  Future<void> setThemeMode(ThemeMode themeMode) async {
-    final current = state.requireValue;
-    await _storage.write(key: _themeModeKey, value: themeMode.name);
-    state = AsyncData(current.copyWith(themeMode: themeMode));
+  Future<void> setThemeMode(ThemeMode themeMode) {
+    return _update(
+      (current) => current.copyWith(themeMode: themeMode),
+      () => _storage.write(key: _themeModeKey, value: themeMode.name),
+    );
+  }
+
+  /// Menerapkan perubahan secara optimistis agar UI langsung berubah dan dua
+  /// pilihan beruntun (mis. bahasa lalu tema) tidak saling menimpa. Bila
+  /// penyimpanan gagal, nilai sebelumnya dikembalikan.
+  Future<void> _update(
+    AppPreferences Function(AppPreferences current) apply,
+    Future<void> Function() persist,
+  ) async {
+    final previous = state.value ?? const AppPreferences();
+    final optimistic = apply(previous);
+    state = AsyncData(optimistic);
+
+    try {
+      await persist();
+    } catch (_) {
+      if (identical(state.value, optimistic)) {
+        state = AsyncData(previous);
+      }
+      rethrow;
+    }
   }
 }

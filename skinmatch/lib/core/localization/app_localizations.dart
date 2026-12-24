@@ -18,6 +18,11 @@ class AppLocalizations {
     if (translated != null) return translated;
     final countMatch = RegExp(r'^(\d+) produk ditemukan$').firstMatch(source);
     if (countMatch != null) return '${countMatch.group(1)} products found';
+    final questionProgressMatch = RegExp(r'^PERTANYAAN (\d+) DARI (\d+)$')
+        .firstMatch(source);
+    if (questionProgressMatch != null) {
+      return 'QUESTION ${questionProgressMatch.group(1)} OF ${questionProgressMatch.group(2)}';
+    }
     final containsMatch = RegExp(r'^Mengandung (.+)$').firstMatch(source);
     if (containsMatch != null) return 'Contains ${containsMatch.group(1)}';
     final withoutMatch = RegExp(r'^Tanpa (.+)$').firstMatch(source);
@@ -49,19 +54,86 @@ class AppLocalizations {
   static const Map<String, String> _english = {
     'Profil': 'Profile',
     'Edit Profil': 'Edit Profile',
+    'Detail Profil': 'Profile Details',
     'Profil Kulit': 'Skin Profile',
     'Simpan & Terapkan': 'Save & Apply',
     'Simpan Perubahan': 'Save Changes',
     'Pilih tipe kulit terlebih dahulu': 'Please select your skin type first.',
+    'Lengkapi Profil': 'Complete Your Profile',
+    'Jenis Kelamin Biologis': 'Biological Sex',
+    'Pilih rentang usia dan jenis kelamin terlebih dahulu.':
+        'Select your age range and biological sex first.',
+    'Lanjut ke Kuesioner': 'Continue to Questionnaire',
     'Demografi Klinis': 'Personal Details',
     'Nama Lengkap': 'Full Name',
+    'ID Pengguna': 'User ID',
     'Masukkan nama lengkap': 'Enter your full name',
     'Nama lengkap tidak boleh kosong.': 'Full name cannot be empty.',
     'Rentang Usia': 'Age Range',
     'Profil Hormonal': 'Biological Sex',
     'Tipe Kulit Biologis': 'Skin Type',
+    'Tipe Kulit': 'Skin Type',
     'Pilih satu tipe yang paling menggambarkan kondisi kulit Anda':
         'Choose the skin type that best describes your skin.',
+    'Kuesioner Tipe Kulit': 'Skin Type Questionnaire',
+    'Pilih manual': 'Choose manually',
+    'Pilih satu jawaban yang paling sesuai.':
+        'Choose the answer that best describes you.',
+    'Lihat hasil': 'See results',
+    'Tipe kulitmu': 'Your skin type',
+    'Kecocokan jawabanmu': 'Your answer match',
+    'Hasil ini perkiraan dari jawabanmu, bukan diagnosis medis.':
+        'This is an estimate based on your answers, not a medical diagnosis.',
+    'Simpan ke Profil': 'Save to Profile',
+    'Ulangi Kuesioner': 'Retake Questionnaire',
+    'Setelah cuci muka dan tanpa produk, 30 menit kemudian kulitmu terasa...': 'After washing your face and using no products, how does your skin feel after 30 minutes?',
+    'Menjelang siang, bagaimana kondisi kulit wajahmu?':
+        'How does your face feel by midday?',
+    'Bagaimana kondisi kulit di area pipi?':
+        'How does the skin on your cheeks feel?',
+    'Bagaimana tampilan pori dan minyak di wajahmu?':
+        'How visible are your pores, and how oily does your skin look?',
+    'Bagaimana reaksi kulitmu saat mencoba produk baru?':
+        'How does your skin react when trying a new product?',
+    'Seberapa sering kulitmu terasa kencang atau bereaksi?':
+        'How often does your skin feel tight or react?',
+    'Nyaman, tidak kering dan tidak berminyak':
+        'Comfortable, neither dry nor oily',
+    'Kencang dan terasa kering': 'Tight and dry',
+    'Mengilap dan berminyak': 'Shiny and oily',
+    'Perih atau tampak kemerahan': 'Stinging or visibly red',
+    'Terasa nyaman dan tidak terlalu mengilap':
+        'Comfortable and not very shiny',
+    'Terasa kering atau ada bagian yang mengelupas':
+        'Feels dry or has flaky patches',
+    'Mengilap, terutama di dahi, hidung, dan dagu':
+        'Shiny, especially on the forehead, nose, and chin',
+    'Mudah terasa gatal, perih, atau memerah':
+        'Often feels itchy, stings, or gets red',
+    'Terasa seimbang dan nyaman': 'Feels balanced and comfortable',
+    'Sering terasa kasar, kencang, atau bersisik':
+        'Often feels rough, tight, or flaky',
+    'Sering tampak mengilap atau berminyak': 'Often looks shiny or oily',
+    'Mudah memerah atau terasa tidak nyaman':
+        'Easily becomes red or uncomfortable',
+    'Pori tidak terlalu terlihat dan minyak seimbang':
+        'Pores are not very visible and oil feels balanced',
+    'Kulit terasa kering dan tampak kusam': 'Skin feels dry and looks dull',
+    'Pori terlihat jelas dan wajah cepat berminyak':
+        'Pores are visible and the face gets oily quickly',
+    'Kulit mudah bereaksi dan tampak kemerahan':
+        'Skin reacts easily and looks red',
+    'Biasanya cocok, tidak ada keluhan': 'Usually fine, with no concerns',
+    'Terasa lebih kering atau mengelupas': 'Feels drier or starts peeling',
+    'Muncul jerawat atau komedo baru': 'New pimples or clogged pores appear',
+    'Mudah merah, perih, atau gatal': 'Easily gets red, stings, or itches',
+    'Jarang; kulit biasanya terasa nyaman':
+        'Rarely; my skin usually feels comfortable',
+    'Sering terasa kencang dan kurang lembap':
+        'Often feels tight and lacking moisture',
+    'Lebih sering berminyak daripada terasa kering': 'More often oily than dry',
+    'Sering perih, gatal, atau kemerahan':
+        'Often stings, itches, or becomes red',
     'AKTIVITAS': 'ACTIVITY',
     'PENGATURAN': 'SETTINGS',
     'Daftar produk yang Anda simpan': 'Your saved products',
@@ -104,6 +176,7 @@ class AppLocalizations {
     'Produk tidak ditemukan. Coba ubah kata kunci atau filter.':
         'No products found. Try changing your search or filters.',
     'Muat produk lainnya': 'Load more products',
+    'Muat riwayat lainnya': 'Load more history',
     'Harga tidak tersedia': 'Price unavailable',
     'Analisis dengan ML': 'Analyze with ML',
     'Cari Produk Lain': 'Find Another Product',
@@ -112,6 +185,7 @@ class AppLocalizations {
     'Hapus': 'Delete',
     'Batal': 'Cancel',
     'Coba Lagi': 'Try Again',
+    'Pindai Ulang': 'Scan Again',
     'Filter': 'Filters',
     'Mengandung bahan': 'Contains ingredients',
     'Tambah bahan yang dicari': 'Add ingredients to include',
@@ -168,6 +242,7 @@ class AppLocalizations {
     'Tambahkan nama agar mudah ditemukan di riwayat. Kamu juga bisa melewatinya.':
         'Add a name to find it easily in your history, or skip this step.',
     'Nama produk': 'Product name',
+    'Nama produk wajib diisi.': 'Product name is required.',
     'Contoh: Hydrating Serum': 'Example: Hydrating Serum',
     'Lanjutkan Analisis': 'Continue Analysis',
     'Tips memindai': 'Scanning tips',
@@ -251,18 +326,29 @@ class AppLocalizations {
     'Kebijakan & Data': 'POLICY & DATA',
     'Kebijakan privasi': 'Privacy policy',
     'Cara kami mengelola datamu': 'How we handle your data',
-    'SkinMatch menyimpan data profil kulit, riwayat pemindaian, dan ulasan pada akun Anda. Data profil digunakan untuk menyesuaikan analisis, sementara riwayat dan ulasan ditampilkan kembali di aplikasi. Penghapusan seluruh riwayat atau akun belum didukung.': 'SkinMatch stores your skin profile, scan history, and reviews with your account. Profile data is used to tailor analysis, while history and reviews are shown in the app. Deleting all history or your account is not supported yet.',
+    'SkinMatch menyimpan data profil kulit, riwayat pemindaian, ulasan, dan produk tersimpan pada akun Anda. Anda dapat menghapus riwayat scan yang tidak disimpan atau menghapus akun beserta seluruh datanya melalui halaman ini.': 'SkinMatch stores your skin profile, scan history, reviews, and saved products with your account. You can delete unsaved scan history or delete your account and all its data from this page.',
     'Hapus riwayat scan': 'Delete scan history',
+    'Hapus riwayat scan?': 'Delete scan history?',
+    'Riwayat scan yang tidak disimpan akan dihapus permanen beserta ulasannya. Produk tersimpan dan analisis katalog akan tetap ada.': 'Unsaved scan history and its reviews will be permanently deleted. Saved products and catalog analyses will remain.',
+    'Hapus riwayat': 'Delete history',
+    'Riwayat berhasil dihapus': 'History deleted',
+    'scan dihapus': 'scans deleted',
+    'produk tersimpan dipertahankan': 'saved products retained',
+    'Riwayat dihapus, tetapi sebagian gambar gagal dibersihkan. Hubungi dukungan.': 'History was deleted, but some images could not be removed. Contact support.',
     'Memuat riwayat scan...': 'Loading scan history...',
     'Riwayat scan tidak dapat dimuat': 'Could not load scan history',
-    'Penghapusan seluruh riwayat scan belum didukung di aplikasi. Tidak ada data yang dihapus.':
-        'Deleting all scan history is not supported yet. No data was deleted.',
     'Zona berbahaya': 'DANGER ZONE',
     'Hapus akun': 'Delete account',
-    'Penghapusan akun, profil, riwayat, dan ulasan secara permanen belum tersedia di aplikasi.': 'Permanent deletion of your account, profile, history, and reviews is not available in the app yet.',
+    'Hapus akun secara permanen?': 'Permanently delete account?',
+    'Akun, profil, semua riwayat scan, ulasan, dan produk tersimpan akan dihapus. Tindakan ini tidak dapat dibatalkan. Masukkan kata sandi untuk melanjutkan.': 'Your account, profile, all scan history, reviews, and saved products will be deleted. This cannot be undone. Enter your password to continue.',
+    'Hapus permanen akun, profil, riwayat, ulasan, dan produk tersimpan.': 'Permanently delete your account, profile, history, reviews, and saved products.',
+    'Menghapus akun...': 'Deleting account...',
     'Hapus Akun Saya': 'Delete My Account',
-    'Penghapusan akun dan data belum tersedia di aplikasi. Tidak ada data yang dihapus.':
-        'Account and data deletion is not supported yet. No data was deleted.',
+    'Akun dan semua data berhasil dihapus.':
+        'Account and all data deleted successfully.',
+    'Akun dihapus, tetapi sebagian gambar gagal dibersihkan. Hubungi dukungan.': 'Account was deleted, but some images could not be removed. Contact support.',
+    'Tidak dapat mengakses penyimpanan aman.':
+        'Could not access secure storage.',
     'Profil kulit dan riwayat pemindaian ditautkan ke akun untuk mendukung analisis dan akses riwayat.': 'Your skin profile and scan history are linked to your account to support analysis and let you access your history.',
     'Bantuan & Tentang': 'Help & About',
     'Bantuan, panduan, dan informasi aplikasi':
@@ -340,8 +426,10 @@ class AppLocalizations {
     'Kering': 'Dry',
     'Berminyak': 'Oily',
     'Sensitif': 'Sensitive',
-    'Wanita': 'Woman',
-    'Pria': 'Man',
+    'Female': 'Female',
+    'Male': 'Male',
+    'Wanita': 'Female',
+    'Pria': 'Male',
     'Kulit': 'Skin',
     'Beranda': 'Home',
     'Cari': 'Search',
@@ -408,6 +496,9 @@ class AppLocalizations {
     'Kunci': 'Key',
     'Perhatian': 'Caution',
     'BELUM DIKETAHUI': 'UNKNOWN',
+    'Informasi tentang bahan ini belum cukup untuk menilai pengaruhnya pada kulit. '
+            'Artinya, sistem belum dapat menyimpulkan apakah bahan ini aman atau berisiko.':
+        'There is not enough information to assess this ingredient’s effect on skin. The system cannot determine whether it is safe or risky.',
     'Komposisi bahan kurang selaras dengan tipe kulit Anda.':
         'The ingredient formula may not align with your skin type.',
     'Simpan': 'Save',
@@ -427,6 +518,7 @@ class AppLocalizations {
         'More personalized skincare analysis',
     'Selesai': 'Done',
     'Tidak Cocok': 'Not Suitable',
+    'Perlu Perhatian': 'Needs Attention',
     'Cocok': 'Suitable',
     'LANGKAH': 'STEP',
     'DARI': 'OF',
@@ -462,14 +554,14 @@ class AppLocalizations {
     'AMAN': 'SAFE',
     'PERHATIAN': 'CAUTION',
     'IRITAN': 'IRRITANT',
-    'Sebum Seimbang, hidrasi optimum 70–85%':
-        'Balanced sebum, optimal hydration 70–85%',
-    'Defisit lipid, rentan bersisik & kencang':
-        'Low lipids; prone to flaking and tightness',
-    'Hiper-sebum, kilap dalam 2 jam, pori besar':
-        'Excess sebum, shine within 2 hours, enlarged pores',
-    'Epidermis tipis, mudah memerah & perih':
-        'Thin epidermis, prone to redness and stinging',
+    'Terasa nyaman, tidak terlalu kering atau berminyak.':
+        'Feels comfortable—not too dry or oily.',
+    'Sering terasa kering atau tertarik, kadang tampak bersisik.':
+        'Often feels dry or tight and may look flaky.',
+    'Wajah cepat mengilap, terutama di dahi, hidung, dan dagu.':
+        'Gets shiny quickly, especially on the forehead, nose, and chin.',
+    'Mudah merah, gatal, atau perih saat terkena produk tertentu.':
+        'Easily gets red, itchy, or stings when using certain products.',
     'Email wajib diisi': 'Email is required',
     'Format email tidak valid': 'Invalid email format',
     'Email atau No. Handphone wajib diisi': 'Email or phone number is required',

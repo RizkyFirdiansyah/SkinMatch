@@ -520,6 +520,7 @@ class _ProductNamePromptSheet extends StatefulWidget {
 
 class _ProductNamePromptSheetState extends State<_ProductNamePromptSheet> {
   final _nameController = TextEditingController();
+  String? _nameError;
 
   @override
   void dispose() {
@@ -574,8 +575,14 @@ class _ProductNamePromptSheetState extends State<_ProductNamePromptSheet> {
                 labelText: context.tr('Nama produk'),
                 hintText: context.tr('Contoh: Hydrating Serum'),
                 prefixIcon: const Icon(Icons.sell_outlined),
+                errorText: _nameError,
                 counterText: '',
               ),
+              onChanged: (value) {
+                if (value.trim().isNotEmpty && _nameError != null) {
+                  setState(() => _nameError = null);
+                }
+              },
             ),
             const SizedBox(height: 12),
             Row(
@@ -590,14 +597,21 @@ class _ProductNamePromptSheetState extends State<_ProductNamePromptSheet> {
                 const SizedBox(width: 8),
                 Expanded(
                   flex: 2,
-                  child: FilledButton.icon(
+                  child: FilledButton(
                     key: const Key('scanner-continue-analysis'),
                     onPressed: () {
                       final name = _nameController.text.trim();
-                      Navigator.pop(context, name.isEmpty ? null : name);
+                      if (name.isEmpty) {
+                        setState(
+                          () => _nameError = context.tr(
+                            'Nama produk wajib diisi.',
+                          ),
+                        );
+                        return;
+                      }
+                      Navigator.pop(context, name);
                     },
-                    icon: const Icon(Icons.auto_awesome_outlined),
-                    label: Text(context.tr('Lanjutkan Analisis')),
+                    child: Text(context.tr('Lanjutkan Analisis')),
                   ),
                 ),
               ],

@@ -7,6 +7,7 @@ Run:
 """
 import argparse
 import csv
+import re
 from pathlib import Path
 
 from app.database import SessionLocal
@@ -19,6 +20,22 @@ FIELDS = ("description", "ingredients_text", "image_url", "bpom_number", "price"
 def clean(value):
     value = (value or "").strip()
     return value or None
+
+
+def price_from_description(description):
+    """Ambil perkiraan harga dari deskripsi bila kolom price kosong.
+
+    Deskripsi katalog berisi rentang seperti "Rp 113.000-Rp 123.000". Harga
+    yang dipakai adalah nilai tengah agar pengurutan dan filter harga tetap
+    berfungsi meskipun kolom price di CSV belum diisi.
+    """
+    prices = [
+        int(match.replace(".", ""))
+        for match in re.findall(r"Rp\s*([\d.]+)", description or "")
+    ]
+    if not prices:
+        return None
+    return round((min(prices) + max(prices)) / 2, 2)
 
 
 def import_products_from_csv(csv_path="data/products.csv", dry_run=False, update=False):
@@ -52,12 +69,19 @@ def import_products_from_csv(csv_path="data/products.csv", dry_run=False, update
                     db.flush()
                     print(f"  kategori baru: {category.name}")
 
+                description = clean(row.get("description"))
+                price_text = clean(row.get("price"))
+                price = (
+                    float(price_text)
+                    if price_text
+                    else price_from_description(description)
+                )
                 values = {
-                    "description": clean(row.get("description")),
+                    "description": description,
                     "ingredients_text": clean(row.get("ingredients_text")),
                     "image_url": clean(row.get("image_url")),
                     "bpom_number": clean(row.get("bpom_number")),
-                    "price": float(row["price"]) if clean(row.get("price")) else None,
+                    "price": price,
                 }
                 if not values["ingredients_text"]:
                     print(f"  ingredients_text kosong: {brand} - {name}")

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
@@ -8,11 +9,19 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 
-class PrivacyDataScreen extends ConsumerWidget {
+class PrivacyDataScreen extends ConsumerStatefulWidget {
   const PrivacyDataScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PrivacyDataScreen> createState() => _PrivacyDataScreenState();
+}
+
+class _PrivacyDataScreenState extends ConsumerState<PrivacyDataScreen> {
+  bool _isDeletingHistory = false;
+  bool _isDeletingAccount = false;
+
+  @override
+  Widget build(BuildContext context) {
     final history = ref.watch(scanHistoryProvider);
 
     return Scaffold(
@@ -72,7 +81,7 @@ class PrivacyDataScreen extends ConsumerWidget {
                   context,
                   title: context.tr('Kebijakan privasi'),
                   message: context.tr(
-                    'SkinMatch menyimpan data profil kulit, riwayat pemindaian, dan ulasan pada akun Anda. Data profil digunakan untuk menyesuaikan analisis, sementara riwayat dan ulasan ditampilkan kembali di aplikasi. Penghapusan seluruh riwayat atau akun belum didukung.',
+                    'SkinMatch menyimpan data profil kulit, riwayat pemindaian, ulasan, dan produk tersimpan pada akun Anda. Anda dapat menghapus riwayat scan yang tidak disimpan atau menghapus akun beserta seluruh datanya melalui halaman ini.',
                   ),
                 ),
               ),
@@ -84,15 +93,10 @@ class PrivacyDataScreen extends ConsumerWidget {
                   data: (items) =>
                       '${items.length} ${context.tr('produk dipindai')}',
                   loading: () => context.tr('Memuat riwayat scan...'),
-                  error: (_, _) => context.tr('Riwayat scan tidak dapat dimuat'),
+                  error: (_, _) =>
+                      context.tr('Riwayat scan tidak dapat dimuat'),
                 ),
-                onTap: () => _showMessage(
-                  context,
-                  title: context.tr('Hapus riwayat scan'),
-                  message: context.tr(
-                    'Penghapusan seluruh riwayat scan belum didukung di aplikasi. Tidak ada data yang dihapus.',
-                  ),
-                ),
+                onTap: _isDeletingHistory ? null : _confirmDeleteHistory,
               ),
             ],
           ),
@@ -103,17 +107,112 @@ class PrivacyDataScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           _DangerZoneCard(
-            onDelete: () => _showMessage(
-              context,
-              title: context.tr('Hapus akun'),
-              message: context.tr(
-                'Penghapusan akun dan data belum tersedia di aplikasi. Tidak ada data yang dihapus.',
-              ),
-            ),
+            isDeleting: _isDeletingAccount,
+            onDelete: _isDeletingAccount ? null : _confirmDeleteAccount,
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _confirmDeleteHistory() async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.tr('Hapus riwayat scan?')),
+        content: Text(
+          context.tr(
+            'Riwayat scan yang tidak disimpan akan dihapus permanen beserta ulasannya. Produk tersimpan dan analisis katalog akan tetap ada.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(context.tr('Batal')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(context.tr('Hapus riwayat')),
+          ),
+        ],
+      ),
+    );
+    if (shouldDelete != true || !mounted) return;
+
+    setState(() => _isDeletingHistory = true);
+    try {
+      final result = await ref.read(apiClientProvider).deleteScanHistory();
+      ref
+        ..invalidate(scanHistoryProvider)
+        ..invalidate(savedProductsProvider);
+      if (!mounted) return;
+
+      final message = result.imageCleanupFailures == 0
+          ? '${context.tr('Riwayat berhasil dihapus')}. '
+                '${result.deletedScans} ${context.tr('scan dihapus')}; '
+                '${result.retainedSavedScans} ${context.tr('produk tersimpan dipertahankan')}.'
+          : context.tr(
+              'Riwayat dihapus, tetapi sebagian gambar gagal dibersihkan. Hubungi dukungan.',
+            );
+      _showSnackbar(context, message);
+    } on ApiException catch (error) {
+      if (mounted) _showSnackbar(context, error.message);
+    } on PlatformException catch (error) {
+      if (mounted) {
+        _showSnackbar(
+          context,
+          error.message ??
+              context.tr('Tidak dapat mengakses penyimpanan aman.'),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isDeletingHistory = false);
+    }
+  }
+
+  Future<void> _confirmDeleteAccount() async {
+    final password = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => const _DeleteAccountDialog(),
+    );
+    if (password == null || !mounted) return;
+
+    setState(() => _isDeletingAccount = true);
+    try {
+      final cleanupFailures = await ref
+          .read(apiClientProvider)
+          .deleteAccount(password: password);
+      ref
+        ..invalidate(scanHistoryProvider)
+        ..invalidate(savedProductsProvider);
+      if (!mounted) return;
+
+      context.go(AppRoutes.auth);
+      final message = cleanupFailures == 0
+          ? context.tr('Akun dan semua data berhasil dihapus.')
+          : context.tr(
+              'Akun dihapus, tetapi sebagian gambar gagal dibersihkan. Hubungi dukungan.',
+            );
+      _showSnackbar(context, message);
+    } on ApiException catch (error) {
+      if (mounted) _showSnackbar(context, error.message);
+    } on PlatformException catch (error) {
+      if (mounted) {
+        _showSnackbar(
+          context,
+          error.message ??
+              context.tr('Tidak dapat mengakses penyimpanan aman.'),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isDeletingAccount = false);
+    }
+  }
+
+  void _showSnackbar(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _showMessage(
@@ -167,7 +266,7 @@ class _PrivacyActionRow extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -221,9 +320,10 @@ class _PrivacyActionRow extends StatelessWidget {
 }
 
 class _DangerZoneCard extends StatelessWidget {
-  const _DangerZoneCard({required this.onDelete});
+  const _DangerZoneCard({required this.isDeleting, required this.onDelete});
 
-  final VoidCallback onDelete;
+  final bool isDeleting;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -269,7 +369,7 @@ class _DangerZoneCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       context.tr(
-                        'Penghapusan akun, profil, riwayat, dan ulasan secara permanen belum tersedia di aplikasi.',
+                        'Hapus permanen akun, profil, riwayat, ulasan, dan produk tersimpan.',
                       ),
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textSecondary,
@@ -293,11 +393,83 @@ class _DangerZoneCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(28),
                 ),
               ),
-              child: Text(context.tr('Hapus Akun Saya')),
+              child: Text(
+                context.tr(
+                  isDeleting ? 'Menghapus akun...' : 'Hapus Akun Saya',
+                ),
+              ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(context.tr('Hapus akun secara permanen?')),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.tr(
+                'Akun, profil, semua riwayat scan, ulasan, dan produk tersimpan akan dihapus. Tindakan ini tidak dapat dibatalkan. Masukkan kata sandi untuk melanjutkan.',
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _passwordController,
+              autofocus: true,
+              obscureText: true,
+              decoration: InputDecoration(
+                labelText: context.tr('Kata sandi'),
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (value) {
+                if (value.isNotEmpty) {
+                  Navigator.of(context).pop(value);
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(context.tr('Batal')),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.statusDanger,
+          ),
+          onPressed: _passwordController.text.isEmpty
+              ? null
+              : () => Navigator.of(context).pop(_passwordController.text),
+          child: Text(context.tr('Hapus akun')),
+        ),
+      ],
     );
   }
 }

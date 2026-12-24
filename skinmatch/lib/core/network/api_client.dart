@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show SocketException;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +30,29 @@ class ScanProcessingException implements Exception {
 
   @override
   String toString() => 'Analisis masih berjalan.';
+}
+
+/// Gambar tidak memuat daftar bahan INCI. Bukan kegagalan sistem: pengguna
+/// perlu memindai ulang pada bagian komposisi produk.
+class ScanInvalidException implements Exception {
+  const ScanInvalidException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+class ScanHistoryDeletionResult {
+  const ScanHistoryDeletionResult({
+    required this.deletedScans,
+    required this.retainedSavedScans,
+    required this.imageCleanupFailures,
+  });
+
+  final int deletedScans;
+  final int retainedSavedScans;
+  final int imageCleanupFailures;
 }
 
 final apiClientProvider = Provider<ApiClient>((ref) {
@@ -133,12 +157,16 @@ class ApiClient {
     try {
       final streamed = await _client
           .send(request)
-          .timeout(const Duration(seconds: 30));
+          .timeout(const Duration(seconds: 10));
       final response = await http.Response.fromStream(streamed);
       return _decodeResponse(response);
+    } on SocketException {
+      throw const ApiException(
+        'Gagal terhubung ke server. Periksa koneksi internet Anda.',
+      );
     } on http.ClientException {
       throw const ApiException(
-        'Koneksi ke server gagal. Pastikan backend sedang berjalan.',
+        'Gagal terhubung ke server. Periksa koneksi internet Anda.',
       );
     } on TimeoutException {
       throw const ApiException('Server terlalu lama merespons. Coba lagi.');
@@ -336,18 +364,22 @@ class ApiClient {
     try {
       final response = await _client
           .get(uri, headers: await _headers())
-          .timeout(const Duration(seconds: 30));
+          .timeout(const Duration(seconds: 10));
       return _decodeResponse(response);
+    } on SocketException {
+      throw const ApiException(
+        'Gagal terhubung ke server. Periksa koneksi internet Anda.',
+      );
     } on http.ClientException {
       throw const ApiException(
-        'Koneksi ke server gagal. Pastikan backend sedang berjalan.',
+        'Gagal terhubung ke server. Periksa koneksi internet Anda.',
       );
     } on TimeoutException {
       throw const ApiException('Server terlalu lama merespons. Coba lagi.');
     }
   }
 
-  Future<Map<String, dynamic>> updateProfile({
+  Future<Map<String, dynamic>> completeProfileSetup({
     required String name,
     required String skinType,
     required String ageRange,
@@ -363,6 +395,18 @@ class ApiClient {
         'age_range': ageRange,
         'biological_sex': biologicalSex,
       },
+    );
+    return _responseData(response);
+  }
+
+  Future<Map<String, dynamic>> updateSkinType({
+    required String skinType,
+  }) async {
+    final response = await _request(
+      'PUT',
+      '/api/profile',
+      authenticated: true,
+      body: {'skin_type': skinType},
     );
     return _responseData(response);
   }
@@ -401,9 +445,13 @@ class ApiClient {
           .timeout(const Duration(seconds: 60));
       final response = await http.Response.fromStream(streamed);
       return _responseData(_decodeResponse(response));
+    } on SocketException {
+      throw const ApiException(
+        'Gagal terhubung ke server. Periksa koneksi internet Anda.',
+      );
     } on http.ClientException {
       throw const ApiException(
-        'Koneksi ke server gagal. Pastikan backend sedang berjalan.',
+        'Gagal terhubung ke server. Periksa koneksi internet Anda.',
       );
     } on TimeoutException {
       throw const ApiException('Unggah gambar terlalu lama. Coba lagi.');
@@ -449,6 +497,49 @@ class ApiClient {
       }
       return _historyItem(scan);
     }).toList();
+  }
+
+  Future<ScanHistoryDeletionResult> deleteScanHistory() async {
+    final response = await _request(
+      'DELETE',
+      '/api/scans/history',
+      authenticated: true,
+    );
+    final data = _responseData(response);
+    final deletedScans = data['deleted_scans'];
+    final retainedSavedScans = data['retained_saved_scans'];
+    final imageCleanupFailures = data['image_cleanup_failures'];
+    if (deletedScans is! num ||
+        retainedSavedScans is! num ||
+        imageCleanupFailures is! num) {
+      throw const ApiException(
+        'Ringkasan penghapusan riwayat dari server tidak valid.',
+      );
+    }
+    return ScanHistoryDeletionResult(
+      deletedScans: deletedScans.toInt(),
+      retainedSavedScans: retainedSavedScans.toInt(),
+      imageCleanupFailures: imageCleanupFailures.toInt(),
+    );
+  }
+
+  Future<int> deleteAccount({required String password}) async {
+    final response = await _request(
+      'DELETE',
+      '/api/auth/account',
+      authenticated: true,
+      body: {'password': password},
+    );
+    final data = _responseData(response);
+    final deleted = data['deleted'];
+    final imageCleanupFailures = data['image_cleanup_failures'];
+    if (deleted != true || imageCleanupFailures is! num) {
+      throw const ApiException(
+        'Konfirmasi penghapusan akun dari server tidak valid.',
+      );
+    }
+    await logout();
+    return imageCleanupFailures.toInt();
   }
 
   Future<List<SavedProductItem>> getSavedProducts() async {
@@ -533,7 +624,7 @@ class ApiClient {
       review = ProductReview(
         rating: rating.toDouble(),
         userNotes: rawReview['comment']?.toString() ?? '',
-        confirmedMatch: verdict == 'Cocok',
+        confirmedMatch: verdict.trim().toLowerCase() == 'cocok',
         reviewedAt: reviewedAt,
       );
     }
@@ -579,7 +670,7 @@ class ApiClient {
       authenticated: true,
       body: {
         'rating': rating,
-        'verdict': cocok ? 'Cocok' : 'Tidak Cocok',
+        'verdict': cocok ? 'cocok' : 'tidak_cocok',
         'comment': comment.trim().isEmpty ? null : comment.trim(),
       },
     );
@@ -599,6 +690,15 @@ class ApiClient {
     if (scanStatus == 'processing') {
       throw const ScanProcessingException();
     }
+    // Server menolak gambar yang tidak memuat daftar bahan INCI. Baris ini
+    // tidak masuk riwayat, jadi jangan diteruskan ke parsing klasifikasi.
+    if (scanStatus == 'invalid') {
+      throw ScanInvalidException(
+        data['message']?.toString() ??
+            'Daftar bahan INCI tidak ditemukan pada gambar. Silakan pindai '
+                'ulang pada bagian komposisi produk.',
+      );
+    }
     if (scanStatus == 'failed') {
       debugPrint('Analisis scan $scanId gagal: ${data['error']}');
       throw const ApiException('Analisis gambar gagal. Silakan pindai ulang.');
@@ -609,7 +709,6 @@ class ApiClient {
       throw const ApiException('Data klasifikasi pada hasil scan tidak valid.');
     }
     final classification = rawClassification;
-    final ocr = _asMap(data['ocr_result']);
     final analysis = _asMap(classification['ingredients_analysis']);
     final ingredients = <IngredientItem>[];
     for (final category in IngredientSafetyCategory.values) {
@@ -641,28 +740,27 @@ class ApiClient {
       }
     }
     if (ingredients.isEmpty) {
-      final rawText = ocr['raw_text']?.toString() ?? '';
-      ingredients.addAll(
-        rawText
-            .split(',')
-            .map((name) => name.trim())
-            .where((name) => name.isNotEmpty)
-            .map(
-              (name) => IngredientItem(
-                id: name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-'),
-                inciName: name,
-                cleanName: name,
-                category: IngredientSafetyCategory.unknown,
-                comedogenicRating: 0,
-                irritancyRating: 0,
-                functionDescription: 'Belum dievaluasi oleh model analisis.',
-              ),
-            ),
+      // Server hanya mengirim status `ready` bila daftar bahan lolos validasi,
+      // sehingga tidak ada alasan menampilkan potongan `raw_text` sebagai
+      // bahan. Teks acak di sini justru menyesatkan pengguna.
+      debugPrint(
+        'Scan $scanId tidak membawa bahan yang dikenali pada klasifikasi.',
       );
     }
 
-    final result = _suitabilityVerdict(classification['result']);
+    final result = _suitabilityVerdict(
+      classification['result'],
+      band: classification['band']?.toString(),
+    );
     final warnings = classification['warnings'];
+    final visibleWarnings = warnings is List
+        ? warnings
+              .map((w) => w.toString())
+              .where(
+                (w) => w.isNotEmpty && w != 'Analisis memakai komposisi bahan dari data katalog produk.',
+              )
+              .toList()
+        : const <String>[];
     return ScanAnalysisResult(
       scanId: data['scan_id']?.toString() ?? scanId,
       userId: data['user_id']?.toString() ?? '',
@@ -673,8 +771,8 @@ class ApiClient {
       verdict: result,
       comedogenicScale: 'Belum tersedia',
       formulaPh: 'Belum tersedia',
-      keyWarning: warnings is List && warnings.isNotEmpty
-          ? warnings.join(', ')
+      keyWarning: visibleWarnings.isNotEmpty
+          ? visibleWarnings.join(', ')
           : null,
       routineRecommendation:
           classification['recommendations']?.toString() ??
@@ -686,10 +784,15 @@ class ApiClient {
     );
   }
 
-  SuitabilityVerdict _suitabilityVerdict(dynamic value) {
+  SuitabilityVerdict _suitabilityVerdict(dynamic value, {String? band}) {
+    final normalizedBand = band?.trim().toLowerCase();
     return switch (value?.toString().trim().toLowerCase()) {
+      'cocok' when normalizedBand == 'perlu_perhatian' =>
+        SuitabilityVerdict.perluPerhatian,
       'cocok' => SuitabilityVerdict.cocok,
-      'tidak cocok' => SuitabilityVerdict.tidakCocok,
+      'sangat_tidak_cocok' || 'sangat tidak dianjurkan' =>
+        SuitabilityVerdict.sangatTidakCocok,
+      'tidak_cocok' || 'tidak cocok' => SuitabilityVerdict.tidakCocok,
       _ => throw const ApiException(
         'Hasil kecocokan produk dari server tidak valid.',
       ),
@@ -708,7 +811,19 @@ class ApiClient {
   String? _absoluteUrl(String? path) {
     if (path == null || path.isEmpty) return null;
     final uri = Uri.tryParse(path);
-    if (uri?.hasScheme == true) return path;
+    if (uri?.hasScheme == true) {
+      // URL absolut yang tersimpan dengan host loopback (mis. hasil seeding di
+      // komputer pengembang) tidak terjangkau dari perangkat fisik. Arahkan
+      // ulang ke host backend yang sedang dipakai aplikasi.
+      const loopbackHosts = {'localhost', '127.0.0.1', '10.0.2.2'};
+      final base = Uri.parse(baseUrl);
+      if (loopbackHosts.contains(uri!.host) && uri.host != base.host) {
+        final normalized = uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
+        return _uri(normalized.startsWith('/') ? normalized : '/$normalized')
+            .toString();
+      }
+      return path;
+    }
     return _uri(path.startsWith('/') ? path : '/$path').toString();
   }
 
@@ -730,34 +845,44 @@ final scanHistoryProvider = FutureProvider<List<ProductHistoryItem>>((ref) {
 /// sampai server menyatakan hasil siap. Selama menunggu, provider tetap berada
 /// di state `loading` sehingga layar hasil cukup menampilkan indikator proses
 /// tanpa perlu timer sendiri.
-final scanDetailProvider =
-    FutureProvider.autoDispose.family<ScanAnalysisResult, String>(
-  (ref, scanId) async {
-    final client = ref.watch(apiClientProvider);
+final scanDetailProvider = FutureProvider.autoDispose
+    .family<ScanAnalysisResult, String>((ref, scanId) async {
+      final client = ref.watch(apiClientProvider);
 
-    var disposed = false;
-    ref.onDispose(() => disposed = true);
+      var disposed = false;
+      ref.onDispose(() => disposed = true);
 
-    const interval = Duration(milliseconds: 800);
-    // ~60 detik: cukup untuk OCR pada perangkat lambat, tetapi tidak
-    // menggantung selamanya bila worker gagal tanpa memperbarui status.
-    const maxAttempts = 75;
+      const interval = Duration(milliseconds: 250);
+      // ~60 detik: cukup untuk OCR pada perangkat lambat, tetapi tidak
+      // menggantung selamanya bila worker gagal tanpa memperbarui status.
+      const maxAttempts = 240;
+      // Koneksi HP bisa putus sesaat saat polling; jangan langsung menyerah.
+      const maxNetworkFailures = 3;
+      var networkFailures = 0;
 
-    for (var attempt = 0; attempt < maxAttempts; attempt++) {
-      if (disposed) throw const ScanProcessingException();
-      try {
-        return await client.getScanDetail(scanId);
-      } on ScanProcessingException {
-        if (attempt + 1 >= maxAttempts) break;
-        await Future<void>.delayed(interval);
+      for (var attempt = 0; attempt < maxAttempts; attempt++) {
+        if (disposed) throw const ScanProcessingException();
+        try {
+          return await client.getScanDetail(scanId);
+        } on ScanProcessingException {
+          networkFailures = 0;
+          if (attempt + 1 >= maxAttempts) break;
+          await Future<void>.delayed(interval);
+        } on ApiException catch (error) {
+          // statusCode null = gagal koneksi, bukan balasan HTTP dari server.
+          if (error.statusCode != null ||
+              networkFailures + 1 >= maxNetworkFailures) {
+            rethrow;
+          }
+          networkFailures++;
+          await Future<void>.delayed(interval);
+        }
       }
-    }
 
-    throw const ApiException(
-      'Analisis memakan waktu terlalu lama. Silakan coba lagi.',
-    );
-  },
-);
+      throw const ApiException(
+        'Analisis memakan waktu terlalu lama. Silakan coba lagi.',
+      );
+    });
 final savedProductsProvider =
     FutureProvider.autoDispose<List<SavedProductItem>>((ref) {
       return ref.watch(apiClientProvider).getSavedProducts();

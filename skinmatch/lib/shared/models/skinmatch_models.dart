@@ -4,15 +4,39 @@
 // ── Skin Profile ──────────────────────────────────────────────────────────────
 
 enum BiologicalSkinType {
-  normal('NORMAL', 'Normal', 'Sebum Seimbang, hidrasi optimum 70–85%'),
-  dry('DRY', 'Kering', 'Defisit lipid, rentan bersisik & kencang'),
-  oily('OILY', 'Berminyak', 'Hiper-sebum, kilap dalam 2 jam, pori besar'),
-  sensitive('SENSITIVE', 'Sensitif', 'Epidermis tipis, mudah memerah & perih');
+  normal(
+    'normal',
+    'Normal',
+    'Terasa nyaman, tidak terlalu kering atau berminyak.',
+  ),
+  dry(
+    'kering',
+    'Kering',
+    'Sering terasa kering atau tertarik, kadang tampak bersisik.',
+  ),
+  oily(
+    'berminyak',
+    'Berminyak',
+    'Wajah cepat mengilap, terutama di dahi, hidung, dan dagu.',
+  ),
+  sensitive(
+    'sensitif',
+    'Sensitif',
+    'Mudah merah, gatal, atau perih saat terkena produk tertentu.',
+  );
 
   const BiologicalSkinType(this.code, this.label, this.description);
   final String code;
   final String label;
   final String description;
+}
+
+BiologicalSkinType? biologicalSkinTypeFromCode(String? code) {
+  final normalized = code?.trim().toLowerCase();
+  for (final value in BiologicalSkinType.values) {
+    if (value.code == normalized) return value;
+  }
+  return null;
 }
 
 enum AgeRange {
@@ -26,12 +50,20 @@ enum AgeRange {
 }
 
 enum BiologicalSex {
-  female('FEMALE', 'Wanita'),
-  male('MALE', 'Pria');
+  female('female', 'Wanita'),
+  male('male', 'Pria');
 
   const BiologicalSex(this.code, this.label);
   final String code;
   final String label;
+}
+
+BiologicalSex? biologicalSexFromCode(String? code) {
+  final normalized = code?.trim().toLowerCase();
+  for (final value in BiologicalSex.values) {
+    if (value.code == normalized) return value;
+  }
+  return null;
 }
 
 class SkinCondition {
@@ -169,12 +201,19 @@ class IngredientItem {
 
 enum SuitabilityVerdict {
   cocok('Cocok'),
-  tidakCocok('Tidak Cocok');
+  perluPerhatian('Perlu Perhatian'),
+  tidakCocok('Tidak Cocok'),
+  sangatTidakCocok('Sangat Tidak Dianjurkan');
 
   const SuitabilityVerdict(this.label);
   final String label;
 
-  bool get isSuitable => this == SuitabilityVerdict.cocok;
+  /// Band "perlu perhatian" tetap dihitung cocok untuk filter riwayat agar
+  /// sesuai kontrak biner backend (`result: "cocok"`), tetapi label yang
+  /// ditampilkan mengikuti band threshold yang sebenarnya.
+  bool get isSuitable =>
+      this == SuitabilityVerdict.cocok ||
+      this == SuitabilityVerdict.perluPerhatian;
 }
 
 class ScanAnalysisResult {

@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/constants/verdict_style.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../shared/models/skinmatch_models.dart';
+import '../../../shared/widgets/product_image.dart';
 
 final homeProfileProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
   ref,
@@ -28,7 +30,9 @@ class HomeScreen extends ConsumerWidget {
         ? 'Pengguna'
         : userName.split(RegExp(r'\s+')).first;
     final ageRange = profile.asData?.value['age_range']?.toString();
-    final skinType = profile.asData?.value['skin_type']?.toString();
+    final rawSkinType = profile.asData?.value['skin_type']?.toString();
+    final skinType =
+        biologicalSkinTypeFromCode(rawSkinType)?.label ?? rawSkinType;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSoft,
@@ -59,7 +63,11 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 14),
               profile.when(
                 data: (data) => _ProfileSummary(
-                  skinType: data['skin_type']?.toString(),
+                  skinType:
+                      biologicalSkinTypeFromCode(
+                        data['skin_type']?.toString(),
+                      )?.label ??
+                      data['skin_type']?.toString(),
                   ageRange: data['age_range']?.toString(),
                 ),
                 loading: () => const _LoadingCard(height: 84),
@@ -147,8 +155,8 @@ class _HomeHeader extends ConsumerWidget {
           ),
           onSelected: (action) async {
             switch (action) {
-              case _ProfileMenuAction.editProfile:
-                context.go(AppRoutes.editProfile);
+              case _ProfileMenuAction.profile:
+                context.go(AppRoutes.profile);
               case _ProfileMenuAction.logout:
                 await _logout(context, ref);
             }
@@ -192,10 +200,10 @@ class _HomeHeader extends ConsumerWidget {
             ),
             const PopupMenuDivider(),
             PopupMenuItem<_ProfileMenuAction>(
-              value: _ProfileMenuAction.editProfile,
+              value: _ProfileMenuAction.profile,
               child: _ProfileMenuLabel(
-                icon: Icons.edit_outlined,
-                label: context.tr('Edit Profil'),
+                icon: Icons.person_outline_rounded,
+                label: context.tr('Profil'),
               ),
             ),
             const PopupMenuDivider(),
@@ -248,7 +256,7 @@ class _HomeHeader extends ConsumerWidget {
   }
 }
 
-enum _ProfileMenuAction { editProfile, logout }
+enum _ProfileMenuAction { profile, logout }
 
 class _ProfileMenuLabel extends StatelessWidget {
   const _ProfileMenuLabel({
@@ -403,8 +411,8 @@ class _ProfileSummary extends StatelessWidget {
             ),
           ),
           TextButton(
-            onPressed: () => context.go(AppRoutes.editProfile),
-            child: Text(context.tr('Ubah')),
+            onPressed: () => context.go(AppRoutes.profileQuestionnaire),
+            child: Text(context.tr('Ulangi Kuesioner')),
           ),
         ],
       ),
@@ -537,22 +545,14 @@ class _RecentScanTile extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              Container(
+              ProductImage(
+                imageUrl: item.scanResult.imageUrl,
                 width: 44,
                 height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.statusSafeBg,
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Text(
-                  item.scanResult.brand.isEmpty
-                      ? '?'
-                      : item.scanResult.brand[0].toUpperCase(),
-                  style: AppTypography.headingMedium.copyWith(
-                    color: AppColors.primaryAccent,
-                  ),
-                ),
+                borderRadius: BorderRadius.circular(13),
+                backgroundColor: AppColors.statusSafeBg,
+                foregroundColor: AppColors.primaryAccent,
+                fallbackText: item.scanResult.brand,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -591,11 +591,9 @@ class _RecentScanTile extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                item.scanResult.verdict.label,
+                context.tr(item.scanResult.verdict.label),
                 style: AppTypography.labelSmall.copyWith(
-                  color: item.scanResult.verdict.isSuitable
-                      ? AppColors.statusSafe
-                      : AppColors.statusDanger,
+                  color: VerdictStyle.foreground(item.scanResult.verdict),
                 ),
               ),
             ],

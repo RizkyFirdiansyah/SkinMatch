@@ -10,6 +10,9 @@ class LoginRequest(BaseModel):
     email: EmailStr
     password: str
 
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(..., min_length=1)
+
 class AuthResponse(BaseModel):
     status: str
     message: str | None = None
