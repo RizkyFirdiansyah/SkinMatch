@@ -1,0 +1,72 @@
+{
+  "id": "P41",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "Aqua, Isododecane, Glycerin, c15-19 alkane, Niacinamide, Gluconolactone,Salicylic Acid, Arginine HCI, Tocopherol, Coco-Coprylate/Caprate, glycolipids, zea mays oil, sodium chloride, Sodium Lactate, Capric Acid, Sodium Hydroxide, Trisodium EDTA, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Phenoxyethanol, Sodium Benzoate, Cl 61565, Cl 40800.",
+  "ingredients_list": [
+    "aqua",
+    "isododecane",
+    "glycerin",
+    "c15-19 alkane",
+    "niacinamide",
+    "gluconolactone",
+    "salicylic acid",
+    "arginine hci",
+    "tocopherol",
+    "coco-coprylate/caprate",
+    "glycolipids",
+    "zea mays oil",
+    "sodium chloride",
+    "sodium lactate",
+    "capric acid",
+    "sodium hydroxide",
+    "trisodium edta",
+    "bis-ethylhexyloxyphenol methoxyphenyl triazine",
+    "phenoxyethanol",
+    "sodium benzoate",
+    "cl 61565",
+    "cl 40800"
+  ],
+  "source_photo": "G12_glare.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G12_glare.jpg",
+      "condition": "glare",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1511,
+        "height": 1511,
+        "blur": 328.5,
+        "brightness": 138.5,
+        "glare_pct": 0.45
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "/ komposisi: aqua",
+    "isododecane",
+    "lycerin",
+    "c15-19 alkmne",
+    "niacinamide",
+    "gluconolactone",
+    "salicylic acid",
+    "arginine hci",
+    "tocopherol",
+    "coco-coprylate/caprate",
+    "glycolipids zea mays oil",
+    "sodim chloride",
+    "sodium lactate",
+    "caric acid",
+    "sodium hydroxide",
+    "trisodium edta",
+    "bis-ethylhexyloxyphenol methoxyphenyl triazine",
+    "phenoxyethanol",
+    "sodium benzoate",
+    "cl 61565",
+    "cl 40800 bpomri 1to b61338877 exp:09/09/28"
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

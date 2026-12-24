@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SkinMatch gold standard — anotasi per produk",
+  "description": "Satu berkas per produk. Satu daftar bahan dipakai oleh semua foto produk tersebut.",
+  "type": "object",
+  "required": [
+    "id",
+    "product_name",
+    "brand",
+    "ingredients_text",
+    "ingredients_list",
+    "source_photo",
+    "photos"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^P[0-9]{2}$",
+      "description": "Harus sama dengan nama berkas anotasi (P01.json). ID produk TIDAK diturunkan dari nama foto: satu produk bisa punya foto G01_* dan G02_* (lihat groups.json)"
+    },
+    "product_name": { "type": "string", "minLength": 1 },
+    "brand": { "type": "string", "minLength": 1 },
+    "ingredients_text": {
+      "type": "string",
+      "minLength": 20,
+      "description": "Transkripsi dari kemasan yang diperiksa manusia, bukan salinan OCR mentah"
+    },
+    "ingredients_list": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 2 },
+      "description": "Hasil pecah manual, huruf kecil, satu bahan per item"
+    },
+    "source_photo": {
+      "type": "string",
+      "description": "Berkas yang dipakai sebagai sumber transkripsi; harus ada di photos[]"
+    },
+    "photos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["file", "condition", "readability"],
+        "additionalProperties": false,
+        "properties": {
+          "file": { "type": "string" },
+          "condition": {
+            "type": "string",
+            "enum": ["jelas", "redup", "miring", "melengkung", "glare"]
+          },
+          "readability": {
+            "type": "string",
+            "enum": ["penuh", "sebagian", "tidak"],
+            "description": "penuh = seluruh teks terlihat; sebagian = ada bagian tertutup pantulan/bayangan; tidak = tidak terbaca"
+          },
+          "notes": { "type": "string" },
+          "metrics": {
+            "type": "object",
+            "description": "Diisi otomatis oleh scripts/prepare_gold.py"
+          }
+        }
+      }
+    },
+    "notes": { "type": "string" },
+    "finalized_at": {
+      "type": "string",
+      "description": "Diisi otomatis oleh scripts/finalize_annotation.py"
+    },
+    "ingredients_list_asal": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Daftar bahan sebelum diturunkan ulang, disimpan untuk jejak audit"
+    },
+    "exclude_reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Wajib bila status 'excluded'; alasan produk dikeluarkan dari evaluasi"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "final", "excluded"],
+      "description": "draft = di annotations/_draft/; final = acuan evaluasi; excluded = dilewati validator dan evaluate_end_to_end.py"
+    }
+  }
+}

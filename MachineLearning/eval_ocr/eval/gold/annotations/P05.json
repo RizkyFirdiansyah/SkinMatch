@@ -1,0 +1,87 @@
+{
+  "id": "P05",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "Aqua, Cocamidopropyl Betaine, Glycerin, Salicylic Acid, Acrylates Copolymer, Sodium Lauroyl Methylamino, Propionate, Citric Acid, Allantoin, Sodium Benzoate, Potassium Hydroxide, Sodium PCA, Potassium Cocoyl Glycinate, Panthenol, Potassium Cocoate, Mannitol, Microcrystalline Cellulose, Sucrose, Zea Mays (Corn) Starch, Hydroxypropyl Methylcellulose, Mica, Titanium Dioxide, Ectoin.",
+  "ingredients_list": [
+    "aqua",
+    "cocamidopropyl betaine",
+    "glycerin",
+    "salicylic acid",
+    "acrylates copolymer",
+    "sodium lauroyl methylamino",
+    "propionate",
+    "citric acid",
+    "allantoin",
+    "sodium benzoate",
+    "potassium hydroxide",
+    "sodium pca",
+    "potassium cocoyl glycinate",
+    "panthenol",
+    "potassium cocoate",
+    "mannitol",
+    "microcrystalline cellulose",
+    "sucrose",
+    "zea mays (corn) starch",
+    "hydroxypropyl methylcellulose",
+    "mica",
+    "titanium dioxide",
+    "ectoin"
+  ],
+  "source_photo": "G07_glare.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G05_redup.jpg",
+      "condition": "redup",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 2061,
+        "height": 2061,
+        "blur": 48.2,
+        "brightness": 170.0,
+        "glare_pct": 0.75
+      }
+    },
+    {
+      "file": "G07_glare.jpg",
+      "condition": "glare",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 2061,
+        "height": 2061,
+        "blur": 85.7,
+        "brightness": 162.4,
+        "glare_pct": 1.94
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "aqua",
+    "cocamidopropyl betaine",
+    "glycerin",
+    "salicylic acid",
+    "acrylates copolymer",
+    "sodium lauroyl methyicmino",
+    "propionate",
+    "citric acid",
+    "allantoin sodium berzoate",
+    "potassium hydroxide",
+    "sodium pca",
+    "potassium cocoyl glycinate",
+    "panthenol",
+    "potassium coccate",
+    "mannitol",
+    "microcrystalline cellulose",
+    "sucrose",
+    "zea mays (corn) starch",
+    "hydroxypropyl methylcellulose",
+    "mica",
+    "titanium dioxide",
+    "ectoin."
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

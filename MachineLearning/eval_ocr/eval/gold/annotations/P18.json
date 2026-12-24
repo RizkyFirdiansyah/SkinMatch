@@ -1,0 +1,61 @@
+{
+  "id": "P18",
+  "brand": "",
+  "product_name": "",
+  "category": "face",
+  "ingredients_text": "Aqua, Glycerin, Acrylates Copolymer, Betaine, Sodium PCA, Potassium Cocoate, Mannitol, Gluconolactone, Zea Mays (Corn) Starch, Microcrystalline Cellulose, Ethylhexylglycerin, Disodium EDTA, Trisodium Ethylenediamine Disuccinate, Sodium Benzoate, Lactic Acid, Mica, Citric Acid, Citrus Aurantium Dulcis (Orange) Fruit Extract, Hydroxypropyl Starch Phosphate, Tocopheryl Acetate, Leontopodium Alpinum Extract, Malic Acid, Saccharum Officinarum (Sugar Cane) Extract, Tartaric Acid, Potassium Sorbate, Acer Saccharum (Sugar Maple) Extract, Citrus Limon (Lemon) Fruit Extract, Vaccinium Myrtillus Fruit Extract, CI 77891, CI 77499.",
+  "ingredients_list": [
+    "aqua",
+    "glycerin",
+    "acrylates copolymer",
+    "betaine",
+    "sodium pca",
+    "potassium cocoate",
+    "mannitol",
+    "gluconolactone",
+    "zea mays (corn) starch",
+    "microcrystalline cellulose",
+    "ethylhexylglycerin",
+    "disodium edta",
+    "trisodium ethylenediamine disuccinate",
+    "sodium benzoate",
+    "lactic acid",
+    "mica",
+    "citric acid",
+    "citrus aurantium dulcis (orange) fruit extract",
+    "hydroxypropyl starch phosphate",
+    "tocopheryl acetate",
+    "leontopodium alpinum extract",
+    "malic acid",
+    "saccharum officinarum (sugar cane) extract",
+    "tartaric acid",
+    "potassium sorbate",
+    "acer saccharum (sugar maple) extract",
+    "citrus limon (lemon) fruit extract",
+    "vaccinium myrtillus fruit extract",
+    "ci 77891",
+    "ci 77499"
+  ],
+  "who_is_it_good_for": [],
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "status": "excluded",
+  "photos": [
+    {
+      "file": "G04_melengkung.jpg",
+      "condition": "melengkung",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1363,
+        "height": 1363,
+        "blur": 197.2,
+        "brightness": 172.7,
+        "glare_pct": 1.92
+      }
+    }
+  ],
+  "source_photo": "G04_melengkung.jpg",
+  "ingredients_list_asal": [],
+  "finalized_at": "2026-11-16T12:30:23+00:00",
+  "exclude_reason": "Ditahan: sisa salah baca OCR belum bisa dipastikan tanpa foto ulang (SPEC-ML §12.9). ingredients_list diturunkan otomatis dari ingredients_text, bukan transkripsi manual."
+}

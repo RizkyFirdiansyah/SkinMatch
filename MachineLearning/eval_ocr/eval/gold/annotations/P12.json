@@ -1,0 +1,84 @@
+{
+  "id": "P12",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "Aqua, Glycerin, Myristic Acid, Butylene Glycol, Potassium Hydroxide, Stearic Acid, Potassium Cocoyl Glycinate, Lauric Acid, Glyceryl Stearate, PEG-3 Distearate, Olive Oil PEG-7 Esters, Fragrance, Phenoxyethanol, Panthenol, Sodium Ascorbyl Phosphate, Hydroxypropyl Methylcellulose, Ethylhexylglycerin, Disodium EDTA, Polyquaternium-7, Sodium Benzoate, Vitis Vinifera (Grape) Seed Extract.",
+  "ingredients_list": [
+    "aqua",
+    "glycerin",
+    "myristic acid",
+    "butylene glycol",
+    "potassium hydroxide",
+    "stearic acid",
+    "potassium cocoyl glycinate",
+    "lauric acid",
+    "glyceryl stearate",
+    "peg-3 distearate",
+    "olive oil peg-7 esters",
+    "fragrance",
+    "phenoxyethanol",
+    "panthenol",
+    "sodium ascorbyl phosphate",
+    "hydroxypropyl methylcellulose",
+    "ethylhexylglycerin",
+    "disodium edta",
+    "polyquaternium-7",
+    "sodium benzoate",
+    "vitis vinifera (grape) seed extract"
+  ],
+  "source_photo": "G05_jelas.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G03_glare.jpg",
+      "condition": "glare",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1928,
+        "height": 1928,
+        "blur": 144.4,
+        "brightness": 150.5,
+        "glare_pct": 1.55
+      }
+    },
+    {
+      "file": "G05_jelas.jpg",
+      "condition": "jelas",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 2061,
+        "height": 2061,
+        "blur": 47.2,
+        "brightness": 142.8,
+        "glare_pct": 0.15
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "/komposisi: aqua",
+    "glycerin",
+    "myristic acid",
+    "butylene glycol",
+    "potassium hydroxide",
+    "stearic acid",
+    "potassium cocoyl glycinate",
+    "lauric acid",
+    "glyceryl stearate",
+    "peg-3 distearate",
+    "olive oil peg-7 esters",
+    "fragrance",
+    "phenoxyethanol",
+    "panthenol",
+    "sodium ascorbyl phosphate",
+    "hydroxypropyl methylcellulose",
+    "ethylhexylglycerin",
+    "disodium edta",
+    "polyquaternium-7",
+    "sodium benzoate",
+    "vitis vinifera (grape) seed extract. halal netto 100 ml indonesia"
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

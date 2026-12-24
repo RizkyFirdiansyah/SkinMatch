@@ -1,0 +1,72 @@
+{
+  "id": "P36",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "aqua, glycerin, Propanediol, ethylhexyl methoxycinnamate, Butyl Methoxydibenzoylmethane, Cucumis Sativus (cucumber) Fruit Extracr, Octocrylene, Butylene Glycol, Aloe Barbadensis leaf juice, polymethyl methacrylate, Portulaca Oleracea Extract*, Sodium lyalurorate*, camellia sinensis Leaf Extract*, Ectoin*, Phenoxyethanol, AcrylatenC10-30 alkyl acrylate Crosspolymer, Royal Jelly. Centella Asiatica Extract*, allantoin, panthenol, Resveratrol, lecithin, Disodium EDTA.",
+  "ingredients_list": [
+    "aqua",
+    "glycerin",
+    "propanediol",
+    "ethylhexyl methoxycinnamate",
+    "butyl methoxydibenzoylmethane",
+    "cucumis sativus (cucumber) fruit extracr",
+    "octocrylene",
+    "butylene glycol",
+    "aloe barbadensis leaf juice",
+    "polymethyl methacrylate",
+    "portulaca oleracea extract*",
+    "sodium lyalurorate*",
+    "camellia sinensis leaf extract*",
+    "ectoin*",
+    "phenoxyethanol",
+    "acrylatenc10-30 alkyl acrylate crosspolymer",
+    "royal jelly",
+    "centella asiatica extract*",
+    "allantoin",
+    "panthenol",
+    "resveratrol",
+    "lecithin",
+    "disodium edta"
+  ],
+  "source_photo": "G10_melengkung.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G10_melengkung.jpg",
+      "condition": "melengkung",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1511,
+        "height": 1511,
+        "blur": 123.3,
+        "brightness": 128.7,
+        "glare_pct": 0.16
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "komposisi / ingredients: aqua glycerin*",
+    "propanediol",
+    "ethylhexyl methxycinnamate",
+    "butyl methoxydibenzoylmethane",
+    "cucumis sativus (cucumnber) fruit extracr",
+    "octocrylene",
+    "butylene glycol",
+    "aloe barbadensis leaf juico",
+    "polymethy methecrylate",
+    "portulaca oleracea extract*",
+    "sodium lyalurorate*",
+    "camellia snensis leaf extract*",
+    "ectoin*",
+    "phenoxyethanol",
+    "acrylatenc10-30 alkyl acryate crosspolymer",
+    "royal jelly. centella asiatica extract*",
+    "allantoin pantherol",
+    "resveratrol",
+    "lechitin",
+    "disodium edta note: tingredients from natural resources) angan terlalu lama terpapar sinar matahar hekipun menggunakan sunscreen. sunscreen has been applied. wonderful halal ndonesia"
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

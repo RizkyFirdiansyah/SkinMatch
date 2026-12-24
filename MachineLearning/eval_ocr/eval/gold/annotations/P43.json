@@ -1,0 +1,71 @@
+{
+  "id": "P43",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "AQUA, BUTYLENE GLYCOL, NIACINAMIDE, DIMETHICONE, CAPRYLIC/CAPRIC TRIGLYCERIDE, ISOPROPYPALMITA TE, GLYCERIN, CETEARYL ALCOHOL,HYDROXYACETOPHENONE, AMMONIUMACRYLOYLDIMETHYLTAURATE/VP COPOLYMER, PHENYLETHYL RESORCINOL,2-HEXANEDIOL, CITRUS AURANTIUM DULCIS PEEL OIL, ALLANTOIN, NONAPEPTIDE-1, HYDROXYPROPYL CYCLODEXTRIN, CITRUS JUNOS PEEL EXTRACT, PORTUACAOLERACEA EXTRACT, SORBITAN ISOSTEARATE, CITRUS PARADISI PEEL OIL, SILCA.",
+  "ingredients_list": [
+    "aqua",
+    "butylene glycol",
+    "niacinamide",
+    "dimethicone",
+    "caprylic/capric triglyceride",
+    "isopropypalmita te",
+    "glycerin",
+    "cetearyl alcohol",
+    "hydroxyacetophenone",
+    "ammoniumacryloyldimethyltaurate/vp copolymer",
+    "phenylethyl resorcinol",
+    "2-hexanediol",
+    "citrus aurantium dulcis peel oil",
+    "allantoin",
+    "nonapeptide-1",
+    "hydroxypropyl cyclodextrin",
+    "citrus junos peel extract",
+    "portuacaoleracea extract",
+    "sorbitan isostearate",
+    "citrus paradisi peel oil",
+    "silca"
+  ],
+  "source_photo": "G12_melengkung.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G12_melengkung.jpg",
+      "condition": "melengkung",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1233,
+        "height": 1233,
+        "blur": 252.1,
+        "brightness": 191.7,
+        "glare_pct": 2.38
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "aqua",
+    "butylene glycol",
+    "niacinamide",
+    "dimethicone",
+    "caprylic/capric triglyceride",
+    "isopropypalmita te",
+    "glycerin",
+    "cetearyl alcohol",
+    "hydroxyacetophenone",
+    "ammoniumacryloyldimethyltau- rate/npcopolymer",
+    "phenylethyl resorcinol",
+    "2-hexanediol",
+    "citrus aurantium dulcis peel oil",
+    "allantoin",
+    "nonapep tide-1",
+    "hydroxypropyl cyclodextrin",
+    "citrus junos peel extract",
+    "portuacaoleracea extract",
+    "sorbitan isostearate",
+    "citrus paradisi peel oil",
+    "silca. phenylethylresorcinol"
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

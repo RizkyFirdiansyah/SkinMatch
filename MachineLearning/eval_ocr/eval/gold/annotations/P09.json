@@ -1,0 +1,86 @@
+{
+  "id": "P09",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "Myristic Acid, Glycerin, Water,Propylene Glycol, Potassium Hydroxide,Stearic Acid, Glycol Distearate, Lauric Acid,decyl glucoside,Palmitic Acid,Hydroxystearic Acid, Glyceryl Stearate, Niacinamide, 4-Ethylresorcinol, charcoal powder, Camellia Sinensis Leaf Extract,Phenoxyethanol, Fragrance, Polyquaternium-7, Disodium EDTA,Piroctone Olamine, Arachidic Acid, Sodium Benzoate, Butylene Glycol.",
+  "ingredients_list": [
+    "myristic acid",
+    "glycerin",
+    "water",
+    "propylene glycol",
+    "potassium hydroxide",
+    "stearic acid",
+    "glycol distearate",
+    "lauric acid",
+    "decyl glucoside",
+    "palmitic acid",
+    "hydroxystearic acid",
+    "glyceryl stearate",
+    "niacinamide",
+    "4-ethylresorcinol",
+    "charcoal powder",
+    "camellia sinensis leaf extract",
+    "phenoxyethanol",
+    "fragrance",
+    "polyquaternium-7",
+    "disodium edta",
+    "piroctone olamine",
+    "arachidic acid",
+    "sodium benzoate",
+    "butylene glycol"
+  ],
+  "source_photo": "G02_jelas.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G02_jelas.jpg",
+      "condition": "jelas",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 774,
+        "height": 774,
+        "blur": 884.5,
+        "brightness": 137.4,
+        "glare_pct": 0.09
+      }
+    },
+    {
+      "file": "G03_miring.jpg",
+      "condition": "miring",
+      "readability": "sebagian",
+      "notes": "",
+      "metrics": {
+        "width": 1595,
+        "height": 1595,
+        "blur": 313.0,
+        "brightness": 128.4,
+        "glare_pct": 0.05
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "myristic acid. glycerin",
+    "water.propylene glycol",
+    "potassium hydroxide",
+    "stearic acid. glycol distearate",
+    "lauric acid",
+    "decylglucoside",
+    "palmitic acid",
+    "hydroxystearic acid",
+    "glyceryl stearate",
+    "niacinamide",
+    "4-ethylresorcinol",
+    "charcoalpowder",
+    "camellia sinensis leaf extractphenoxyethanol",
+    "fragrance",
+    "polyquaternium-7",
+    "disodium edta",
+    "piroctone olamine",
+    "arachidic acid",
+    "sodium benzoate",
+    "butylene glycol."
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

@@ -1,0 +1,54 @@
+{
+  "id": "P42",
+  "brand": "",
+  "product_name": "",
+  "category": "face",
+  "ingredients_text": "Aqua, Ethylhexyl Methoxycinnamate, Butylene Glycol, Glycerin, Niacinamide, Butyl Methoxydibenzoylmethane, Phenyl Trimethicone, Octocrylene, Dimethicone, Phenoxyethanol, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, PEG-40 Stearate, Glyceryl Stearate, Cetearyl Alcohol, Ceteareth-20, Pentaerythrityl Tetra-di-t-butyl Hydroxyhydrocinnamate, Aminomethyl Propanol, Xanthan Gum, Allantoin, Parfum, Dimethicone/Vinyl Dimethicone Crosspolymer, Aspalathus Linearis Extract, Phaseolus Radiatus Sprout Extract.",
+  "ingredients_list": [
+    "aqua",
+    "ethylhexyl methoxycinnamate",
+    "butylene glycol",
+    "glycerin",
+    "niacinamide",
+    "butyl methoxydibenzoylmethane",
+    "phenyl trimethicone",
+    "octocrylene",
+    "dimethicone",
+    "phenoxyethanol",
+    "acrylates/c10-30 alkyl acrylate crosspolymer",
+    "peg-40 stearate",
+    "glyceryl stearate",
+    "cetearyl alcohol",
+    "ceteareth-20",
+    "pentaerythrityl tetra-di-t-butyl hydroxyhydrocinnamate",
+    "aminomethyl propanol",
+    "xanthan gum",
+    "allantoin",
+    "parfum",
+    "dimethicone/vinyl dimethicone crosspolymer",
+    "aspalathus linearis extract",
+    "phaseolus radiatus sprout extract"
+  ],
+  "who_is_it_good_for": [],
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "status": "excluded",
+  "photos": [
+    {
+      "file": "G12_jelas.jpg",
+      "condition": "jelas",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1515,
+        "height": 1515,
+        "blur": 91.5,
+        "brightness": 169.7,
+        "glare_pct": 0.0
+      }
+    }
+  ],
+  "source_photo": "G12_jelas.jpg",
+  "ingredients_list_asal": [],
+  "finalized_at": "2026-11-16T12:30:23+00:00",
+  "exclude_reason": "Ditahan: sisa salah baca OCR belum bisa dipastikan tanpa foto ulang (SPEC-ML §12.9). ingredients_list diturunkan otomatis dari ingredients_text, bukan transkripsi manual."
+}

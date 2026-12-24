@@ -1,0 +1,54 @@
+{
+  "id": "P34",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "AQUA,ASCORBIC ACID.PEG-6 CAPRYLIC/CAPRIC GLYCERIDES, PROPYLENE GLYCOL, CITRUS LIMON FRUIT EXTRACT,ARGININE. PHENOXYETHANOL, ETHYLHEXYLGLYCERIN, POLYAMINOPROPYL BIGUANIDE, BETAINE, CHLORPHENESIN, SORBITOL, AROMA, DISODIUM EDTA.",
+  "ingredients_list": [
+    "aqua",
+    "ascorbic acid",
+    "peg-6 caprylic/capric glycerides",
+    "propylene glycol",
+    "citrus limon fruit extract",
+    "arginine",
+    "phenoxyethanol",
+    "ethylhexylglycerin",
+    "polyaminopropyl biguanide",
+    "betaine",
+    "chlorphenesin",
+    "sorbitol",
+    "aroma",
+    "disodium edta"
+  ],
+  "source_photo": "G09_redup.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G09_redup.jpg",
+      "condition": "redup",
+      "readability": "sebagian",
+      "notes": "",
+      "metrics": {
+        "width": 1515,
+        "height": 1515,
+        "blur": 73.7,
+        "brightness": 121.0,
+        "glare_pct": 0.51
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "cautons: for external use only. 2. avoid contact with eyes and broken skin. 3. discontinue use if signs of irritation occur. 4. store in a cool place nd not exposed to direct sunlight. 5. keep out of reach of chiidren. ngredients: aqua",
+    "ascorbic acid.peg-6caprylic/capric glycerides",
+    "propylene glycol",
+    "citrus limon fruit extract",
+    "arginine. phenoxyethanol",
+    "ethylhexylglycerin",
+    "polyaminopropyl biguanide",
+    "betaine",
+    "chlorphenesin sorbitol",
+    "aroma",
+    "disodium edta. expiration date: see on the edge of this package made in prc"
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

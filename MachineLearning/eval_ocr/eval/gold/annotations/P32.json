@@ -1,0 +1,75 @@
+{
+  "id": "P32",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "Aqua, EthylhexylMethoxycinnamate, Butylene Glycol Cocoate, Butylene Glycol, phenoxyethanol, Butyl Methoxydibenzoylmethane, Sodium Acrylates Crosspolymer-2, isostearyl alcohol, Titanium Dioxide, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Octocrylene, Sodium Hyaluronate, Triethanolamine, Hydrolyzed Wheat Protein/PVP Crosspolymer. sodium hydroxide. Tetrasodium EDTA. Ethylhexylglycerin. propylene glycol. alumina. 12-Hexanediol. Oleth-10. Polysorbate 60. Steaic AcidFlavor. Glycerin, Lecithin. Ethylcellulose. Prunus amygdalus dulcis Seedcoat Powder, Potassium Sorbate, disodium edta, Carthamus Tinctorius Flower Extract, Sodium Benzoate MAY CONTAIN: CI 19140",
+  "ingredients_list": [
+    "aqua",
+    "ethylhexylmethoxycinnamate",
+    "butylene glycol cocoate",
+    "butylene glycol",
+    "phenoxyethanol",
+    "butyl methoxydibenzoylmethane",
+    "sodium acrylates crosspolymer-2",
+    "isostearyl alcohol",
+    "titanium dioxide",
+    "acrylates/c10-30 alkyl acrylate crosspolymer",
+    "octocrylene",
+    "sodium hyaluronate",
+    "triethanolamine",
+    "hydrolyzed wheat protein/pvp crosspolymer",
+    "sodium hydroxide",
+    "tetrasodium edta",
+    "ethylhexylglycerin",
+    "propylene glycol",
+    "alumina",
+    "12-hexanediol",
+    "oleth-10. polysorbate 60. steaic acidflavor",
+    "glycerin",
+    "lecithin",
+    "ethylcellulose",
+    "prunus amygdalus dulcis seedcoat powder",
+    "potassium sorbate",
+    "disodium edta",
+    "carthamus tinctorius flower extract",
+    "sodium benzoate may contain: ci 19140"
+  ],
+  "source_photo": "G11_glare.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G08_redup.jpg",
+      "condition": "redup",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1680,
+        "height": 1680,
+        "blur": 103.6,
+        "brightness": 117.9,
+        "glare_pct": 0.0
+      }
+    },
+    {
+      "file": "G11_glare.jpg",
+      "condition": "glare",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1863,
+        "height": 1863,
+        "blur": 229.5,
+        "brightness": 107.8,
+        "glare_pct": 0.0
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "aqua. ethylhexylmethoxycinnamate",
+    "buaene glycol cocoate. butylene glycol. phenoxyethagol. butyl methoxydibenzoylmethane. sodium acrylates crosspolymer-2. isostearylalcohol. titanium dioxide. acrylates/c10-3alkylacrylate crosspolymer. octocrylene. sodium hyaluronate. pethanolamine. hydrolyzed wheat protein/pvp crosspolymer. saouim hycsoxide. tetrasodium edta. ethylhexylglycerin. propylene slycol. atmina. 12-hexanediol. oleth-10. polysorbate 60. steaic acidflavor. glycerin",
+    "lecithin. ethylcellulose. prunus aygdaluadulcis seedcoat powder",
+    "potassium sorbate. disodiuredta sgaisandra carthamus tinctorius flower extract. t.godium benzoate maycontain:ci19140"
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

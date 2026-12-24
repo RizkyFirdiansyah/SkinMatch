@@ -1,0 +1,102 @@
+{
+  "id": "P13",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "AQUA, DISODIUM COCOYL GLUTAMATE, ACRYLATES/STEARETH-20 METHACRYLATE CROSSPOLYMER, SODIUM COCOYL ALANINATE, HYDROGENATED STARCH HYDROLYSATE, LAURYL HYDROXYSULTAINE, DECYL GLUCOSIDE, SODIUM COCOAMPHOACETATE, DISODIUM COCOAMPHODIACETATE, CAPRYLYL GLYCOL, HYDROXYACETOPHENONE, SODIUM COCOYL GLYCINATE, SODIUM TAURINE COCOYL METHYLTAURATE, SODIUM TAURINE LAURATE, ERYTHRITOL, SODIUM CHLORIDE, CITRIC ACID.",
+  "ingredients_list": [
+    "aqua",
+    "disodium cocoyl glutamate",
+    "acrylates/steareth-20 methacrylate crosspolymer",
+    "sodium cocoyl alaninate",
+    "hydrogenated starch hydrolysate",
+    "lauryl hydroxysultaine",
+    "decyl glucoside",
+    "sodium cocoamphoacetate",
+    "disodium cocoamphodiacetate",
+    "caprylyl glycol",
+    "hydroxyacetophenone",
+    "sodium cocoyl glycinate",
+    "sodium taurine cocoyl methyltaurate",
+    "sodium taurine laurate",
+    "erythritol",
+    "sodium chloride",
+    "citric acid"
+  ],
+  "source_photo": "G04_jelas.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G03_jelas.jpg",
+      "condition": "jelas",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1857,
+        "height": 1857,
+        "blur": 78.5,
+        "brightness": 132.3,
+        "glare_pct": 0.4
+      }
+    },
+    {
+      "file": "G04_jelas.jpg",
+      "condition": "jelas",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1769,
+        "height": 1769,
+        "blur": 85.7,
+        "brightness": 136.3,
+        "glare_pct": 0.72
+      }
+    },
+    {
+      "file": "G01_melengkung.jpg",
+      "condition": "melengkung",
+      "readability": "sebagian",
+      "notes": "",
+      "metrics": {
+        "width": 1439,
+        "height": 1439,
+        "blur": 174.3,
+        "brightness": 146.7,
+        "glare_pct": 1.02
+      }
+    },
+    {
+      "file": "G02_glare.jpg",
+      "condition": "glare",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1367,
+        "height": 1367,
+        "blur": 221.7,
+        "brightness": 152.1,
+        "glare_pct": 3.79
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "aqua",
+    "disodium cocoyl glutamate",
+    "acrylates/steareth-2o methacrylate crosspolymer",
+    "sodium cocoyl alaninate",
+    "hydrogenated starch hydroly- sate",
+    "lauryl hydroxysultaine",
+    "decyl glucoside",
+    "sodium cocoamphoacetate",
+    "disodium cocoamphodiacetate",
+    "caprylyl glycol",
+    "hydroxyacetophenone",
+    "sodium cocoyl glycinate",
+    "sodium taurine cocoyl methyltaurate",
+    "sodium taurine laurate",
+    "erythritol",
+    "sodium chloride",
+    "citric acid. aroma added to the formulation. aslow ph."
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

@@ -1,0 +1,65 @@
+{
+  "id": "P45",
+  "status": "final",
+  "product_name": "",
+  "brand": "",
+  "ingredients_text": "Aqua, Poloxamer 184, PEG-7 Glyceryl Cocoate, Propanediol, Hydrolyzed Hyaluronic Acid, Alpha-Arbutin, Niacinamide, Lactic Acid, Panthenol, Butylene Glycol, Hexylene Glycol, sodium benzoate, Sodium Cocoamphoacetate, Decyl Glucoside, Sodium Chloride, Citric Acid, Centella Asiatica Extract, Tetrasodium EDTA.",
+  "ingredients_list": [
+    "aqua",
+    "poloxamer 184",
+    "peg-7 glyceryl cocoate",
+    "propanediol",
+    "hydrolyzed hyaluronic acid",
+    "alpha-arbutin",
+    "niacinamide",
+    "lactic acid",
+    "panthenol",
+    "butylene glycol",
+    "hexylene glycol",
+    "sodium benzoate",
+    "sodium cocoamphoacetate",
+    "decyl glucoside",
+    "sodium chloride",
+    "citric acid",
+    "centella asiatica extract",
+    "tetrasodium edta"
+  ],
+  "source_photo": "G13_melengkung.jpg",
+  "notes": "Daftar bahan diturunkan ulang dari ingredients_text oleh finalize_annotation.py (koma -> segmentasi lexicon).",
+  "photos": [
+    {
+      "file": "G13_melengkung.jpg",
+      "condition": "melengkung",
+      "readability": "penuh",
+      "notes": "",
+      "metrics": {
+        "width": 1233,
+        "height": 1233,
+        "blur": 194.2,
+        "brightness": 151.6,
+        "glare_pct": 0.06
+      }
+    }
+  ],
+  "ingredients_list_asal": [
+    "/komposisi: aqua",
+    "poloxamer 184",
+    "peg-7 glyceryl cocoate",
+    "propanediol",
+    "hydrolyzed hyaluronic acid",
+    "alpha-arbutin",
+    "niacinamide",
+    "lactic acid",
+    "panthenol",
+    "butylene glycol",
+    "hexylene glycol",
+    "socium benzoate",
+    "sodium cocoamphoacetate",
+    "decyl glucoside",
+    "sodium chloride",
+    "citric acid",
+    "centella asiatica extract",
+    "tetrasodium edta. tangerang-indonesia"
+  ],
+  "finalized_at": "2026-11-16T12:23:18+00:00"
+}

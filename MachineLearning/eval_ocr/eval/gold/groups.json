@@ -1,0 +1,917 @@
+{
+  "confirmed": true,
+  "cluster_rule": {
+    "ratio_kuat": 92.0,
+    "irisan_kuat": 10,
+    "jaccard_kuat": 0.85
+  },
+  "instruction": "Periksa setiap grup terhadap foto (lihat reports/groups_review.html). Gabungkan grup yang sebenarnya produk sama, pisahkan yang berbeda, isi product_name/brand, lalu ubah confirmed menjadi true.",
+  "review_pairs": [
+    {
+      "a": "G03_glare.jpg",
+      "b": "G05_jelas.jpg",
+      "ratio": 88.8,
+      "jaccard": 0.562,
+      "bahan_sama": 10
+    },
+    {
+      "a": "G08_redup.jpg",
+      "b": "G11_glare.jpg",
+      "ratio": 87.6,
+      "jaccard": 0.459,
+      "bahan_sama": 14
+    },
+    {
+      "a": "G04_redup.jpg",
+      "b": "G08_jelas.jpg",
+      "ratio": 87.3,
+      "jaccard": 0.654,
+      "bahan_sama": 7
+    },
+    {
+      "a": "G01_glare.jpg",
+      "b": "G02_miring.jpg",
+      "ratio": 85.9,
+      "jaccard": 0.337,
+      "bahan_sama": 16
+    },
+    {
+      "a": "G02_miring.jpg",
+      "b": "G02_redup.jpg",
+      "ratio": 85.7,
+      "jaccard": 0.315,
+      "bahan_sama": 17
+    },
+    {
+      "a": "G03_jelas.jpg",
+      "b": "G04_jelas.jpg",
+      "ratio": 85.6,
+      "jaccard": 0.657,
+      "bahan_sama": 12
+    },
+    {
+      "a": "G05_melengkung.jpg",
+      "b": "G06_glare.jpg",
+      "ratio": 83.9,
+      "jaccard": 0.737,
+      "bahan_sama": 25
+    }
+  ],
+  "products": [
+    {
+      "id": "P01",
+      "photos": [
+        "G01_jelas.jpg",
+        "G01_miring.jpg",
+        "G01_redup.jpg"
+      ],
+      "evidence": {
+        "n": 3,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G01_jelas.jpg",
+          "G01_miring.jpg",
+          "G01_redup.jpg"
+        ]
+      },
+      "needs_review": false,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P02",
+      "photos": [
+        "G06_redup.jpg",
+        "G08_glare.jpg",
+        "G09_jelas.jpg"
+      ],
+      "evidence": {
+        "n": 3,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G06_redup.jpg",
+          "G08_glare.jpg",
+          "G09_jelas.jpg"
+        ]
+      },
+      "needs_review": false,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P03",
+      "photos": [
+        "G01_glare.jpg",
+        "G02_redup.jpg",
+        "G02_miring.jpg"
+      ],
+      "evidence": {
+        "n": 2,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G01_glare.jpg",
+          "G02_redup.jpg",
+          "G02_miring.jpg"
+        ]
+      },
+      "needs_review": false,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P04",
+      "photos": [
+        "G04_glare.jpg",
+        "G06_jelas.jpg"
+      ],
+      "evidence": {
+        "n": 2,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G04_glare.jpg",
+          "G06_jelas.jpg"
+        ]
+      },
+      "needs_review": false,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P05",
+      "photos": [
+        "G05_redup.jpg",
+        "G07_glare.jpg"
+      ],
+      "evidence": {
+        "n": 2,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G05_redup.jpg",
+          "G07_glare.jpg"
+        ]
+      },
+      "needs_review": false,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P06",
+      "photos": [
+        "G09_glare.jpg",
+        "G10_glare.jpg"
+      ],
+      "evidence": {
+        "n": 2,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G09_glare.jpg",
+          "G10_glare.jpg"
+        ]
+      },
+      "needs_review": false,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P09",
+      "photos": [
+        "G02_jelas.jpg",
+        "G03_miring.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G02_jelas.jpg",
+          "G03_miring.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P10",
+      "photos": [
+        "G02_melengkung.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G02_melengkung.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P12",
+      "photos": [
+        "G03_glare.jpg",
+        "G05_jelas.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G03_glare.jpg",
+          "G05_jelas.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P13",
+      "photos": [
+        "G03_jelas.jpg",
+        "G04_jelas.jpg",
+        "G01_melengkung.jpg",
+        "G02_glare.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G03_jelas.jpg",
+          "G04_jelas.jpg",
+          "G01_melengkung.jpg",
+          "G02_glare.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P14",
+      "photos": [
+        "G03_melengkung.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G03_melengkung.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P16",
+      "photos": [
+        "G03_redup.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G03_redup.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P18",
+      "photos": [
+        "G04_melengkung.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G04_melengkung.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P19",
+      "photos": [
+        "G04_miring.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G04_miring.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P20",
+      "photos": [
+        "G04_redup.jpg",
+        "G08_jelas.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G04_redup.jpg",
+          "G08_jelas.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P21",
+      "photos": [
+        "G05_glare.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G05_glare.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P23",
+      "photos": [
+        "G05_melengkung.jpg",
+        "G06_glare.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G05_melengkung.jpg",
+          "G06_glare.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P24",
+      "photos": [
+        "G05_miring.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G05_miring.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P26",
+      "photos": [
+        "G06_melengkung.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G06_melengkung.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P27",
+      "photos": [
+        "G06_miring.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G06_miring.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P28",
+      "photos": [
+        "G07_melengkung.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G07_melengkung.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P29",
+      "photos": [
+        "G07_redup.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G07_redup.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P31",
+      "photos": [
+        "G08_melengkung.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G08_melengkung.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P32",
+      "photos": [
+        "G08_redup.jpg",
+        "G11_glare.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G08_redup.jpg",
+          "G11_glare.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P33",
+      "photos": [
+        "G09_melengkung.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G09_melengkung.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P34",
+      "photos": [
+        "G09_redup.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G09_redup.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P35",
+      "photos": [
+        "G10_jelas.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G10_jelas.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P36",
+      "photos": [
+        "G10_melengkung.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G10_melengkung.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P37",
+      "photos": [
+        "G10_redup.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G10_redup.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P39",
+      "photos": [
+        "G11_jelas.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G11_jelas.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P40",
+      "photos": [
+        "G11_redup.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G11_redup.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P41",
+      "photos": [
+        "G12_glare.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G12_glare.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P42",
+      "photos": [
+        "G12_jelas.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G12_jelas.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P43",
+      "photos": [
+        "G12_melengkung.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G12_melengkung.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P44",
+      "photos": [
+        "G13_glare.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G13_glare.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P45",
+      "photos": [
+        "G13_melengkung.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G13_melengkung.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P46",
+      "photos": [
+        "G14_glare.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G14_glare.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P47",
+      "photos": [
+        "G07_jelas.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G07_jelas.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    },
+    {
+      "id": "P48",
+      "photos": [
+        "G11_melengkung.jpg"
+      ],
+      "evidence": {
+        "n": 1,
+        "rule": {
+          "ratio_kuat": 92.0,
+          "irisan_kuat": 10,
+          "jaccard_kuat": 0.85
+        },
+        "photos": [
+          "G11_melengkung.jpg"
+        ]
+      },
+      "needs_review": true,
+      "product_name": "",
+      "brand": "",
+      "notes": ""
+    }
+  ],
+  "confirmed_at": "2026-11-13T11:56:54+00:00",
+  "confirmation_note": "Dikonfirmasi manusia dengan pemeriksaan visual foto, setelah sunting manual. Pada P09 dan P13 keputusan visual mengalahkan sidik jari teks (kemiripan rendah) karena OCR hanya membandingkan sisi kemasan yang terekam; foto produk yang sama bisa menampilkan sisi berbeda (depan vs belakang)."
+}
